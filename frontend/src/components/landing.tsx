@@ -1,4 +1,5 @@
 import Link from "@/components/link";
+import type { Organization } from "@/lib/org";
 
 import { CategoryScale } from "@/components/category-scale";
 import { HeroPhotos } from "@/components/hero-photos";
@@ -25,6 +26,7 @@ type LandingText = Dictionary["landing"];
  * «0 походов» работают против доверия сильнее, чем их отсутствие.
  */
 export async function Landing({
+  org,
   stats,
   leaders,
   upcoming,
@@ -32,6 +34,8 @@ export async function Landing({
   gallery,
   covers,
 }: {
+  /** Главная показывает ту организацию, в которой человек находится. */
+  org: Organization;
   stats: ClubStats;
   leaders: PublicLeader[];
   upcoming: Hike[];
@@ -44,7 +48,7 @@ export async function Landing({
 
   return (
     <main>
-      <Hero photos={heroPhotos} t={t.hero} />
+      <Hero photos={heroPhotos} org={org} t={t.hero} />
       <Numbers stats={stats} t={t.numbers} locale={locale} />
       <ForWhom t={t.forWhom} />
       <Gallery photos={gallery} t={t.gallery} />
@@ -71,7 +75,15 @@ function Section({
   );
 }
 
-function Hero({ photos, t }: { photos: HikePhoto[]; t: LandingText["hero"] }) {
+function Hero({
+  photos,
+  org,
+  t,
+}: {
+  photos: HikePhoto[];
+  org: Organization;
+  t: LandingText["hero"];
+}) {
   const hasPhoto = photos.length > 0;
 
   return (
@@ -96,11 +108,13 @@ function Hero({ photos, t }: { photos: HikePhoto[]; t: LandingText["hero"] }) {
         }
       >
         <div className="mx-auto w-full max-w-3xl px-6 pt-20 pb-16">
+          {/* Над заголовком - название организации: платформа одна, клубов
+              много, и человек должен с первого экрана видеть, где он. */}
           <p className="text-sm font-medium tracking-widest text-fg-muted uppercase">
-            {t.eyebrow}
+            {org.city ? `${org.name} · ${org.city}` : org.name}
           </p>
           <h1 className="mt-4 text-4xl leading-tight font-bold sm:text-5xl">{t.title}</h1>
-          <p className="mt-5 max-w-xl text-lg text-fg-muted">{t.lead}</p>
+          <p className="mt-5 line-clamp-4 max-w-xl text-lg text-fg-muted">{org.description ?? t.lead}</p>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             {/* data-cta-anchor: пока эта кнопка на экране, плавающая внизу

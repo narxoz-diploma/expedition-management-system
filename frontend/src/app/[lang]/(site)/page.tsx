@@ -21,7 +21,7 @@ import { getCurrentProfile, getEmergencyContacts, missingFieldKeys } from "@/lib
  */
 export default async function Home() {
   // Страница живёт внутри организации: не выбрана - в каталог.
-  await requireOrg();
+  const org = await requireOrg();
   // Оба запроса пускаем разом, а не по очереди. Ближайшие походы нужны в
   // любой из двух веток, и ждать ради них профиль незачем: раньше это был
   // лишний круг до базы на каждом открытии главной.
@@ -41,6 +41,7 @@ export default async function Home() {
     ]);
     return (
       <Landing
+        org={org}
         stats={stats}
         leaders={leaders}
         upcoming={shown}

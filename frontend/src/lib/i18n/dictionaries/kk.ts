@@ -13,10 +13,10 @@ import type { Dictionary } from "./ru";
  */
 export const kk: Dictionary = {
   meta: {
-    title: "Step Up — Narxoz University тау клубы",
-    titleTemplate: "%s · Step Up",
+    title: "Expeditions — клубтармен жорықтар мен турлар",
+    titleTemplate: "%s · Expeditions",
     description:
-      "Narxoz University студенттік тау клубы. Іле Алатауына жорықтар — алғашқы серуеннен күрделі маршруттарға дейін.",
+      "Жорықтар мен турлар клубтары мен ұйымдастырушыларына арналған платформа: іс-шаралар, кезекпен жазылу, қатысу және ережелер.",
     ogLocale: "kk_KZ",
   },
 

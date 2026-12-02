@@ -14,10 +14,10 @@
  */
 export const ru = {
   meta: {
-    title: "Step Up — горный клуб Narxoz University",
-    titleTemplate: "%s · Step Up",
+    title: "Expeditions — походы и туры с клубами",
+    titleTemplate: "%s · Expeditions",
     description:
-      "Студенческий горный клуб Narxoz University. Походы в Заилийский Алатау — от первой прогулки до серьёзных маршрутов.",
+      "Платформа для клубов и организаторов походов и туров: события, запись с листом ожидания, явка и правила.",
     ogLocale: "ru_RU",
   },
 

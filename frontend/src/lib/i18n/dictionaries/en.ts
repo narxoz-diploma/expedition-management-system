@@ -3,10 +3,10 @@ import type { Dictionary } from "./ru";
 /** Английский. Структура — ровно как у русского, см. ru.ts. */
 export const en: Dictionary = {
   meta: {
-    title: "Step Up — Narxoz University mountain club",
-    titleTemplate: "%s · Step Up",
+    title: "Expeditions — hikes and tours with clubs",
+    titleTemplate: "%s · Expeditions",
     description:
-      "Student mountain club of Narxoz University. Hikes in the Trans-Ili Alatau — from a first walk to serious routes.",
+      "A platform for clubs and organizers of hikes and tours: events, sign-ups with a waitlist, attendance and rules.",
     ogLocale: "en_US",
   },
 
