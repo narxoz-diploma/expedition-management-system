@@ -592,6 +592,7 @@ func (h *EventHandler) Excuse(c *gin.Context) {
 
 // Leaders godoc
 // @Summary      Лидеры события
+// @Description  Телефоны видят только лидеры и участники с подтверждённым местом.
 // @Tags         leaders
 // @Produce      json
 // @Param        id   path      string  true  "id события"
@@ -609,7 +610,7 @@ func (h *EventHandler) Leaders(c *gin.Context) {
 	}
 	out := make([]dto.LeaderDTO, len(leaders))
 	for i, l := range leaders {
-		out[i] = dto.LeaderDTO{ID: l.UserID, FullName: l.FullName, AvatarURL: dto.MediaURL(l.AvatarKey),
+		out[i] = dto.LeaderDTO{ID: l.UserID, FullName: l.FullName, Phone: l.Phone, AvatarURL: dto.MediaURL(l.AvatarKey),
 			Responsible: l.UserID == event.LeaderID}
 	}
 	c.JSON(http.StatusOK, out)

@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"regexp"
 	"strings"
 	"time"
@@ -19,10 +20,37 @@ const bioMaxLength = 300
 
 var instagramHandle = regexp.MustCompile(`^[A-Za-z0-9._]{1,30}$`)
 
+var occupations = map[string]bool{
+	model.OccupationStudent: true, model.OccupationSchoolchild: true,
+	model.OccupationWorking: true, model.OccupationOther: true,
+}
+
+// Год обучения есть только у учащихся: курс у студента, класс у школьника.
+var maxStudyYear = map[string]int{model.OccupationStudent: 6, model.OccupationSchoolchild: 11}
+
+// normalizeOccupation отбрасывает поля, которые к выбранному роду занятий не
+// относятся: форма прячет их, но старое значение могло остаться, и курс у
+// работающего человека был бы враньём в списке группы.
+func normalizeOccupation(in ProfileInput) (occupation, institution *string, studyYear *int) {
+	occupation = trimmedOrNil(in.Occupation)
+	if occupation == nil {
+		return nil, nil, nil
+	}
+	if *occupation != model.OccupationOther {
+		institution = trimmedOrNil(in.Institution)
+	}
+	if _, ok := maxStudyYear[*occupation]; ok {
+		studyYear = in.StudyYear
+	}
+	return occupation, institution, studyYear
+}
+
 type ProfileInput struct {
 	FullName          string
 	Phone             string
 	BirthDate         *time.Time
+	Occupation        *string
+	Institution       *string
 	StudyYear         *int
 	VisitedPlaces     *string
 	FitnessLevel      *int
@@ -121,8 +149,17 @@ func (s *ProfileService) SaveProfile(ctx context.Context, actor *Actor, in Profi
 	} else if age := yearsBetween(*in.BirthDate, s.now()); age < 10 || age > 100 {
 		fields["birthDate"] = "Проверьте дату рождения"
 	}
-	if in.StudyYear != nil && (*in.StudyYear < 1 || *in.StudyYear > 4) {
-		fields["studyYear"] = "Курс от 1 до 4"
+	occupation, institution, studyYear := normalizeOccupation(in)
+	if occupation != nil && !occupations[*occupation] {
+		fields["occupation"] = "Выберите, чем вы заняты"
+	}
+	if institution != nil && utf8.RuneCountInString(*institution) > 120 {
+		fields["institution"] = "Не длиннее 120 символов"
+	}
+	if studyYear != nil {
+		if maxYear := maxStudyYear[*occupation]; *studyYear < 1 || *studyYear > maxYear {
+			fields["studyYear"] = fmt.Sprintf("От 1 до %d", maxYear)
+		}
 	}
 	if in.FitnessLevel == nil || *in.FitnessLevel < 1 || *in.FitnessLevel > 3 {
 		fields["fitnessLevel"] = "Выберите физическую форму"
@@ -158,7 +195,9 @@ func (s *ProfileService) SaveProfile(ctx context.Context, actor *Actor, in Profi
 		user.FullName = name
 		user.Phone = &phone
 		user.BirthDate = in.BirthDate
-		user.StudyYear = toInt16(in.StudyYear)
+		user.Occupation = occupation
+		user.Institution = institution
+		user.StudyYear = toInt16(studyYear)
 		user.VisitedPlaces = trimmedOrNil(in.VisitedPlaces)
 		user.FitnessLevel = toInt16(in.FitnessLevel)
 		if user.ConsentPDAt == nil {

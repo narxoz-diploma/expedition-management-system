@@ -37,7 +37,6 @@ const (
 	CodeProfileIncomplete   = "PROFILE_INCOMPLETE"
 	CodeMembersOnly         = "MEMBERS_ONLY"
 	CodeBanned              = "BANNED"
-	CodeAlumniManual        = "ALUMNI_NEEDS_MANUAL_APPROVAL"
 	CodeAlreadyRegistered   = "ALREADY_REGISTERED"
 	CodeNotRegistered       = "NOT_REGISTERED"
 	CodeLeaderRegistration  = "LEADER_REGISTRATION"

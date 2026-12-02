@@ -916,6 +916,7 @@ const docTemplate = `{
         },
         "/events/{id}/leaders": {
             "get": {
+                "description": "Телефоны видят только лидеры и участники с подтверждённым местом.",
                 "produces": [
                     "application/json"
                 ],
@@ -2987,7 +2988,7 @@ const docTemplate = `{
                         "required": true
                     },
                     {
-                        "description": "guest, pending, member или alumni",
+                        "description": "guest, pending или member",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -3818,6 +3819,9 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "institution": {
+                    "type": "string"
+                },
                 "lastHikeAt": {
                     "type": "string"
                 },
@@ -3826,6 +3830,9 @@ const docTemplate = `{
                 },
                 "noShowCount": {
                     "type": "integer"
+                },
+                "occupation": {
+                    "type": "string"
                 },
                 "phone": {
                     "type": "string"
@@ -4265,6 +4272,9 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "phone": {
+                    "type": "string"
+                },
                 "responsible": {
                     "type": "boolean"
                 }
@@ -4324,8 +4334,14 @@ const docTemplate = `{
                 "instagram": {
                     "type": "string"
                 },
+                "institution": {
+                    "type": "string"
+                },
                 "membership": {
                     "$ref": "#/definitions/dto.MembershipDTO"
+                },
+                "occupation": {
+                    "type": "string"
                 },
                 "phone": {
                     "type": "string"
@@ -4373,10 +4389,16 @@ const docTemplate = `{
                 "id": {
                     "type": "string"
                 },
+                "institution": {
+                    "type": "string"
+                },
                 "joinedAt": {
                     "type": "string"
                 },
                 "membershipStatus": {
+                    "type": "string"
+                },
+                "occupation": {
                     "type": "string"
                 },
                 "phone": {
@@ -4462,6 +4484,10 @@ const docTemplate = `{
         "dto.OrganizationDTO": {
             "type": "object",
             "properties": {
+                "address": {
+                    "type": "string",
+                    "example": "Курмангазы 155а"
+                },
                 "city": {
                     "type": "string",
                     "example": "Алматы"
@@ -4518,6 +4544,10 @@ const docTemplate = `{
         "dto.OrganizationRequest": {
             "type": "object",
             "properties": {
+                "address": {
+                    "type": "string",
+                    "example": "Талалихина 8/2"
+                },
                 "city": {
                     "type": "string",
                     "example": "Алматы"
@@ -4657,6 +4687,20 @@ const docTemplate = `{
                     "type": "string",
                     "example": "Айгерим Сапарова"
                 },
+                "institution": {
+                    "type": "string",
+                    "example": "Narxoz University"
+                },
+                "occupation": {
+                    "type": "string",
+                    "enum": [
+                        "student",
+                        "schoolchild",
+                        "working",
+                        "other"
+                    ],
+                    "example": "student"
+                },
                 "phone": {
                     "type": "string",
                     "example": "+7 701 234 56 78"
@@ -4772,11 +4816,17 @@ const docTemplate = `{
                 "fullName": {
                     "type": "string"
                 },
+                "institution": {
+                    "type": "string"
+                },
                 "manualOverride": {
                     "type": "boolean"
                 },
                 "noShowCount": {
                     "type": "integer"
+                },
+                "occupation": {
+                    "type": "string"
                 },
                 "phone": {
                     "type": "string"

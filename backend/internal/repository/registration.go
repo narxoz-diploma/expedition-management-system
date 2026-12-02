@@ -117,7 +117,7 @@ func (r *RegistrationRepository) Mine(ctx context.Context, userID uuid.UUID) ([]
 func (r *RegistrationRepository) Roster(ctx context.Context, eventID uuid.UUID) ([]model.RosterRow, error) {
 	var rows []model.RosterRow
 	err := conn(ctx, r.db).Raw(`
-		select r.*, u.full_name, u.phone, u.birth_date, u.study_year, u.visited_places,
+		select r.*, u.full_name, u.phone, u.birth_date, u.occupation, u.institution, u.study_year, u.visited_places,
 		       u.fitness_level, a.result as attendance,
 		       (select count(*) from attendance a2 join events e2 on e2.id = a2.event_id
 		         where a2.user_id = r.user_id and a2.result = 'no_show'

@@ -138,6 +138,8 @@ type MeResponse struct {
 	AvatarURL         *string               `json:"avatarUrl"`
 	Phone             *string               `json:"phone"`
 	BirthDate         *string               `json:"birthDate" example:"2005-04-12"`
+	Occupation        *string               `json:"occupation"`
+	Institution       *string               `json:"institution"`
 	StudyYear         *int16                `json:"studyYear"`
 	VisitedPlaces     *string               `json:"visitedPlaces"`
 	FitnessLevel      *int16                `json:"fitnessLevel"`
@@ -172,7 +174,7 @@ func NewMe(u *model.User, contacts []model.EmergencyContact, member *model.Organ
 	out := MeResponse{
 		ID: u.ID, Email: u.Email, FullName: u.FullName, PlatformRole: u.PlatformRole,
 		AvatarURL: MediaURL(u.AvatarKey), Phone: u.Phone, BirthDate: FormatDate(u.BirthDate),
-		StudyYear: u.StudyYear, VisitedPlaces: u.VisitedPlaces, FitnessLevel: u.FitnessLevel,
+		Occupation: u.Occupation, Institution: u.Institution, StudyYear: u.StudyYear, VisitedPlaces: u.VisitedPlaces, FitnessLevel: u.FitnessLevel,
 		ConsentAt: u.ConsentPDAt, Bio: u.Bio, Instagram: u.Instagram, ProfileComplete: complete,
 		EmergencyContacts: make([]EmergencyContactDTO, len(contacts)),
 		Membership:        NewMembership(member),
@@ -189,6 +191,8 @@ type ProfileRequest struct {
 	FullName          string  `json:"fullName" example:"Айгерим Сапарова"`
 	Phone             string  `json:"phone" example:"+7 701 234 56 78"`
 	BirthDate         *string `json:"birthDate" example:"2005-04-12"`
+	Occupation        *string `json:"occupation" example:"student" enums:"student,schoolchild,working,other"`
+	Institution       *string `json:"institution" example:"Narxoz University"`
 	StudyYear         *int    `json:"studyYear" example:"2"`
 	VisitedPlaces     *string `json:"visitedPlaces"`
 	FitnessLevel      *int    `json:"fitnessLevel" example:"2"`

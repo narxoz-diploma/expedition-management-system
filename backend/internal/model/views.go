@@ -35,12 +35,14 @@ type EventFilter struct {
 
 type MemberView struct {
 	OrganizationMember
-	FullName  string
-	Phone     *string
-	StudyYear *int16
-	AvatarKey *string
-	Bio       *string
-	Instagram *string
+	FullName    string
+	Phone       *string
+	Occupation  *string
+	Institution *string
+	StudyYear   *int16
+	AvatarKey   *string
+	Bio         *string
+	Instagram   *string
 }
 
 type OrganizationView struct {
@@ -61,6 +63,8 @@ type RosterRow struct {
 	FullName      string
 	Phone         *string
 	BirthDate     *time.Time
+	Occupation    *string
+	Institution   *string
 	StudyYear     *int16
 	VisitedPlaces *string
 	FitnessLevel  *int16
@@ -91,6 +95,8 @@ type DirectoryRow struct {
 	FullName       string
 	Status         string
 	Role           string
+	Occupation     *string
+	Institution    *string
 	StudyYear      *int16
 	Phone          *string
 	FitnessLevel   *int16

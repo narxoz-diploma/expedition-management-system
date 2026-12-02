@@ -197,7 +197,7 @@ func (r *EventRepository) Leaders(ctx context.Context, eventID uuid.UUID) ([]mod
 	err := conn(ctx, r.db).Table("event_leaders l").
 		Joins("join users u on u.id = l.user_id").
 		Where("l.event_id = ?", eventID).
-		Select("l.user_id, u.full_name, u.avatar_key").
+		Select("l.user_id, u.full_name, u.phone, u.avatar_key").
 		Order("u.full_name asc").Scan(&rows).Error
 	return rows, err
 }

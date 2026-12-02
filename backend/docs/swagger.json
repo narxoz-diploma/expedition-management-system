@@ -909,6 +909,7 @@
         },
         "/events/{id}/leaders": {
             "get": {
+                "description": "Телефоны видят только лидеры и участники с подтверждённым местом.",
                 "produces": [
                     "application/json"
                 ],
@@ -2980,7 +2981,7 @@
                         "required": true
                     },
                     {
-                        "description": "guest, pending, member или alumni",
+                        "description": "guest, pending или member",
                         "name": "body",
                         "in": "body",
                         "required": true,
@@ -3811,6 +3812,9 @@
                 "id": {
                     "type": "string"
                 },
+                "institution": {
+                    "type": "string"
+                },
                 "lastHikeAt": {
                     "type": "string"
                 },
@@ -3819,6 +3823,9 @@
                 },
                 "noShowCount": {
                     "type": "integer"
+                },
+                "occupation": {
+                    "type": "string"
                 },
                 "phone": {
                     "type": "string"
@@ -4258,6 +4265,9 @@
                 "id": {
                     "type": "string"
                 },
+                "phone": {
+                    "type": "string"
+                },
                 "responsible": {
                     "type": "boolean"
                 }
@@ -4317,8 +4327,14 @@
                 "instagram": {
                     "type": "string"
                 },
+                "institution": {
+                    "type": "string"
+                },
                 "membership": {
                     "$ref": "#/definitions/dto.MembershipDTO"
+                },
+                "occupation": {
+                    "type": "string"
                 },
                 "phone": {
                     "type": "string"
@@ -4366,10 +4382,16 @@
                 "id": {
                     "type": "string"
                 },
+                "institution": {
+                    "type": "string"
+                },
                 "joinedAt": {
                     "type": "string"
                 },
                 "membershipStatus": {
+                    "type": "string"
+                },
+                "occupation": {
                     "type": "string"
                 },
                 "phone": {
@@ -4455,6 +4477,10 @@
         "dto.OrganizationDTO": {
             "type": "object",
             "properties": {
+                "address": {
+                    "type": "string",
+                    "example": "Курмангазы 155а"
+                },
                 "city": {
                     "type": "string",
                     "example": "Алматы"
@@ -4511,6 +4537,10 @@
         "dto.OrganizationRequest": {
             "type": "object",
             "properties": {
+                "address": {
+                    "type": "string",
+                    "example": "Талалихина 8/2"
+                },
                 "city": {
                     "type": "string",
                     "example": "Алматы"
@@ -4650,6 +4680,20 @@
                     "type": "string",
                     "example": "Айгерим Сапарова"
                 },
+                "institution": {
+                    "type": "string",
+                    "example": "Narxoz University"
+                },
+                "occupation": {
+                    "type": "string",
+                    "enum": [
+                        "student",
+                        "schoolchild",
+                        "working",
+                        "other"
+                    ],
+                    "example": "student"
+                },
                 "phone": {
                     "type": "string",
                     "example": "+7 701 234 56 78"
@@ -4765,11 +4809,17 @@
                 "fullName": {
                     "type": "string"
                 },
+                "institution": {
+                    "type": "string"
+                },
                 "manualOverride": {
                     "type": "boolean"
                 },
                 "noShowCount": {
                     "type": "integer"
+                },
+                "occupation": {
+                    "type": "string"
                 },
                 "phone": {
                     "type": "string"

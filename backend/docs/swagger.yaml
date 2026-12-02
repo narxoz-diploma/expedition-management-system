@@ -112,12 +112,16 @@ definitions:
         type: integer
       id:
         type: string
+      institution:
+        type: string
       lastHikeAt:
         type: string
       membershipStatus:
         type: string
       noShowCount:
         type: integer
+      occupation:
+        type: string
       phone:
         type: string
       role:
@@ -412,6 +416,8 @@ definitions:
         type: string
       id:
         type: string
+      phone:
+        type: string
       responsible:
         type: boolean
     type: object
@@ -452,8 +458,12 @@ definitions:
         type: string
       instagram:
         type: string
+      institution:
+        type: string
       membership:
         $ref: '#/definitions/dto.MembershipDTO'
+      occupation:
+        type: string
       phone:
         type: string
       platformRole:
@@ -484,9 +494,13 @@ definitions:
         type: string
       id:
         type: string
+      institution:
+        type: string
       joinedAt:
         type: string
       membershipStatus:
+        type: string
+      occupation:
         type: string
       phone:
         type: string
@@ -543,6 +557,9 @@ definitions:
     type: object
   dto.OrganizationDTO:
     properties:
+      address:
+        example: Курмангазы 155а
+        type: string
       city:
         example: Алматы
         type: string
@@ -581,6 +598,9 @@ definitions:
     type: object
   dto.OrganizationRequest:
     properties:
+      address:
+        example: Талалихина 8/2
+        type: string
       city:
         example: Алматы
         type: string
@@ -678,6 +698,17 @@ definitions:
       fullName:
         example: Айгерим Сапарова
         type: string
+      institution:
+        example: Narxoz University
+        type: string
+      occupation:
+        enum:
+        - student
+        - schoolchild
+        - working
+        - other
+        example: student
+        type: string
       phone:
         example: +7 701 234 56 78
         type: string
@@ -756,10 +787,14 @@ definitions:
         type: integer
       fullName:
         type: string
+      institution:
+        type: string
       manualOverride:
         type: boolean
       noShowCount:
         type: integer
+      occupation:
+        type: string
       phone:
         type: string
       promotedAt:
@@ -1501,6 +1536,7 @@ paths:
       - strikes
   /events/{id}/leaders:
     get:
+      description: Телефоны видят только лидеры и участники с подтверждённым местом.
       parameters:
       - description: id события
         in: path
@@ -2749,7 +2785,7 @@ paths:
         name: userId
         required: true
         type: string
-      - description: guest, pending, member или alumni
+      - description: guest, pending или member
         in: body
         name: body
         required: true

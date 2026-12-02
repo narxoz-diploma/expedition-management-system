@@ -37,7 +37,7 @@ func (r *OrganizationRepository) FindByID(ctx context.Context, id uuid.UUID) (*m
 
 func (r *OrganizationRepository) Update(ctx context.Context, org *model.Organization) error {
 	org.UpdatedAt = time.Now().UTC()
-	res := conn(ctx, r.db).Model(org).Select("name", "description", "city", "updated_at").Updates(org)
+	res := conn(ctx, r.db).Model(org).Select("name", "description", "city", "address", "updated_at").Updates(org)
 	if res.Error != nil {
 		return translate(res.Error)
 	}
@@ -72,7 +72,7 @@ func (r *OrganizationRepository) List(ctx context.Context, query string, limit, 
 	var items []model.OrganizationView
 	err := base.Select(`o.*,
 		(select count(*) from organization_members m
-		  where m.organization_id = o.id and m.status in ('member', 'alumni')) as members_count,
+		  where m.organization_id = o.id and m.status = 'member') as members_count,
 		(select count(*) from events e
 		  where e.organization_id = o.id and e.status = 'published' and e.starts_at > now()) as upcoming_events`).
 		Order("members_count desc, o.name asc").Limit(limit).Offset(offset).Scan(&items).Error
@@ -85,7 +85,7 @@ func (r *OrganizationRepository) ListForUser(ctx context.Context, userID uuid.UU
 		Joins("join organization_members m on m.organization_id = o.id and m.user_id = ?", userID).
 		Select(`o.*,
 		  (select count(*) from organization_members mm
-		    where mm.organization_id = o.id and mm.status in ('member', 'alumni')) as members_count,
+		    where mm.organization_id = o.id and mm.status = 'member') as members_count,
 		  (select count(*) from events e
 		    where e.organization_id = o.id and e.status = 'published' and e.starts_at > now()) as upcoming_events`).
 		Order("o.name asc").Scan(&items).Error
@@ -102,7 +102,7 @@ func (r *OrganizationRepository) Stats(ctx context.Context, orgID uuid.UUID) (mo
 		)
 		select (select count(*) from done) as hikes_completed,
 		       (select count(*) from organization_members
-		         where organization_id = ? and status in ('member', 'alumni')) as members_count,
+		         where organization_id = ? and status = 'member') as members_count,
 		       (select coalesce(sum(elevation_gain_m), 0) from done) as total_elevation_m,
 		       (select count(distinct coalesce(route_name, title)) from done) as routes_count`,
 		orgID, orgID).Scan(&stats).Error

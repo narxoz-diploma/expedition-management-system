@@ -14,6 +14,7 @@ type OrganizationDTO struct {
 	Name           string    `json:"name" example:"Step Up"`
 	Description    *string   `json:"description"`
 	City           *string   `json:"city" example:"Алматы"`
+	Address        *string   `json:"address" example:"Курмангазы 155а"`
 	Timezone       string    `json:"timezone" example:"Asia/Almaty"`
 	MembersCount   int       `json:"membersCount"`
 	UpcomingEvents int       `json:"upcomingEvents"`
@@ -22,7 +23,7 @@ type OrganizationDTO struct {
 
 func NewOrganization(o *model.Organization) OrganizationDTO {
 	return OrganizationDTO{
-		ID: o.ID, Slug: o.Slug, Name: o.Name, Description: o.Description, City: o.City,
+		ID: o.ID, Slug: o.Slug, Name: o.Name, Description: o.Description, City: o.City, Address: o.Address,
 		Timezone: o.Timezone, CreatedAt: o.CreatedAt,
 	}
 }
@@ -41,6 +42,7 @@ type OrganizationRequest struct {
 	Slug        string  `json:"slug" example:"tau-trek"`
 	Description *string `json:"description"`
 	City        *string `json:"city" example:"Алматы"`
+	Address     *string `json:"address" example:"Талалихина 8/2"`
 }
 
 type StatsDTO struct {
@@ -90,22 +92,24 @@ func NewStrikeSettings(s *model.OrganizationSettings) StrikeSettingsDTO {
 }
 
 type MemberDTO struct {
-	UserID    uuid.UUID  `json:"id"`
-	FullName  string     `json:"fullName"`
-	Phone     *string    `json:"phone"`
-	StudyYear *int16     `json:"studyYear"`
-	Role      string     `json:"role"`
-	Status    string     `json:"membershipStatus"`
-	Banned    bool       `json:"banned"`
-	CreatedAt time.Time  `json:"createdAt"`
-	JoinedAt  *time.Time `json:"joinedAt"`
+	UserID      uuid.UUID  `json:"id"`
+	FullName    string     `json:"fullName"`
+	Phone       *string    `json:"phone"`
+	Occupation  *string    `json:"occupation"`
+	Institution *string    `json:"institution"`
+	StudyYear   *int16     `json:"studyYear"`
+	Role        string     `json:"role"`
+	Status      string     `json:"membershipStatus"`
+	Banned      bool       `json:"banned"`
+	CreatedAt   time.Time  `json:"createdAt"`
+	JoinedAt    *time.Time `json:"joinedAt"`
 }
 
 func NewMembers(rows []model.MemberView) []MemberDTO {
 	out := make([]MemberDTO, len(rows))
 	for i, m := range rows {
 		out[i] = MemberDTO{
-			UserID: m.UserID, FullName: m.FullName, Phone: m.Phone, StudyYear: m.StudyYear,
+			UserID: m.UserID, FullName: m.FullName, Phone: m.Phone, Occupation: m.Occupation, Institution: m.Institution, StudyYear: m.StudyYear,
 			Role: m.Role, Status: m.Status, Banned: m.BannedAt != nil, CreatedAt: m.CreatedAt, JoinedAt: m.JoinedAt,
 		}
 	}
@@ -117,6 +121,8 @@ type DirectoryPersonDTO struct {
 	FullName       string     `json:"fullName"`
 	Role           string     `json:"role"`
 	Status         string     `json:"membershipStatus"`
+	Occupation     *string    `json:"occupation"`
+	Institution    *string    `json:"institution"`
 	StudyYear      *int16     `json:"studyYear"`
 	Phone          *string    `json:"phone"`
 	FitnessLevel   *int16     `json:"fitnessLevel"`
@@ -138,7 +144,7 @@ func NewDirectory(rows []model.DirectoryRow, truncated bool) DirectoryResponse {
 	people := make([]DirectoryPersonDTO, len(rows))
 	for i, r := range rows {
 		people[i] = DirectoryPersonDTO{
-			ID: r.UserID, FullName: r.FullName, Role: r.Role, Status: r.Status, StudyYear: r.StudyYear,
+			ID: r.UserID, FullName: r.FullName, Role: r.Role, Status: r.Status, Occupation: r.Occupation, Institution: r.Institution, StudyYear: r.StudyYear,
 			Phone: r.Phone, FitnessLevel: r.FitnessLevel, VisitedPlaces: r.VisitedPlaces,
 			NoShowCount: r.NoShowCount, ChatStatus: r.ChatStatus, HikesCompleted: r.HikesCompleted,
 			HikesLed: r.HikesLed, LastHikeAt: r.LastHikeAt, Banned: r.BannedAt != nil,

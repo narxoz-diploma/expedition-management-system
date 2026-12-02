@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"regexp"
 	"strings"
 	"time"
@@ -27,6 +28,7 @@ type OrganizationInput struct {
 	Slug        string
 	Description *string
 	City        *string
+	Address     *string
 }
 
 type StrikeSettingsInput struct {
@@ -103,6 +105,11 @@ func (s *OrganizationService) Create(ctx context.Context, actor *Actor, in Organ
 	if err != nil {
 		return nil, err
 	}
+	if strings.TrimSpace(in.Slug) == "" {
+		if org.Slug, err = s.freeSlug(ctx, org.Name); err != nil {
+			return nil, err
+		}
+	}
 	org.CreatedBy = &actor.UserID
 	org.Timezone = "Asia/Almaty"
 
@@ -147,7 +154,7 @@ func (s *OrganizationService) Update(ctx context.Context, access OrgAccess, in O
 		return nil, err
 	}
 	org := *access.Org
-	org.Name, org.Description, org.City = updated.Name, updated.Description, updated.City
+	org.Name, org.Description, org.City, org.Address = updated.Name, updated.Description, updated.City, updated.Address
 	if err := s.orgs.Update(ctx, &org); err != nil {
 		return nil, notFoundOr(err, apperr.CodeOrgNotFound, "Организация не найдена")
 	}
@@ -241,15 +248,18 @@ func (s *OrganizationService) UpdateStrikeSettings(ctx context.Context, access O
 func (s *OrganizationService) validate(in OrganizationInput) (*model.Organization, error) {
 	name := strings.Join(strings.Fields(in.Name), " ")
 	slug := strings.ToLower(strings.TrimSpace(in.Slug))
-	if slug == "" {
-		slug = textutil.Slugify(name, 50)
-	}
 	fields := map[string]string{}
 	if n := utf8.RuneCountInString(name); n < 2 || n > 120 {
 		fields["name"] = "Название от 2 до 120 символов"
 	}
-	if !orgSlugPattern.MatchString(slug) || reservedSlugs[slug] {
-		fields["slug"] = "Адрес: латиница, цифры и дефис, от 3 до 50 символов"
+	// Пустой адрес страницы собирает Create, здесь проверяем только заданный
+	// явно: через форму его больше не вводят, он остался для API.
+	if slug != "" && (!orgSlugPattern.MatchString(slug) || reservedSlugs[slug]) {
+		fields["slug"] = "Адрес страницы: латиница, цифры и дефис, от 3 до 50 символов"
+	}
+	address := trimmedOrNil(in.Address)
+	if address != nil && utf8.RuneCountInString(*address) > 200 {
+		fields["address"] = "Адрес не длиннее 200 символов"
 	}
 	description := trimmedOrNil(in.Description)
 	if description != nil && utf8.RuneCountInString(*description) > 2000 {
@@ -259,9 +269,33 @@ func (s *OrganizationService) validate(in OrganizationInput) (*model.Organizatio
 		return nil, apperr.Validation(fields)
 	}
 	return &model.Organization{
-		Name: name, Slug: slug, Description: description, City: trimmedOrNil(in.City),
+		Name: name, Slug: slug, Description: description, City: trimmedOrNil(in.City), Address: address,
 		CreatedAt: time.Time{},
 	}, nil
+}
+
+// freeSlug - адрес страницы из названия: транслит, а при занятом - номер
+// через дефис. Название вроде «12» или из одних эмодзи даёт слишком короткий
+// адрес, тогда он случайный.
+func (s *OrganizationService) freeSlug(ctx context.Context, name string) (string, error) {
+	base := textutil.Slugify(name, 46)
+	if !orgSlugPattern.MatchString(base) || reservedSlugs[base] {
+		base = "org-" + strings.ReplaceAll(uuid.NewString()[:8], "-", "")
+	}
+	for i := 1; i <= 20; i++ {
+		candidate := base
+		if i > 1 {
+			candidate = fmt.Sprintf("%s-%d", base, i)
+		}
+		_, err := s.orgs.FindBySlug(ctx, candidate)
+		if isNotFound(err) {
+			return candidate, nil
+		}
+		if err != nil {
+			return "", internal(err)
+		}
+	}
+	return base + "-" + uuid.NewString()[:6], nil
 }
 
 func trimmedOrNil(s *string) *string {

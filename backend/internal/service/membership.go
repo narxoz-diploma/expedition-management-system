@@ -20,7 +20,7 @@ const DirectoryLimit = 1000
 
 var (
 	memberStatuses = map[string]bool{
-		model.StatusGuest: true, model.StatusPending: true, model.StatusMember: true, model.StatusAlumni: true,
+		model.StatusGuest: true, model.StatusPending: true, model.StatusMember: true,
 	}
 	memberRoles = map[string]bool{model.RoleParticipant: true, model.RoleLeader: true, model.RoleAdmin: true}
 

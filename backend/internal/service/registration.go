@@ -85,9 +85,6 @@ func (s *RegistrationService) Register(ctx context.Context, actor *Actor, eventI
 		if (status == model.StatusGuest || status == model.StatusPending) && !event.OpenToNewcomers {
 			return apperr.Rule(apperr.CodeMembersOnly, "Событие только для участников организации")
 		}
-		if status == model.StatusAlumni {
-			return apperr.Rule(apperr.CodeAlumniManual, "Выпускника записывает лидер вручную")
-		}
 		// Гость появляется в организации с первой записью - так его видит
 		// лидер в справочнике и заявках.
 		if _, err := s.members.Ensure(ctx, event.OrganizationID, actor.UserID); err != nil {

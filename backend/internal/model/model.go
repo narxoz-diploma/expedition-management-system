@@ -9,6 +9,11 @@ import (
 )
 
 const (
+	OccupationStudent     = "student"
+	OccupationSchoolchild = "schoolchild"
+	OccupationWorking     = "working"
+	OccupationOther       = "other"
+
 	PlatformRoleUser  = "user"
 	PlatformRoleAdmin = "admin"
 
@@ -19,7 +24,6 @@ const (
 	StatusGuest   = "guest"
 	StatusPending = "pending"
 	StatusMember  = "member"
-	StatusAlumni  = "alumni"
 
 	VerifyInviteCode = "invite_code"
 	VerifyPhoneMatch = "phone_match"
@@ -60,6 +64,8 @@ type User struct {
 	FullName      string
 	Phone         *string
 	BirthDate     *time.Time `gorm:"type:date"`
+	Occupation    *string
+	Institution   *string
 	StudyYear     *int16
 	AvatarKey     *string
 	Bio           *string
@@ -96,6 +102,7 @@ type Organization struct {
 	Name        string
 	Description *string
 	City        *string
+	Address     *string
 	Timezone    string
 	CreatedBy   *uuid.UUID
 	CreatedAt   time.Time

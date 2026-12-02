@@ -96,7 +96,7 @@ func (r *MemberRepository) members(ctx context.Context, orgID uuid.UUID) *gorm.D
 	return conn(ctx, r.db).Table("organization_members m").
 		Joins("join users u on u.id = m.user_id").
 		Where("m.organization_id = ?", orgID).
-		Select("m.*, u.full_name, u.phone, u.study_year, u.avatar_key, u.bio, u.instagram")
+		Select("m.*, u.full_name, u.phone, u.occupation, u.institution, u.study_year, u.avatar_key, u.bio, u.instagram")
 }
 
 // Staff - лидеры и админы организации: команда на сайте и список, из
@@ -119,7 +119,7 @@ func (r *MemberRepository) ByStatus(ctx context.Context, orgID uuid.UUID, status
 func (r *MemberRepository) Directory(ctx context.Context, orgID uuid.UUID, limit int) ([]model.DirectoryRow, error) {
 	var rows []model.DirectoryRow
 	err := conn(ctx, r.db).Raw(`
-		select u.id as user_id, u.full_name, m.status, m.role, u.study_year, u.phone,
+		select u.id as user_id, u.full_name, m.status, m.role, u.occupation, u.institution, u.study_year, u.phone,
 		       u.fitness_level, u.visited_places, m.chat_status, m.banned_at,
 		       (select count(*) from attendance a join events e on e.id = a.event_id
 		         where a.user_id = u.id and e.organization_id = m.organization_id

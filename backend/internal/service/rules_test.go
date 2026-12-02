@@ -270,3 +270,42 @@ func TestPlatformAdminOnly(t *testing.T) {
 	_, _, err := svc.Users(context.Background(), &Actor{UserID: uuid.New(), PlatformRole: model.PlatformRoleUser}, "", 10, 0)
 	requireCode(t, err, apperr.CodeForbidden)
 }
+
+func TestProfileLimitsStudyYearByOccupation(t *testing.T) {
+	svc := NewProfileService(nil, nil, nil, nil, nil, nil, nil, fakeTx{}, silentLog())
+	svc.now = fixedClock(time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC))
+	birth := time.Date(2003, 5, 1, 0, 0, 0, 0, time.UTC)
+	fitness, year := 2, 7
+
+	_, err := svc.SaveProfile(context.Background(), &Actor{UserID: uuid.New()}, ProfileInput{
+		FullName: "Тимур Ахметов", Phone: "+7 701 555 00 03", BirthDate: &birth, FitnessLevel: &fitness,
+		Occupation: ptr(model.OccupationStudent), StudyYear: &year,
+		EmergencyName: "Гульнара Ахметова", EmergencyPhone: "+7 701 555 01 03",
+	})
+
+	appErr, _ := apperr.As(err)
+	require.NotNil(t, appErr)
+	assert.Equal(t, "От 1 до 6", appErr.Fields["studyYear"])
+}
+
+func TestOccupationDropsFieldsThatDoNotApply(t *testing.T) {
+	year := 9
+	school := "Школа №12"
+
+	occupation, institution, studyYear := normalizeOccupation(ProfileInput{
+		Occupation: ptr(model.OccupationWorking), Institution: &school, StudyYear: &year,
+	})
+	assert.Equal(t, model.OccupationWorking, *occupation)
+	assert.Equal(t, school, *institution)
+	assert.Nil(t, studyYear, "у работающего нет курса")
+
+	_, institution, studyYear = normalizeOccupation(ProfileInput{
+		Occupation: ptr(model.OccupationOther), Institution: &school, StudyYear: &year,
+	})
+	assert.Nil(t, institution)
+	assert.Nil(t, studyYear)
+
+	occupation, _, studyYear = normalizeOccupation(ProfileInput{StudyYear: &year})
+	assert.Nil(t, occupation)
+	assert.Nil(t, studyYear, "без рода занятий год обучения не к чему отнести")
+}

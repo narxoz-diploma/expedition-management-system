@@ -62,7 +62,7 @@ func (h *OrganizationHandler) Create(c *gin.Context) {
 		return
 	}
 	org, err := h.orgs.Create(c.Request.Context(), actor(c), service.OrganizationInput{
-		Name: req.Name, Slug: req.Slug, Description: req.Description, City: req.City,
+		Name: req.Name, Slug: req.Slug, Description: req.Description, City: req.City, Address: req.Address,
 	})
 	if err != nil {
 		fail(c, err)
@@ -100,7 +100,7 @@ func (h *OrganizationHandler) Update(c *gin.Context) {
 		return
 	}
 	org, err := h.orgs.Update(c.Request.Context(), orgAccess(c), service.OrganizationInput{
-		Name: req.Name, Description: req.Description, City: req.City,
+		Name: req.Name, Description: req.Description, City: req.City, Address: req.Address,
 	})
 	if err != nil {
 		fail(c, err)

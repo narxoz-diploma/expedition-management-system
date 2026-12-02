@@ -161,6 +161,7 @@ type ExcuseDTO struct {
 type LeaderDTO struct {
 	ID          uuid.UUID `json:"id"`
 	FullName    string    `json:"fullName"`
+	Phone       *string   `json:"phone,omitempty"`
 	AvatarURL   *string   `json:"avatarUrl"`
 	Responsible bool      `json:"responsible"`
 }
@@ -170,6 +171,8 @@ type RosterEntryDTO struct {
 	FullName          string                `json:"fullName"`
 	Phone             *string               `json:"phone"`
 	BirthDate         *string               `json:"birthDate"`
+	Occupation        *string               `json:"occupation"`
+	Institution       *string               `json:"institution"`
 	StudyYear         *int16                `json:"studyYear"`
 	Status            string                `json:"status"`
 	WaitlistPos       *int                  `json:"waitlistPos"`
@@ -192,7 +195,7 @@ type RosterEntryDTO struct {
 func NewRosterEntry(r model.RosterRow, contacts []EmergencyContactDTO) RosterEntryDTO {
 	return RosterEntryDTO{
 		UserID: r.UserID, FullName: r.FullName, Phone: r.Phone, BirthDate: FormatDate(r.BirthDate),
-		StudyYear: r.StudyYear, Status: r.Status, WaitlistPos: r.WaitlistPos,
+		Occupation: r.Occupation, Institution: r.Institution, StudyYear: r.StudyYear, Status: r.Status, WaitlistPos: r.WaitlistPos,
 		ManualOverride: r.ManualOverride, AsLeader: r.AsLeader, NoShowCount: r.NoShowCount,
 		FitnessLevel: r.FitnessLevel, VisitedPlaces: r.VisitedPlaces, CreatedAt: r.CreatedAt,
 		PromotedAt: r.PromotedAt, CancelledAt: r.CancelledAt, WasLateCancel: r.WasLateCancel,

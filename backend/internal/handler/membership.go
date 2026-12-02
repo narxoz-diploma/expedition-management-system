@@ -163,7 +163,7 @@ func (h *MembershipHandler) Stale(c *gin.Context) {
 // @Security     BearerAuth
 // @Param        org     path      string             true  "Адрес организации"
 // @Param        userId  path      string             true  "Пользователь"
-// @Param        body    body      dto.StatusRequest  true  "guest, pending, member или alumni"
+// @Param        body    body      dto.StatusRequest  true  "guest, pending или member"
 // @Success      200     {object}  dto.OKResponse
 // @Router       /orgs/{org}/members/{userId}/status [put]
 func (h *MembershipHandler) SetStatus(c *gin.Context) {

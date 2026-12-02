@@ -74,7 +74,8 @@ func (h *MeHandler) SaveProfile(c *gin.Context) {
 		return
 	}
 	_, err := h.profiles.SaveProfile(c.Request.Context(), actor(c), service.ProfileInput{
-		FullName: req.FullName, Phone: req.Phone, BirthDate: birth, StudyYear: req.StudyYear,
+		FullName: req.FullName, Phone: req.Phone, BirthDate: birth,
+		Occupation: req.Occupation, Institution: req.Institution, StudyYear: req.StudyYear,
 		VisitedPlaces: req.VisitedPlaces, FitnessLevel: req.FitnessLevel,
 		EmergencyName: req.EmergencyName, EmergencyPhone: req.EmergencyPhone,
 		EmergencyRelation: req.EmergencyRelation, EmergencyIsParent: req.EmergencyIsParent,

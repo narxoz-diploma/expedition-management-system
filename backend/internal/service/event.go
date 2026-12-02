@@ -331,7 +331,21 @@ func (s *EventService) Leaders(ctx context.Context, actor *Actor, eventID uuid.U
 		return nil, nil, errEventNotFound()
 	}
 	leaders, err := s.events.Leaders(ctx, eventID)
-	return event, leaders, internal(err)
+	if err != nil {
+		return nil, nil, internal(err)
+	}
+	// Телефон лидера нужен тому, кто идёт: спросить про расписку, сбор,
+	// опоздание. Остальным хватает имён, правило то же, что у места сбора.
+	inside, err := s.insider(ctx, actor, event)
+	if err != nil {
+		return nil, nil, err
+	}
+	if !inside {
+		for i := range leaders {
+			leaders[i].Phone = nil
+		}
+	}
+	return event, leaders, nil
 }
 
 func (s *EventService) AddLeader(ctx context.Context, actor *Actor, eventID, userID uuid.UUID) error {
@@ -448,22 +462,9 @@ func (s *EventService) MeetingPoint(ctx context.Context, actor *Actor, eventID u
 	if err != nil {
 		return MeetingPoint{}, err
 	}
-	if actor == nil {
-		return MeetingPoint{}, nil
-	}
-	visible, err := s.guard.IsLeader(ctx, actor, event)
-	if err != nil {
+	visible, err := s.insider(ctx, actor, event)
+	if err != nil || !visible {
 		return MeetingPoint{}, err
-	}
-	if !visible {
-		reg, err := s.regs.Active(ctx, eventID, actor.UserID)
-		if err != nil && !isNotFound(err) {
-			return MeetingPoint{}, internal(err)
-		}
-		visible = err == nil && reg.Status == model.RegConfirmed
-	}
-	if !visible {
-		return MeetingPoint{}, nil
 	}
 	return MeetingPoint{Visible: true, Point: event.MeetingPoint, URL: event.MeetingPointURL}, nil
 }
@@ -567,4 +568,23 @@ func applyEventInput(e *model.Event, in EventInput) error {
 	e.CostAmount = in.CostAmount
 	e.CostNote = trimmedOrNil(in.CostNote)
 	return nil
+}
+
+// insider - лидер события или участник с подтверждённым местом.
+func (s *EventService) insider(ctx context.Context, actor *Actor, event *model.Event) (bool, error) {
+	if actor == nil {
+		return false, nil
+	}
+	leader, err := s.guard.IsLeader(ctx, actor, event)
+	if err != nil || leader {
+		return leader, err
+	}
+	reg, err := s.regs.Active(ctx, event.ID, actor.UserID)
+	if isNotFound(err) {
+		return false, nil
+	}
+	if err != nil {
+		return false, internal(err)
+	}
+	return reg.Status == model.RegConfirmed, nil
 }
