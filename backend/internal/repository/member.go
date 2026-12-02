@@ -172,10 +172,23 @@ func (r *MemberRepository) Stale(ctx context.Context, orgID uuid.UUID) ([]model.
 	return rows, err
 }
 
-// PromoteByPhones делает участниками гостей и заявителей, чей телефон есть
-// в списке известных номеров организации.
+// PromoteByPhones делает участниками всех, чей телефон есть в списке
+// известных номеров организации: и гостей, и заявителей, и тех, кто на
+// платформе есть, а в эту организацию ещё не заходил. Список номеров из
+// группы - это и есть «эти люди у нас уже состоят».
 func (r *MemberRepository) PromoteByPhones(ctx context.Context, orgID, verifiedBy uuid.UUID) (int64, error) {
-	res := conn(ctx, r.db).Exec(`
+	inserted := conn(ctx, r.db).Exec(`
+		insert into organization_members (organization_id, user_id, role, status, joined_at,
+		                                  verification_method, verified_by)
+		select k.organization_id, u.id, 'participant', 'member', now(), 'phone_match', ?
+		  from known_member_phones k
+		  join users u on u.phone = k.phone
+		 where k.organization_id = ?
+		on conflict (organization_id, user_id) do nothing`, verifiedBy, orgID)
+	if inserted.Error != nil {
+		return 0, inserted.Error
+	}
+	updated := conn(ctx, r.db).Exec(`
 		update organization_members m
 		   set status = 'member',
 		       joined_at = coalesce(m.joined_at, now()),
@@ -186,7 +199,7 @@ func (r *MemberRepository) PromoteByPhones(ctx context.Context, orgID, verifiedB
 		 where m.organization_id = ? and u.id = m.user_id
 		   and k.organization_id = m.organization_id and k.phone = u.phone
 		   and m.status in ('guest', 'pending')`, verifiedBy, orgID)
-	return res.RowsAffected, res.Error
+	return inserted.RowsAffected + updated.RowsAffected, updated.Error
 }
 
 // RevokeFirstHike возвращает в гости того, кто стал участником только по

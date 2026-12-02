@@ -240,3 +240,34 @@ func userCounterNext() int {
 	userCounter.n++
 	return userCounter.n + 1000
 }
+
+// TestKnownPhonesAcceptPlatformUsers - номер из списка группы делает
+// участником и того, кто на платформе есть, а в организацию ещё не заходил.
+// Такой человек раньше оставался гостем: строки членства у него не было,
+// и обновлять было нечего.
+func TestKnownPhonesAcceptPlatformUsers(t *testing.T) {
+	admin, org, _ := newOrgWithEvent(t, 5, true)
+	person, tk := signUp(t, "Давний Участник")
+	n := userCounterNext()
+	completeProfile(t, person, n)
+
+	res := admin.do(http.MethodPost, "/orgs/"+org.Slug+"/known-phones", map[string]string{
+		"phones": fmt.Sprintf("+7701%07d\nгородской 8 727 123 45 67", n), "note": "группа",
+	})
+	require.Equal(t, http.StatusOK, res.Status, string(res.Body))
+	var result struct {
+		Added      int64
+		MatchedNow int64
+		Rejected   []string
+	}
+	res.decode(t, &result)
+	assert.Equal(t, int64(1), result.Added)
+	assert.Equal(t, int64(1), result.MatchedNow)
+	assert.Len(t, result.Rejected, 1)
+
+	var status string
+	require.NoError(t, db.Raw(`select m.status from organization_members m
+		join organizations o on o.id = m.organization_id
+		where o.slug = ? and m.user_id = ?`, org.Slug, tk.User.ID).Scan(&status).Error)
+	assert.Equal(t, "member", status)
+}
