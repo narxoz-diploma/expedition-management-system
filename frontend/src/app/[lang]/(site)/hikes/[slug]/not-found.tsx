@@ -3,7 +3,6 @@ import Link from "@/components/link";
 import { buttonClass, cardClass } from "@/components/ui";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { getLocale } from "@/lib/i18n/server";
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 
 /**
  * Похода по этой ссылке нет.
@@ -41,17 +40,6 @@ export default async function HikeNotFound() {
         </div>
       </div>
 
-      <p className="mt-6 text-sm text-fg-muted">
-        {t.ask}{" "}
-        <a
-          href={INSTAGRAM_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="text-accent-500 underline underline-offset-4"
-        >
-          {INSTAGRAM_HANDLE}
-        </a>
-      </p>
     </main>
   );
 }

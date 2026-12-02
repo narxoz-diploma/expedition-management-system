@@ -5,13 +5,15 @@ import { Directory } from "@/components/directory";
 import { buttonClass } from "@/components/ui";
 import { requireStaffPage } from "@/lib/auth-guards";
 import { DIRECTORY_LIMIT, listDirectory } from "@/lib/directory";
-import { pluralWithNumber } from "@/lib/hikes/format";
+import { pluralize } from "@/lib/hikes/format";
+import { getDictionary } from "@/lib/i18n/dictionary";
+import { getLocale } from "@/lib/i18n/server";
 import { listApplicants } from "@/lib/members";
+import { getCurrentOrg } from "@/lib/org";
 
-export const metadata: Metadata = {
-  title: "Участники",
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).admin.membersPage.title, robots: { index: false } };
+}
 
 /**
  * Справочник клуба.
@@ -35,22 +37,25 @@ export default async function AdminMembersPage() {
   // с ним, и его редирект странице не помеха.
   const profile = await requireStaffPage("/admin/members");
 
-  const [{ pending }, directory] = await Promise.all([
+  const [{ pending }, directory, locale, org] = await Promise.all([
     listApplicants(),
     listDirectory(),
+    getLocale(),
+    getCurrentOrg(),
   ]);
+  const dict = getDictionary(locale).admin;
+  const t = dict.membersPage;
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-10">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
-        <h1 className="text-2xl font-bold">Участники</h1>
+        <h1 className="text-2xl font-bold">{t.title}</h1>
         <Link
           href="/admin/members/admission"
           className={buttonClass({ size: "sm" })}
         >
-          Приём в клуб
-          {pending.length > 0 &&
-            ` · ${pluralWithNumber(pending.length, "заявка", "заявки", "заявок")}`}
+          {t.admission}
+          {pending.length > 0 && pluralize(pending.length, t.requests, locale)}
         </Link>
       </div>
 
@@ -58,6 +63,12 @@ export default async function AdminMembersPage() {
         people={directory.people}
         truncatedAt={directory.truncated ? DIRECTORY_LIMIT : null}
         canManageRoles={profile.role === "admin"}
+        t={dict.directory}
+        common={dict.common}
+        personText={dict.person}
+        occupationLabels={getDictionary(locale).occupation}
+        orgName={org?.name ?? "Expeditions"}
+        locale={locale}
       />
     </main>
   );

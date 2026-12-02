@@ -10,12 +10,12 @@ import { clubLocalToUtcIso } from "@/lib/hikes/datetime";
 import { hikeSlugForRevalidate } from "@/lib/hikes/queries";
 import {
   collectFieldErrors,
-  hikeInputSchema,
+  hikeInputSchemaFor,
   type FieldErrors,
 } from "@/lib/hikes/validation";
 import { ApiError, api, currentOrgSlug, orgPath } from "@/lib/api/server";
 import { parseRoutePoint } from "@/lib/weather/coords";
-import { revalidateLocalized } from "@/lib/i18n/server";
+import { actionText, getLocale, localized, revalidateLocalized } from "@/lib/i18n/server";
 
 export type HikeFormState = {
   errors?: FieldErrors;
@@ -49,11 +49,11 @@ export async function saveHike(
     throw error;
   }
 
-  const parsed = hikeInputSchema.safeParse(Object.fromEntries(formData));
+  const parsed = hikeInputSchemaFor(await getLocale()).safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
     return {
       errors: collectFieldErrors(parsed.error),
-      message: "Проверь выделенные поля",
+      message: (await actionText()).checkFields,
     };
   }
   const input = parsed.data;
@@ -97,20 +97,20 @@ export async function saveHike(
       saved = await api(`/events/${hikeId}`, { method: "PUT", body });
     } else {
       const org = await currentOrgSlug();
-      if (!org) return { message: "Сначала выбери организацию" };
+      if (!org) return { message: (await actionText()).chooseOrg };
       saved = await api(orgPath(org, "/events"), { method: "POST", body });
     }
   } catch (error) {
     if (error instanceof ApiError && error.code === "VALIDATION_ERROR") {
-      return { errors: error.fields, message: "Проверь выделенные поля" };
+      return { errors: error.fields, message: (await actionText()).checkFields };
     }
     console.error("Не удалось сохранить поход", error);
-    return { message: dbErrorMessage(error) };
+    return { message: dbErrorMessage(error, await getLocale()) };
   }
 
   refreshHikeViews(saved.slug);
   revalidateLocalized(`/admin/hikes/${saved.id}`);
-  redirect(`/admin/hikes/${saved.id}`);
+  redirect(await localized(`/admin/hikes/${saved.id}`));
 }
 
 async function setStatus(
@@ -122,9 +122,9 @@ async function setStatus(
     await api(`/events/${hikeId}/${action}`, { method: "POST", body: body ?? {} });
   } catch (error) {
     if (error instanceof ApiError && error.code === "STATUS_CHANGED") {
-      return { message: "Статус похода уже изменился — обнови страницу." };
+      return { message: (await actionText()).statusChanged };
     }
-    return { message: dbErrorMessage(error) };
+    return { message: dbErrorMessage(error, await getLocale()) };
   }
 
   const slug = await hikeSlugForRevalidate(hikeId);
@@ -154,9 +154,9 @@ export async function deleteDraftHike(hikeId: string): Promise<{ message?: strin
     await api(`/events/${hikeId}`, { method: "DELETE" });
   } catch (error) {
     console.error("Не удалось удалить черновик", error);
-    return { message: dbErrorMessage(error) };
+    return { message: dbErrorMessage(error, await getLocale()) };
   }
 
   refreshHikeViews();
-  redirect("/admin/hikes");
+  redirect(await localized("/admin/hikes"));
 }

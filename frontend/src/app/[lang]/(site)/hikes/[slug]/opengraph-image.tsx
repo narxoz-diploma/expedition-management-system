@@ -15,7 +15,7 @@ import { LOGO_DATA_URI } from "@/lib/logo-svg";
 import { loadOgFont, OG_COLORS, OG_CONTENT_TYPE, OG_SIZE } from "@/lib/og";
 
 // Постоянная, а не функция от адреса — одна на все языки, как у главной.
-export const alt = "Step Up";
+export const alt = "Expeditions";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
@@ -101,7 +101,7 @@ export default async function Image({
   const newcomers = hike?.openToNewcomers ? dict.hikeCard.newcomers : "";
 
   const font = await loadOgFont(
-    `${title}${date}${time}${facts.join("")}${spots}${newcomers}STEP UP`,
+    `${title}${date}${time}${facts.join("")}${spots}${newcomers}EXPEDITIONS`,
   );
 
   return new ImageResponse(
@@ -187,7 +187,7 @@ export default async function Image({
         >
           <div style={{ color: OG_COLORS.fg, fontSize: 34 }}>{spots}</div>
           <div style={{ color: OG_COLORS.muted, fontSize: 28, letterSpacing: 4 }}>
-            STEP UP
+            EXPEDITIONS
           </div>
         </div>
       </div>

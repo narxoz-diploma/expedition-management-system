@@ -9,7 +9,7 @@ import { getCurrentProfile, type MembershipStatus } from "@/lib/profile";
 import { ApiError, api, currentOrgSlug, orgPath } from "@/lib/api/server";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/locales";
-import { getLocale, revalidateLocalized } from "@/lib/i18n/server";
+import { actionText, getLocale, revalidateLocalized } from "@/lib/i18n/server";
 
 export type ActionResult = {
   ok: boolean;
@@ -84,11 +84,11 @@ export async function setMembershipStatus(
   status: MembershipStatus,
 ): Promise<ActionResult> {
   const org = await currentOrgSlug();
-  if (!org) return { ok: false, message: "Сначала выбери организацию" };
+  if (!org) return { ok: false, message: (await actionText()).chooseOrg };
   try {
     await api(orgPath(org, `/members/${userId}/status`), { method: "PUT", body: { status } });
   } catch (error) {
-    return { ok: false, message: dbErrorMessage(error) };
+    return { ok: false, message: dbErrorMessage(error, await getLocale()) };
   }
 
   revalidateLocalized("/admin/members");
@@ -116,7 +116,7 @@ export async function importMemberPhones(
 ): Promise<PhoneImportResult> {
   const profile = await getCurrentProfile();
   if (!profile || profile.role === "participant") {
-    return { ok: false, message: "Недостаточно прав." };
+    return { ok: false, message: (await actionText()).forbidden };
   }
 
   const chunks = raw
@@ -138,13 +138,13 @@ export async function importMemberPhones(
   if (phones.length === 0) {
     return {
       ok: false,
-      message: "Не нашли ни одного номера. Проверь, что вставил телефоны.",
+      message: (await actionText()).noPhones,
       rejected,
     };
   }
 
   const org = await currentOrgSlug();
-  if (!org) return { ok: false, message: "Сначала выбери организацию" };
+  if (!org) return { ok: false, message: (await actionText()).chooseOrg };
   let data: { added: number; matchedNow: number };
   try {
     data = await api(orgPath(org, "/known-phones"), {
@@ -152,7 +152,7 @@ export async function importMemberPhones(
       body: { phones: phones.join("\n"), note: note.trim() },
     });
   } catch (error) {
-    return { ok: false, message: dbErrorMessage(error) };
+    return { ok: false, message: dbErrorMessage(error, await getLocale()) };
   }
 
   revalidateLocalized("/admin/members");
@@ -167,16 +167,16 @@ export async function createInviteCode(
 ): Promise<ActionResult> {
   const profile = await getCurrentProfile();
   if (!profile || profile.role === "participant") {
-    return { ok: false, message: "Недостаточно прав." };
+    return { ok: false, message: (await actionText()).forbidden };
   }
 
   const trimmed = code.trim();
   if (trimmed.length < 4) {
-    return { ok: false, message: "Код короче четырёх знаков подобрать слишком легко." };
+    return { ok: false, message: (await actionText()).codeTooShort };
   }
 
   const org = await currentOrgSlug();
-  if (!org) return { ok: false, message: "Сначала выбери организацию" };
+  if (!org) return { ok: false, message: (await actionText()).chooseOrg };
   try {
     await api(orgPath(org, "/invite-codes"), {
       method: "POST",
@@ -188,9 +188,9 @@ export async function createInviteCode(
     });
   } catch (error) {
     if (error instanceof ApiError && error.code === "CODE_TAKEN") {
-      return { ok: false, message: "Такой код уже есть." };
+      return { ok: false, message: (await actionText()).codeTaken };
     }
-    return { ok: false, message: dbErrorMessage(error) };
+    return { ok: false, message: dbErrorMessage(error, await getLocale()) };
   }
 
   revalidateLocalized("/admin/members");

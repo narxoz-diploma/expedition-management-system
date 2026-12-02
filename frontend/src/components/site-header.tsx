@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import Link from "@/components/link";
 
 import { AccountMenu } from "@/components/account-menu";
@@ -34,7 +36,11 @@ export async function SiteHeader() {
     /* relative — под полоску перехода: она живёт на нижней границе шапки,
        единственном элементе, который всегда на экране. */
     <header className="sticky top-0 z-40 border-b border-line bg-bg relative">
-      <NavProgress />
+      {/* useSearchParams без Suspense уводит всю страницу в рендер на
+          клиенте при статической сборке. */}
+      <Suspense fallback={null}>
+        <NavProgress />
+      </Suspense>
       <div className="mx-auto flex h-14 max-w-3xl items-center gap-4 px-6">
         <Link
           href="/"

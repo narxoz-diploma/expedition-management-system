@@ -8,9 +8,10 @@ export function isWaiverKind(value: string): value is WaiverKind {
   return value === "adult" || value === "minor";
 }
 
-export const WAIVER_LABELS: Record<WaiverKind, string> = {
-  adult: "Для совершеннолетних",
-  minor: "Для тех, кому нет 18 — подписывает родитель",
+/** Имя сохранённого файла: бланки - документы организации на русском. */
+export const WAIVER_FILE_NAMES: Record<WaiverKind, string> = {
+  adult: "Расписка - совершеннолетние",
+  minor: "Расписка - до 18 лет",
 };
 
 /**
@@ -61,17 +62,23 @@ const MAX_BYTES = 10 * 1024 * 1024;
  * Проверяется расширение, а не MIME-тип: у .docx он приезжает пустым в
  * половине браузеров, и отказ по нему выглядел бы для лидера случайным.
  */
-export function waiverFileProblem(file: {
-  name: string;
-  size: number;
-}): string | null {
+export type WaiverProblemTexts = { type: string; noExt: string; size: string };
+
+const PROBLEMS_RU: WaiverProblemTexts = {
+  type: "{name}: нужен PDF или документ Word, а не {ext}",
+  noExt: "файл без расширения",
+  size: "{name}: больше 10 МБ. Бланк - это текст, сохрани его в PDF",
+};
+
+export function waiverFileProblem(
+  file: { name: string; size: number },
+  texts: WaiverProblemTexts = PROBLEMS_RU,
+): string | null {
   const ext = waiverExtension(file.name);
   if (!ALLOWED.includes(ext)) {
-    return `${file.name}: нужен PDF или документ Word, а не ${ext || "файл без расширения"}`;
+    return texts.type.replace("{name}", file.name).replace("{ext}", ext || texts.noExt);
   }
-  if (file.size > MAX_BYTES) {
-    return `${file.name}: больше 10 МБ. Бланк — это текст, сохрани его в PDF`;
-  }
+  if (file.size > MAX_BYTES) return texts.size.replace("{name}", file.name);
   return null;
 }
 

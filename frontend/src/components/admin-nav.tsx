@@ -3,6 +3,7 @@
 import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 
+import type { Dictionary } from "@/lib/i18n/dictionary";
 import { pathWithoutLocale } from "@/lib/i18n/locales";
 
 /**
@@ -16,21 +17,21 @@ import { pathWithoutLocale } from "@/lib/i18n/locales";
  * походы, а сводка с плитками вела туда же лишним касанием (решение автора,
  * 14 сентября 2026). Лидера, открывшего /admin, страница уводит в походы.
  */
-export function AdminNav({ isAdmin }: { isAdmin: boolean }) {
+export function AdminNav({ isAdmin, t }: { isAdmin: boolean; t: Dictionary["admin"]["nav"] }) {
   // Без приставки языка: экраны лидера рендерятся внутри /ru/admin, а в
   // браузере адрес /admin. Сравнивая как есть, подсветка раздела на сервере
   // и в браузере расходилась бы при гидратации.
   const pathname = pathWithoutLocale(usePathname());
 
   const items = [
-    ...(isAdmin ? [{ href: "/admin", label: "Управление", exact: true }] : []),
-    { href: "/admin/hikes", label: "Походы", exact: false },
-    { href: "/admin/members", label: "Участники", exact: false },
+    ...(isAdmin ? [{ href: "/admin", label: t.dashboard, exact: true }] : []),
+    { href: "/admin/hikes", label: t.hikes, exact: false },
+    { href: "/admin/members", label: t.members, exact: false },
   ];
 
   return (
     <nav
-      aria-label="Разделы управления"
+      aria-label={t.label}
       className="mx-auto flex max-w-3xl items-center gap-5 px-6 text-sm"
     >
       {items.map((item) => {
@@ -53,7 +54,7 @@ export function AdminNav({ isAdmin }: { isAdmin: boolean }) {
           </Link>
         );
       })}
-      <span className="ml-auto text-fg-muted">{isAdmin ? "админ" : "лидер"}</span>
+      <span className="ml-auto text-fg-muted">{isAdmin ? t.roleAdmin : t.roleLeader}</span>
     </nav>
   );
 }

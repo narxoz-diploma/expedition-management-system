@@ -7,10 +7,11 @@ import { removeWaiverForm, uploadWaiverForm } from "@/app/actions/waivers";
 import { buttonClass, calloutClass, cardClass } from "@/components/ui";
 import {
   WAIVER_KINDS,
-  WAIVER_LABELS,
   waiverFileProblem,
   type WaiverKind,
 } from "@/lib/hikes/waiver";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { fill } from "@/lib/i18n/fill";
 import type { WaiverForms } from "@/lib/waiver-forms";
 
 /**
@@ -18,7 +19,7 @@ import type { WaiverForms } from "@/lib/waiver-forms";
  * server action на бэкэнд: токен в httpOnly-куке, напрямую браузер в API
  * не ходит.
  */
-export function WaiverFormsEditor({ forms }: { forms: WaiverForms }) {
+export function WaiverFormsEditor({ forms, t }: { forms: WaiverForms; t: Dictionary["admin"]["waiverEditor"] }) {
   const router = useRouter();
   const [message, setMessage] = useState<string | null>(null);
   const [uploading, setUploading] = useState<WaiverKind | null>(null);
@@ -34,7 +35,7 @@ export function WaiverFormsEditor({ forms }: { forms: WaiverForms }) {
     event.target.value = "";
     if (!file) return;
 
-    const problem = waiverFileProblem(file);
+    const problem = waiverFileProblem(file, t.problems);
     if (problem) {
       setMessage(problem);
       return;
@@ -53,7 +54,7 @@ export function WaiverFormsEditor({ forms }: { forms: WaiverForms }) {
       router.refresh();
     } catch (error) {
       console.error("Не удалось загрузить бланк расписки", error);
-      setMessage("Не удалось загрузить файл. Попробуй ещё раз");
+      setMessage(t.uploadFailed);
     } finally {
       setUploading(null);
     }
@@ -87,21 +88,21 @@ export function WaiverFormsEditor({ forms }: { forms: WaiverForms }) {
       <ul className="flex flex-col gap-4">
         {WAIVER_KINDS.map((kind) => (
           <li key={kind} className={cardClass({ dense: true })}>
-            <p className="font-medium text-fg">{WAIVER_LABELS[kind]}</p>
+            <p className="font-medium text-fg">{t.labels[kind]}</p>
 
             {forms[kind] ? (
               /* Человеческое имя и «Открыть», а не служебное
                  «adult-6a10c83b-….docx», которое нельзя было проверить. */
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <span className="mr-auto text-sm text-fg-muted">
-                  Загружен, {extensionOf(forms[kind])}
+                  {fill(t.uploaded, { format: extensionOf(forms[kind], t.word) })}
                 </span>
                 <a
                   href={`/admin/waivers/${kind}`}
                   data-no-progress
                   className={buttonClass({ size: "sm" })}
                 >
-                  Открыть
+                  {t.download}
                 </a>
                 <button
                   type="button"
@@ -109,7 +110,7 @@ export function WaiverFormsEditor({ forms }: { forms: WaiverForms }) {
                   onClick={() => remove(kind)}
                   className={buttonClass({ variant: "danger", size: "sm" })}
                 >
-                  Убрать
+                  {t.remove}
                 </button>
               </div>
             ) : (
@@ -118,7 +119,7 @@ export function WaiverFormsEditor({ forms }: { forms: WaiverForms }) {
                  Не увидит он только кнопки скачивания — и придёт без бумаги,
                  а на сборе его развернут. */
               <p className="mt-2 text-sm text-warning">
-                Не загружен — скачать участникам нечего.
+                {t.missing}
               </p>
             )}
 
@@ -131,7 +132,7 @@ export function WaiverFormsEditor({ forms }: { forms: WaiverForms }) {
                 className: "mt-3 cursor-pointer has-disabled:pointer-events-none has-disabled:opacity-60",
               })}
             >
-              {uploading === kind ? "Загружаем…" : forms[kind] ? "Заменить файл" : "Выбрать файл"}
+              {uploading === kind ? t.uploading : forms[kind] ? t.replace : t.choose}
               <input
                 type="file"
                 accept=".pdf,.doc,.docx"
@@ -143,7 +144,7 @@ export function WaiverFormsEditor({ forms }: { forms: WaiverForms }) {
 
             {uploading === kind && (
               <p className="mt-2 text-sm text-fg-muted" aria-live="polite">
-                Загружаем…
+                {t.uploading}
               </p>
             )}
           </li>
@@ -160,10 +161,10 @@ export function WaiverFormsEditor({ forms }: { forms: WaiverForms }) {
  * не говорит, а исходное имя при загрузке не сохраняется. Что именно лежит,
  * проверяется кнопкой «Открыть».
  */
-function extensionOf(path: string | null): string {
+function extensionOf(path: string | null, word: string): string {
   if (!path) return "";
   const ext = path.slice(path.lastIndexOf(".") + 1).toLowerCase();
   if (ext === "pdf") return "PDF";
-  if (ext === "doc" || ext === "docx") return "файл Word";
+  if (ext === "doc" || ext === "docx") return word;
   return ext;
 }

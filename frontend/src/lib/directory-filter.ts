@@ -8,7 +8,7 @@
  * Модуль без импортов приложения — его гоняет `node --test`.
  */
 
-export type MembershipFilter = "all" | "member" | "guest" | "alumni";
+export type MembershipFilter = "all" | "member" | "guest";
 
 export type Filterable = {
   fullName: string;

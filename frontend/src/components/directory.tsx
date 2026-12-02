@@ -9,15 +9,14 @@ import {
   type MembershipFilter,
 } from "@/lib/directory-filter";
 import type { DirectoryPerson } from "@/lib/directory";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { fill } from "@/lib/i18n/fill";
+import type { Locale } from "@/lib/i18n/locales";
+import type { OccupationLabels } from "@/lib/occupation";
 
-const FILTERS: { value: MembershipFilter; label: string }[] = [
-  { value: "all", label: "Все" },
-  // Не «Участники»: так называется вся страница, где и гости, и выпускники,
-  // и одно слово означало два разных списка.
-  { value: "member", label: "Члены клуба" },
-  { value: "guest", label: "Гости" },
-  { value: "alumni", label: "Выпускники" },
-];
+// Не «Участники»: так называется вся страница, где и гости, и заявки, и одно
+// слово означало два разных списка.
+const FILTERS: MembershipFilter[] = ["all", "member", "guest"];
 
 /**
  * Справочник: поиск и фильтры.
@@ -36,8 +35,20 @@ export function Directory({
   people,
   truncatedAt,
   canManageRoles,
+  t,
+  common,
+  personText,
+  occupationLabels,
+  orgName,
+  locale,
 }: {
   people: DirectoryPerson[];
+  t: Dictionary["admin"]["directory"];
+  common: Dictionary["admin"]["common"];
+  personText: Dictionary["admin"]["person"];
+  occupationLabels: OccupationLabels;
+  orgName: string;
+  locale: Locale;
   /** Админ организации назначает лидеров и админов. */
   canManageRoles: boolean;
   /** Потолок выборки, если она в него упёрлась; иначе клуб пришёл целиком.
@@ -61,8 +72,8 @@ export function Directory({
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Имя или номер"
-          aria-label="Поиск по клубу"
+          placeholder={t.searchPlaceholder}
+          aria-label={t.searchLabel}
           className={fieldClass()}
         />
       </div>
@@ -73,16 +84,16 @@ export function Directory({
       <div className="mt-4 flex flex-wrap gap-2">
         {FILTERS.map((filter) => (
           <button
-            key={filter.value}
+            key={filter}
             type="button"
-            aria-pressed={filter.value === status}
-            onClick={() => setStatus(filter.value)}
+            aria-pressed={filter === status}
+            onClick={() => setStatus(filter)}
             className={buttonClass({
               size: "sm",
-              selected: filter.value === status,
+              selected: filter === status,
             })}
           >
-            {filter.label}
+            {t.filters[filter]}
           </button>
         ))}
         {/* Режим сборки общего чата: остаются те, кого туда ещё не добавили. */}
@@ -92,7 +103,7 @@ export function Directory({
           onClick={() => setNotInChat((on) => !on)}
           className={buttonClass({ size: "sm", selected: notInChat })}
         >
-          Не в общем чате
+          {t.notInChat}
         </button>
       </div>
 
@@ -101,10 +112,8 @@ export function Directory({
           {/* «Найдено» — только когда что-то искали: «Найдено — 279» без
               всякого поиска читалось как ответ на вопрос, которого не было. */}
           {found.length === 0
-            ? "Никого не нашлось"
-            : query || status !== "all" || notInChat
-              ? `Найдено — ${found.length}`
-              : `Весь клуб — ${found.length}`}
+            ? t.nobody
+            : fill(query || status !== "all" || notInChat ? t.found : t.everyone, { n: found.length })}
         </h2>
 
         {/* Обрезанная выборка обязана говорить об этом вслух: молчащий лимит
@@ -112,22 +121,28 @@ export function Directory({
             строкам, а не по базе. */}
         {truncatedAt !== null && (
           <p className={calloutClass({ tone: "accent", className: "mt-4 text-sm" })}>
-            Клуб больше {truncatedAt} человек — показаны первые {truncatedAt} по
-            алфавиту, и поиск ищет только среди них. Дальше списком не
-            обойтись, нужен поиск на сервере.
+            {fill(t.truncated, { n: truncatedAt })}
           </p>
         )}
 
         {found.length === 0 ? (
           <p className="mt-4 text-fg-muted">
-            {query
-              ? "По этому запросу никого нет. Попробуй часть имени или последние цифры номера."
-              : "В этой группе пока никого."}
+            {query ? t.noMatch : t.emptyGroup}
           </p>
         ) : (
           <ul className="mt-4 flex flex-col gap-3">
             {found.map((person) => (
-              <DirectoryRow key={person.id} person={person} canManageRoles={canManageRoles} />
+              <DirectoryRow
+                key={person.id}
+                person={person}
+                canManageRoles={canManageRoles}
+                t={t}
+                common={common}
+                personText={personText}
+                occupationLabels={occupationLabels}
+                orgName={orgName}
+                locale={locale}
+              />
             ))}
           </ul>
         )}

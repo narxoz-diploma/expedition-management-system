@@ -2,7 +2,6 @@ import Link from "@/components/link";
 
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { getLocale } from "@/lib/i18n/server";
-import { INSTAGRAM_URL } from "@/lib/site";
 
 /**
  * Подвал: ссылки и строка клуба.
@@ -51,36 +50,6 @@ export async function SiteFooter() {
           <Link href="/orgs" className="flex min-h-tap items-center text-fg-muted hover:text-fg">
             {t.orgs}
           </Link>
-          {/*
-            Внешняя ссылка, поэтому обычный `a`, а не `Link`: клиентского
-            перехода тут нет и предзагружать нечего.
-
-            Со значком, потому что среди трёх одинаково серых текстовых ссылок
-            строчка терялась. Подпись при этом остаётся: один значок без слов в
-            ряду из текста читается как случайно попавший сюда логотип.
-            Нарисован инлайном — ради одной иконки тянуть библиотеку незачем,
-            `currentColor` сам подхватывает наведение.
-          */}
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="flex min-h-tap items-center gap-2 text-fg-muted hover:text-fg"
-          >
-            <svg
-              aria-hidden
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              className="size-5 shrink-0"
-            >
-              <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
-              <circle cx="12" cy="12" r="4.25" />
-              <circle cx="17.6" cy="6.4" r="1.15" fill="currentColor" stroke="none" />
-            </svg>
-            Instagram
-          </a>
         </nav>
 
         <p className="mt-3 border-t border-line pt-4 text-center text-fg-subtle sm:text-left">

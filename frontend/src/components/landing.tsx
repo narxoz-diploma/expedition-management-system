@@ -12,7 +12,6 @@ import { fill, getDictionary, type Dictionary } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/locales";
 import { getLocale } from "@/lib/i18n/server";
 import type { HikePhoto } from "@/lib/photos/queries";
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "@/lib/site";
 
 type LandingText = Dictionary["landing"];
 
@@ -115,6 +114,7 @@ function Hero({
           </p>
           <h1 className="mt-4 text-4xl leading-tight font-bold sm:text-5xl">{t.title}</h1>
           <p className="mt-5 line-clamp-4 max-w-xl text-lg text-fg-muted">{org.description ?? t.lead}</p>
+          {org.address && <p className="mt-3 text-sm break-words text-fg-muted">{org.address}</p>}
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             {/* data-cta-anchor: пока эта кнопка на экране, плавающая внизу
@@ -194,25 +194,6 @@ function Gallery({ photos, t }: { photos: HikePhoto[]; t: LandingText["gallery"]
           {t.pastLink}
         </Link>
 
-        {/*
-          Раньше строка про инстаграм стояла в блоке «Как попасть в клуб», и
-          комментарий рядом объяснял: живых фотографий на сайте нет,
-          фотоальбомы стоят в третьей фазе, а показать, что клуб настоящий,
-          надо сейчас. Фотографии появились, и объяснение перестало быть
-          правдой — а сама лента осталась полезной, но уже как продолжение
-          галереи, а не как замена ей. Отсюда и переезд.
-        */}
-        <p className="text-fg-muted">
-          {t.more}{" "}
-          <a
-            href={INSTAGRAM_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="text-accent-500 underline underline-offset-4"
-          >
-            {INSTAGRAM_HANDLE}
-          </a>
-        </p>
       </div>
     </Section>
   );

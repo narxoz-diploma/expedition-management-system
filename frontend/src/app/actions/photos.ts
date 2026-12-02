@@ -6,7 +6,7 @@ import { ApiError, api } from "@/lib/api/server";
 import { LANDING_PHOTOS_TAG } from "@/lib/cache-tags";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { hikeSlugForRevalidate } from "@/lib/hikes/queries";
-import { revalidateLocalized } from "@/lib/i18n/server";
+import { actionText, getLocale, revalidateLocalized } from "@/lib/i18n/server";
 
 /**
  * Снимки событий. Права проверяет бэкэнд: снимки добавляет и убирает лидер
@@ -15,8 +15,8 @@ import { revalidateLocalized } from "@/lib/i18n/server";
 
 export type PhotoActionState = { message?: string; ok?: boolean };
 
-function message(error: unknown): string {
-  return error instanceof ApiError ? dbErrorMessage(error) : "Не получилось, попробуй ещё раз";
+async function message(error: unknown): Promise<string> {
+  return error instanceof ApiError ? dbErrorMessage(error, await getLocale()) : (await actionText()).tryAgain;
 }
 
 /** Один снимок с превью. Строку в альбоме бэкэнд пишет сам вместе с файлом. */
@@ -29,7 +29,7 @@ export async function uploadHikePhotoFile(
     return { id: photo.id };
   } catch (error) {
     console.error("Не удалось загрузить снимок", error);
-    return { message: message(error) };
+    return { message: await message(error) };
   }
 }
 
@@ -47,7 +47,7 @@ export async function deleteHikePhoto(photoId: string, hikeId?: string): Promise
   try {
     await api(`/photos/${photoId}`, { method: "DELETE" });
   } catch (error) {
-    return { message: message(error) };
+    return { message: await message(error) };
   }
   await refreshPhotoViews(hikeId);
   return { ok: true };
@@ -57,7 +57,7 @@ export async function reorderHikePhotos(hikeId: string, photoIds: string[]): Pro
   try {
     await api(`/events/${hikeId}/photos/order`, { method: "PUT", body: { ids: photoIds } });
   } catch (error) {
-    return { message: message(error) };
+    return { message: await message(error) };
   }
   await refreshPhotoViews(hikeId);
   return { ok: true };
@@ -67,7 +67,7 @@ export async function setPhotoFeatured(photoId: string, featured: boolean, hikeI
   try {
     await api(`/photos/${photoId}/featured`, { method: "PUT", body: { featured } });
   } catch (error) {
-    return { message: message(error) };
+    return { message: await message(error) };
   }
   await refreshPhotoViews(hikeId);
   return { ok: true };
@@ -82,7 +82,7 @@ export async function uploadAvatarFile(form: FormData): Promise<{ url?: string; 
     return { url: result.avatarUrl };
   } catch (error) {
     console.error("Не удалось загрузить аватар", error);
-    return { message: message(error) };
+    return { message: await message(error) };
   }
 }
 

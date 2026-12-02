@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 
 import { cancelHike } from "@/app/actions/hikes";
 import { buttonClass, calloutClass, fieldClass } from "@/components/ui";
+import type { Dictionary } from "@/lib/i18n/dictionary";
 
 /**
  * Отмена похода.
@@ -15,7 +16,7 @@ import { buttonClass, calloutClass, fieldClass } from "@/components/ui";
  * Причина не обязательна, но спрашивается до отмены, а не после: она уходит
  * в объявление для группы, и дописать её вдогонку было бы уже некуда.
  */
-export function CancelHikeControl({ hikeId }: { hikeId: string }) {
+export function CancelHikeControl({ hikeId, t }: { hikeId: string; t: Dictionary["admin"]["hikeActions"] }) {
   const [pending, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
@@ -38,29 +39,25 @@ export function CancelHikeControl({ hikeId }: { hikeId: string }) {
         onClick={() => setOpen(true)}
         className={buttonClass({ variant: "danger", size: "sm" })}
       >
-        Отменить поход
+        {t.cancelHike}
       </button>
     );
   }
 
   return (
     <div className={calloutClass({ tone: "danger", compact: true })}>
-      <p className="font-medium text-fg">Отменить поход?</p>
-      <p className="mt-2 text-sm text-fg-muted">
-        Запись закроется, а на карточке появится «Отменён». Записи участников
-        останутся — по ним ты и поймёшь, кого предупредить. Вернуть поход
-        кнопкой уже нельзя.
-      </p>
+      <p className="font-medium text-fg">{t.cancelQuestion}</p>
+      <p className="mt-2 text-sm text-fg-muted">{t.cancelNote}</p>
 
       <label htmlFor="cancel-reason" className="mt-4 block text-sm text-fg-muted">
-        Причина — уйдёт в объявление для группы
+        {t.cancelReason}
       </label>
       <textarea
         id="cancel-reason"
         rows={2}
         value={reason}
         onChange={(e) => setReason(e.target.value)}
-        placeholder="Штормовое предупреждение на выходные"
+        placeholder={t.cancelReasonPlaceholder}
         className={`mt-2 ${fieldClass()}`}
       />
 
@@ -77,7 +74,7 @@ export function CancelHikeControl({ hikeId }: { hikeId: string }) {
           onClick={run}
           className={buttonClass({ variant: "danger", size: "sm" })}
         >
-          {pending ? "Отменяем…" : "Да, отменить поход"}
+          {pending ? t.cancelling : t.cancelYes}
         </button>
         <button
           type="button"
@@ -85,7 +82,7 @@ export function CancelHikeControl({ hikeId }: { hikeId: string }) {
           onClick={() => setOpen(false)}
           className={buttonClass({ variant: "ghost", size: "sm" })}
         >
-          Не отменять
+          {t.cancelNo}
         </button>
       </div>
     </div>

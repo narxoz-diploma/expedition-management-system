@@ -19,13 +19,12 @@ import {
 import { NoHikeAccess } from "@/components/no-hike-access";
 import { buttonClass, calloutClass, cardClass, type ChipTone } from "@/components/ui";
 import { canEditHike, requireStaffPage } from "@/lib/auth-guards";
-import { fitnessShort } from "@/lib/fitness";
-import type { GearOwnership } from "@/lib/gear-readiness";
 import { buildAnnounce, buildCancellationAnnounce } from "@/lib/hikes/announce";
 import {
   formatDateTime,
   formatDateWithWeekday,
-  pluralWithNumber,
+  formatTime,
+  pluralize,
 } from "@/lib/hikes/format";
 import {
   attendancePhase,
@@ -44,8 +43,17 @@ import { getHikeExcuses, getStrikeSettings } from "@/lib/strikes-queries";
 import { formatPhone } from "@/lib/phone";
 import { listHikePhotos } from "@/lib/photos/queries";
 import { getSiteUrl } from "@/lib/site";
+import { getCurrentOrg } from "@/lib/org";
+import { describeOccupation, type OccupationLabels } from "@/lib/occupation";
+import { fill, getDictionary, type Dictionary } from "@/lib/i18n/dictionary";
+import type { Locale } from "@/lib/i18n/locales";
+import { getLocale } from "@/lib/i18n/server";
 
-export const metadata = { title: "Группа", robots: { index: false } };
+type GroupText = Dictionary["admin"]["group"];
+
+export async function generateMetadata() {
+  return { title: getDictionary(await getLocale()).admin.group.metaTitle, robots: { index: false } };
+}
 
 /**
  * Экран группы — по фазам похода.
@@ -69,7 +77,11 @@ export default async function HikeRosterPage({
   const hike = await getHikeById(id);
   if (!hike) notFound();
 
-  const leaders = await listHikeLeaders(hike.id);
+  const [leaders, locale, org] = await Promise.all([listHikeLeaders(hike.id), getLocale(), getCurrentOrg()]);
+  const dict = getDictionary(locale);
+  const t = dict.admin.group;
+  const actionsText = dict.admin.hikeActions;
+  const controls = dict.admin.attendanceControls;
 
   // Проверка нужна именно здесь, до чтения ростера.
   //
@@ -80,7 +92,7 @@ export default async function HikeRosterPage({
   if (!canEditHike(profile, hike.leaderId, leaders.map((l) => l.id))) {
     return (
       <NoHikeAccess
-        what="смотреть эту группу"
+        what="group"
         leaderNames={leaders.map((l) => l.fullName)}
       />
     );
@@ -106,6 +118,16 @@ export default async function HikeRosterPage({
   const offer = {
     title: hike.routeName ?? hike.title,
     dateLabel: formatDateWithWeekday(hike.startsAt),
+  };
+  // Общие для всех строк участника тексты и язык - одним пропсом.
+  const rowText = {
+    t,
+    person: dict.admin.person,
+    controls,
+    common: dict.admin.common,
+    occupation: dict.occupation,
+    locale,
+    orgName: org?.name ?? "Expeditions",
   };
 
   const [roster, strikeSettings, excuses] = await Promise.all([
@@ -135,34 +157,25 @@ export default async function HikeRosterPage({
     roster.confirmed.map((entry) => entry.attendance),
     phase,
   );
-  const gearSummary = summarizeGear(roster.confirmed);
+  const gearSummary = summarizeGear(roster.confirmed, t);
   // Участники в любом статусе, без лидеров: от них зависит, можно ли
   // удалить черновик (delete_draft_hike() считает так же).
   const participantsCount =
     roster.confirmed.length + roster.waitlist.length + roster.cancelled.length;
-  const chip = hubChip(hub, hike.status);
+  const chip = hubChip(hub, hike.status, t, dict.admin.common);
 
   // Состояние явки одной строкой. Жёлтым — только то, к чему лидер обязан
   // вернуться.
   const attendanceHint: { text: string; warn: boolean } =
     roster.confirmed.length === 0
-      ? { text: "пока некого отмечать", warn: false }
+      ? { text: t.hintNobody, warn: false }
       : !canMark
-        ? {
-            text: `откроется ${formatDateTime(attendanceOpensAt(hike.startsAt))}`,
-            warn: false,
-          }
+        ? { text: fill(t.hintOpens, { date: formatDateTime(attendanceOpensAt(hike.startsAt), locale) }), warn: false }
         : attendance.unresolved > 0
           ? phase === "outcome" && attendance.arrived > 0
-            ? {
-                text: `итог не проставлен у ${attendance.unresolved} — без «Пройден» новичок не станет участником`,
-                warn: true,
-              }
-            : {
-                text: `отмечено ${attendance.marked} из ${attendance.total}`,
-                warn: true,
-              }
-          : { text: "отмечено у всех", warn: false };
+            ? { text: fill(t.hintOutcome, { n: attendance.unresolved }), warn: true }
+            : { text: fill(t.hintMarked, { marked: attendance.marked, total: attendance.total }), warn: true }
+          : { text: t.hintAll, warn: false };
 
   // Анонс — дело набора. У черновика ссылка ведёт в никуда для всех, кроме
   // лидеров; в день выхода звать уже поздно.
@@ -180,7 +193,7 @@ export default async function HikeRosterPage({
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-10">
-      <BackLink href="/admin/hikes">Походы</BackLink>
+      <BackLink href="/admin/hikes">{t.back}</BackLink>
 
       {/* Статус и путь на публичную страницу — первой строкой: без статуса
           черновик, набор и прошедший поход выглядели одинаково, а с
@@ -191,30 +204,29 @@ export default async function HikeRosterPage({
           href={`/hikes/${hike.slug}`}
           className="inline-flex min-h-tap items-center text-sm font-semibold text-fg-muted hover:text-fg"
         >
-          Страница похода ↗
+          {t.publicPage}
         </Link>
       </div>
 
       <h1 className="mt-3 text-2xl font-bold">{hike.routeName ?? hike.title}</h1>
       <p className="mt-2 text-fg-muted">
-        {formatDateWithWeekday(hike.startsAt)}, выход в{" "}
-        {formatDateTime(hike.startsAt).split(", ")[1]}
+        {fill(t.startsLine, {
+          date: formatDateWithWeekday(hike.startsAt, false, locale),
+          time: formatTime(hike.startsAt, locale),
+        })}
         {meeting.point && ` · ${meeting.point}`}
       </p>
 
-      {hub !== "cancelled" && <PhaseSteps current={hub} />}
+      {hub !== "cancelled" && <PhaseSteps current={hub} t={t} />}
 
       {/* ---------- Главное дело фазы ---------- */}
 
       {hub === "draft" && (
         <section className={cardClass({ className: "mt-8" })}>
-          <h2 className="text-lg font-bold">Черновик</h2>
-          <p className="mt-2 text-fg-muted">
-            Участники поход не видят. Проверь страницу похода и публикуй —
-            запись откроется по датам из формы.
-          </p>
+          <h2 className="text-lg font-bold">{t.draftTitle}</h2>
+          <p className="mt-2 text-fg-muted">{t.draftText}</p>
           <div className="mt-4">
-            <PublishHikeButton hikeId={hike.id} />
+            <PublishHikeButton hikeId={hike.id} t={actionsText} />
           </div>
         </section>
       )}
@@ -230,11 +242,8 @@ export default async function HikeRosterPage({
       */}
       {announce && (
         <section className={cardClass({ className: "mt-8" })}>
-          <h2 className="text-lg font-bold">Анонс для WhatsApp</h2>
-          <p className="mt-2 text-fg-muted">
-            Свободные места посчитаны на сейчас — зовёшь ещё раз, зайди сюда
-            снова.
-          </p>
+          <h2 className="text-lg font-bold">{t.announceTitle}</h2>
+          <p className="mt-2 text-fg-muted">{t.announceNote}</p>
 
           {/* Текст на виду, а не только в буфере. Во встроенном браузере
               мессенджера копирование может не сработать — там же, откуда
@@ -250,8 +259,9 @@ export default async function HikeRosterPage({
 
           <CopyButton
             text={announce}
-            label="Скопировать анонс"
-            copiedLabel="Скопировано — вставляй в группу"
+            label={t.copyAnnounce}
+            copiedLabel={t.copiedPaste}
+            failedLabel={actionsText.copyFailed}
             className={buttonClass({
               variant: "primary",
               block: true,
@@ -263,30 +273,26 @@ export default async function HikeRosterPage({
 
       {hub === "departure" && (
         <section className={cardClass({ className: "mt-8" })}>
-          <h2 className="text-lg font-bold">День выхода</h2>
+          <h2 className="text-lg font-bold">{t.departureTitle}</h2>
           {/* Свободное место при живой очереди — первое, что лидер должен
               увидеть: сайт его больше не заполнит, а до выхода считанные
               часы. */}
           {queueFrozen && freeSpots > 0 && roster.waitlist.length > 0 && (
             <p className={calloutClass({ tone: "warning", compact: true, className: "mt-3 text-sm" })}>
-              Свободно мест: {freeSpots}, в очереди {roster.waitlist.length}.
-              Очередь сама не двигается —{" "}
+              {fill(t.frozenSpots, { free: freeSpots, queue: roster.waitlist.length })}{" "}
               <a href="#waitlist" className="underline underline-offset-4">
-                напиши и возьми из неё
+                {t.frozenLink}
               </a>
-              .
             </p>
           )}
           {canMark ? (
             <>
-              <p className="mt-2 text-fg-muted">
-                Отметь, кто пришёл на сбор. Сейчас {attendanceHint.text}.
-              </p>
+              <p className="mt-2 text-fg-muted">{fill(t.markPrompt, { hint: attendanceHint.text })}</p>
               <Link
                 href={`/admin/hikes/${hike.id}/attendance`}
                 className={buttonClass({ variant: "primary", block: true, className: "mt-4" })}
               >
-                Отметить явку
+                {t.markAttendance}
               </Link>
             </>
           ) : (
@@ -294,16 +300,14 @@ export default async function HikeRosterPage({
                и скачать его надо, пока она есть. */
             <>
               <p className="mt-2 text-fg-muted">
-                Скачай список, пока есть связь: на маршруте её нет. В файле
-                группа и контакты на случай ЧП. Отметки явки откроются{" "}
-                {formatDateTime(attendanceOpensAt(hike.startsAt))}.
+                {fill(t.downloadPrompt, { date: formatDateTime(attendanceOpensAt(hike.startsAt), locale) })}
               </p>
               <a
                 href={`/admin/hikes/${hike.id}/export`}
                 data-no-progress
                 className={buttonClass({ variant: "primary", block: true, className: "mt-4" })}
               >
-                Скачать список XLSX
+                {t.downloadXlsx}
               </a>
             </>
           )}
@@ -314,27 +318,23 @@ export default async function HikeRosterPage({
         <section className={cardClass({ className: "mt-8" })}>
           {outcomePending ? (
             <>
-              <h2 className="text-lg font-bold">Отметь итог</h2>
+              <h2 className="text-lg font-bold">{t.outcomeTitle}</h2>
               <p className={`mt-2 ${attendanceHint.warn ? "text-warning" : "text-fg-muted"}`}>
-                {sentence(attendanceHint.text)}. «Пройден» засчитывает поход и
-                делает новичка участником клуба.
+                {sentence(attendanceHint.text)}. {t.outcomeNote}
               </p>
               <Link
                 href={`/admin/hikes/${hike.id}/attendance`}
                 className={buttonClass({ variant: "primary", block: true, className: "mt-4" })}
               >
-                Отметить итог
+                {t.markOutcome}
               </Link>
             </>
           ) : (
             <>
-              <h2 className="text-lg font-bold">Поход состоялся</h2>
+              <h2 className="text-lg font-bold">{t.doneTitle}</h2>
               <p className="mt-2 text-fg-muted">
-                {roster.confirmed.length === 0
-                  ? "Участников на нём не было."
-                  : "Итог отмечен у всех."}
-                {photos.length === 0 &&
-                  " Осталось добавить фотографии — первая станет обложкой похода."}
+                {roster.confirmed.length === 0 ? t.noParticipants : t.allDone}
+                {photos.length === 0 && t.addPhotos}
               </p>
             </>
           )}
@@ -343,11 +343,8 @@ export default async function HikeRosterPage({
 
       {cancellation && (
         <section className={calloutClass({ tone: "danger", className: "mt-8" })}>
-          <h2 className="text-lg font-bold">Поход отменён</h2>
-          <p className="mt-2 text-fg-muted">
-            Осталось сказать группе. Записи участников на месте — по ним видно,
-            кого предупредить.
-          </p>
+          <h2 className="text-lg font-bold">{t.cancelledTitle}</h2>
+          <p className="mt-2 text-fg-muted">{t.cancelledNote}</p>
 
           <p className="mt-4 rounded-xl bg-surface-raised p-4 text-sm break-words whitespace-pre-line text-fg-muted">
             {cancellation}
@@ -355,8 +352,9 @@ export default async function HikeRosterPage({
 
           <CopyButton
             text={cancellation}
-            label="Скопировать объявление"
-            copiedLabel="Скопировано — вставляй в группу"
+            label={t.copyCancellation}
+            copiedLabel={t.copiedPaste}
+            failedLabel={actionsText.copyFailed}
             className={buttonClass({
               variant: "primary",
               block: true,
@@ -370,7 +368,7 @@ export default async function HikeRosterPage({
 
       {hub !== "cancelled" && (
         <nav
-          aria-label="Действия с походом"
+          aria-label={t.actionsLabel}
           className="mt-4 divide-y divide-line rounded-2xl bg-surface px-4"
         >
           {/* Явка — отдельным экраном: её отмечают стоя на морозе, и
@@ -379,15 +377,15 @@ export default async function HikeRosterPage({
           {hub === "departure" && !canMark && (
             <ActionRow
               href={`/admin/hikes/${hike.id}/attendance`}
-              title="Явка"
+              title={t.attendance}
               hint={attendanceHint.text}
             />
           )}
           {hub === "outcome" && !outcomePending && roster.confirmed.length > 0 && (
             <ActionRow
               href={`/admin/hikes/${hike.id}/attendance`}
-              title="Явка"
-              hint="отмечено у всех — поправить, если ошибся"
+              title={t.attendance}
+              hint={t.attendanceFix}
             />
           )}
           {/* Сборка чата — отдельным экраном: там лидер уходит в WhatsApp и
@@ -395,8 +393,8 @@ export default async function HikeRosterPage({
           {beforeStart && (
             <ActionRow
               href={`/admin/hikes/${hike.id}/chat`}
-              title="Собрать чат"
-              hint="добавить группу в WhatsApp по одному"
+              title={t.chat}
+              hint={t.chatHint}
             />
           )}
           {/* data-no-progress: ответ — файл, адрес страницы не меняется. */}
@@ -404,36 +402,25 @@ export default async function HikeRosterPage({
             <ActionRow
               href={`/admin/hikes/${hike.id}/export`}
               download
-              title="Скачать список XLSX"
-              hint={
-                hub === "recruiting"
-                  ? "накануне выхода: на маршруте нет связи"
-                  : "группа и контакты на случай ЧП"
-              }
+              title={t.downloadXlsx}
+              hint={hub === "recruiting" ? t.xlsxBefore : t.xlsxHint}
             />
           )}
           <ActionRow
             href={`/admin/hikes/${hike.id}/edit`}
-            title="Править поход"
-            hint="дата, сбор, места, описание и кто ведёт"
+            title={t.edit}
+            hint={t.editHint}
           />
         </nav>
       )}
 
       {/* Фотографии после похода — сразу за делами: за ними и приходят. */}
-      {hub === "outcome" && <HikePhotosEditor hikeId={hike.id} photos={photos} />}
+      {hub === "outcome" && <HikePhotosEditor hikeId={hike.id} photos={photos} t={dict.admin.photos} />}
 
       {/* Согласие родителей нужно до выхода; после — это шум. */}
       {beforeStart && minors.length > 0 && (
         <p className={calloutClass({ tone: "warning", className: "mt-8 text-sm" })}>
-          В группе{" "}
-          {pluralWithNumber(
-            minors.length,
-            "несовершеннолетний",
-            "несовершеннолетних",
-            "несовершеннолетних",
-          )}
-          . Нужно согласие родителя, контакт есть в списке.
+          {fill(t.minors, { n: pluralize(minors.length, t.minorsCount, locale) })}
         </p>
       )}
 
@@ -444,15 +431,15 @@ export default async function HikeRosterPage({
       {roster.leaders.length > 0 && (
         <section className="mt-10">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-            <h2 className="text-xl font-bold">Ведут — {roster.leaders.length}</h2>
+            <h2 className="text-xl font-bold">{fill(t.leaders, { n: roster.leaders.length })}</h2>
             <Link
               href={`/admin/hikes/${hike.id}/edit`}
               className="inline-flex min-h-tap items-center text-sm font-semibold text-accent-500"
             >
-              Изменить состав
+              {t.changeTeam}
             </Link>
           </div>
-          <p className="text-fg-muted">Мест участников не занимают.</p>
+          <p className="text-fg-muted">{t.leadersNote}</p>
           <ul className="mt-4 flex flex-col gap-4">
             {roster.leaders.map((entry) => (
               <Participant
@@ -463,6 +450,7 @@ export default async function HikeRosterPage({
                 showGear={false}
                 canRemove={false}
                 queueFrozen={queueFrozen}
+                text={rowText}
               />
             ))}
           </ul>
@@ -473,24 +461,24 @@ export default async function HikeRosterPage({
         <section className="mt-10">
           <h2 className="text-xl font-bold">
             {beforeStart
-              ? `Идут — ${roster.confirmed.length} из ${hike.capacity}`
-              : `Были записаны — ${roster.confirmed.length}`}
+              ? fill(t.going, { n: roster.confirmed.length, capacity: hike.capacity })
+              : fill(t.wereSigned, { n: roster.confirmed.length })}
           </h2>
           {beforeStart && (
             <p className="mt-1 text-fg-muted">
-              Всего на маршруте {roster.confirmed.length + roster.leaders.length}
-              {roster.leaders.length > 0 && " вместе с лидерами"}.
+              {fill(t.onRoute, { n: roster.confirmed.length + roster.leaders.length })}
+              {roster.leaders.length > 0 && t.withLeaders}.
             </p>
           )}
           {/* Сводка, чтобы масштаб был виден до прокрутки: в группе на
               двадцать человек проблема иначе находится только перелистыванием.
               После выхода снаряжение уже не собрать — сводка не нужна. */}
           {beforeStart && gearSummary && (
-            <p className="mt-1 text-fg-muted">Снаряжение: {gearSummary}.</p>
+            <p className="mt-1 text-fg-muted">{fill(t.gear, { summary: gearSummary })}</p>
           )}
           {roster.confirmed.length === 0 ? (
             <p className="mt-3 text-fg-muted">
-              {beforeStart ? "Пока никто не записался." : "Никто не был записан."}
+              {beforeStart ? t.nobodyYet : t.nobodyWas}
             </p>
           ) : (
             <ul className="mt-4 flex flex-col gap-4">
@@ -503,6 +491,7 @@ export default async function HikeRosterPage({
                   showGear={beforeStart}
                   canRemove={beforeStart}
                   queueFrozen={queueFrozen}
+                  text={rowText}
                 />
               ))}
             </ul>
@@ -513,14 +502,14 @@ export default async function HikeRosterPage({
       {showWaitlist && roster.waitlist.length > 0 && (
         <section id="waitlist" className="mt-10 scroll-mt-4">
           <h2 className="text-xl font-bold">
-            Лист ожидания — {roster.waitlist.length}
+            {fill(t.waitlist, { n: roster.waitlist.length })}
           </h2>
           <p className="mt-1 text-fg-muted">
             {!queueFrozen
-              ? "Поднимаются автоматически, когда освобождается место."
+              ? t.waitlistAuto
               : freeSpots > 0
-                ? `Запись закрыта, очередь сама не двигается. Свободно мест: ${freeSpots} — напиши человеку и возьми, когда подтвердит. Порядок не важен.`
-                : "Запись закрыта, очередь сама не двигается. Освободится место — возьмёшь отсюда."}
+                ? fill(t.waitlistFrozenFree, { n: freeSpots })
+                : t.waitlistFrozen}
           </p>
           <ul className="mt-4 flex flex-col gap-4">
             {roster.waitlist.map((entry) => (
@@ -534,6 +523,7 @@ export default async function HikeRosterPage({
                 canRemove={beforeStart}
                 queueFrozen={queueFrozen}
                 take={queueFrozen && freeSpots > 0 ? offer : null}
+                text={rowText}
               />
             ))}
           </ul>
@@ -546,11 +536,12 @@ export default async function HikeRosterPage({
           и блока нет. */}
       {strikeSettings?.active && offenders.length > 0 && (
         <section className="mt-10">
-          <h2 className="text-xl font-bold">Отметки за этот поход</h2>
+          <h2 className="text-xl font-bold">{t.strikesTitle}</h2>
           <p className="mt-1 text-fg-muted">
-            Поздняя отмена — {pluralWithNumber(strikeSettings.lateCancelWeight, "отметка", "отметки", "отметок")},
-            неявка — {pluralWithNumber(strikeSettings.noShowWeight, "отметка", "отметки", "отметок")}.
-            Заболел, что-то случилось — сними отметку, сайт этого не знает.
+            {fill(t.strikesNote, {
+              late: pluralize(strikeSettings.lateCancelWeight, t.strikesCount, locale),
+              noShow: pluralize(strikeSettings.noShowWeight, t.strikesCount, locale),
+            })}
           </p>
           <ul className="mt-4 flex flex-col gap-3">
             {offenders.map(({ entry, kind }) => (
@@ -561,7 +552,7 @@ export default async function HikeRosterPage({
                 <span className="text-fg">
                   {entry.fullName}
                   <span className="ml-2 text-sm text-fg-muted">
-                    {kind === "no_show" ? "неявка" : "поздняя отмена"}
+                    {kind === "no_show" ? t.noShow : t.lateCancel}
                   </span>
                 </span>
                 <ExcuseStrikeButton
@@ -569,6 +560,7 @@ export default async function HikeRosterPage({
                   userId={entry.userId}
                   kind={kind}
                   excused={excuses.has(`${entry.userId}:${kind}`)}
+                  t={controls}
                 />
               </li>
             ))}
@@ -582,12 +574,9 @@ export default async function HikeRosterPage({
       {beforeStart && roster.cancelled.length > 0 && (
         <details className="mt-10 rounded-2xl bg-surface px-4 py-3">
           <summary className="flex min-h-tap cursor-pointer items-center font-semibold text-fg">
-            Отменились — {roster.cancelled.length}
+            {fill(t.cancelledList, { n: roster.cancelled.length })}
           </summary>
-          <p className="text-sm text-fg-muted">
-            Мест не занимают. Из чата похода их надо убрать руками — сайт из
-            WhatsApp никого не удаляет.
-          </p>
+          <p className="text-sm text-fg-muted">{t.cancelledListNote}</p>
           <ul className="mt-3 flex flex-col gap-3 pb-2">
             {roster.cancelled.map((entry) => (
               <li key={entry.userId}>
@@ -595,8 +584,8 @@ export default async function HikeRosterPage({
                 <p className="mt-0.5 text-sm text-fg-muted">
                   {/* Без рода: «Отменил 13 сентября» стояло у всех подряд. */}
                   {entry.cancelledAt
-                    ? `Отмена ${formatDateTime(entry.cancelledAt)}`
-                    : "Отмена записи"}
+                    ? fill(t.cancelledAt, { date: formatDateTime(entry.cancelledAt, locale) })
+                    : t.cancelledNoDate}
                   {entry.phone && (
                     <span className="whitespace-nowrap">
                       {" · "}
@@ -609,11 +598,11 @@ export default async function HikeRosterPage({
                     отказ самого человека: до 21 сентября 2026 их было не
                     отличить. */}
                 {entry.cancelledByLeader ? (
-                  <p className="mt-0.5 text-sm text-fg-muted">Убран лидером.</p>
+                  <p className="mt-0.5 text-sm text-fg-muted">{t.removedByLeader}</p>
                 ) : (
                   entry.wasLateCancel && (
                     <p className="mt-0.5 text-sm text-warning">
-                      Поздняя — после закрытия записи.
+                      {t.lateNote}
                     </p>
                   )
                 )}
@@ -626,7 +615,7 @@ export default async function HikeRosterPage({
       {/* Обложку можно поставить и заранее — но это не дело набора, поэтому
           внизу, а не наверху, как после похода. */}
       {(hub === "draft" || hub === "recruiting") && (
-        <HikePhotosEditor hikeId={hike.id} photos={photos} />
+        <HikePhotosEditor hikeId={hike.id} photos={photos} t={dict.admin.photos} />
       )}
 
       {/* ---------- Опасные действия ---------- */}
@@ -634,12 +623,10 @@ export default async function HikeRosterPage({
       {hub === "draft" && (
         <section className="mt-10 border-t border-line pt-6">
           {participantsCount === 0 && photos.length === 0 ? (
-            <DeleteDraftControl hikeId={hike.id} />
+            <DeleteDraftControl hikeId={hike.id} t={actionsText} />
           ) : (
             <p className="text-sm text-fg-muted">
-              {participantsCount > 0
-                ? "Удалить нельзя: на этот поход уже записывались. Он останется черновиком — участники его не видят."
-                : "Чтобы удалить черновик, сначала убери его фотографии."}
+              {participantsCount > 0 ? t.cantDeleteSignups : t.cantDeletePhotos}
             </p>
           )}
         </section>
@@ -653,18 +640,13 @@ export default async function HikeRosterPage({
         <section className="mt-14 flex flex-col gap-8 border-t border-line pt-8">
           {hub === "recruiting" && (
             <div className="flex flex-col items-start gap-2">
-              <p className="text-sm text-fg-muted">
-                Вернуть в черновики — поход пропадёт из списка, опубликовать
-                можно снова.
-              </p>
-              <UnpublishHikeControl hikeId={hike.id} />
+              <p className="text-sm text-fg-muted">{t.unpublishHint}</p>
+              <UnpublishHikeControl hikeId={hike.id} t={actionsText} />
             </div>
           )}
           <div className="flex flex-col items-start gap-2">
-            <p className="text-sm text-fg-muted">
-              Отменить для всей группы — насовсем, вернуть кнопкой нельзя.
-            </p>
-            <CancelHikeControl hikeId={hike.id} />
+            <p className="text-sm text-fg-muted">{t.cancelHint}</p>
+            <CancelHikeControl hikeId={hike.id} t={actionsText} />
           </div>
         </section>
       )}
@@ -672,21 +654,16 @@ export default async function HikeRosterPage({
   );
 }
 
-const STEPS: { phase: Exclude<HubPhase, "cancelled">; label: string }[] = [
-  { phase: "draft", label: "Черновик" },
-  { phase: "recruiting", label: "Набор" },
-  { phase: "departure", label: "День выхода" },
-  { phase: "outcome", label: "Итог" },
-];
+const STEPS: Exclude<HubPhase, "cancelled">[] = ["draft", "recruiting", "departure", "outcome"];
 
 /** Полоска фаз: где поход сейчас и что его ждёт. */
-function PhaseSteps({ current }: { current: Exclude<HubPhase, "cancelled"> }) {
-  const index = STEPS.findIndex((step) => step.phase === current);
+function PhaseSteps({ current, t }: { current: Exclude<HubPhase, "cancelled">; t: GroupText }) {
+  const index = STEPS.indexOf(current);
 
   return (
-    <ol aria-label="Этап похода" className="mt-5 grid grid-cols-4 gap-1.5">
+    <ol aria-label={t.stepsLabel} className="mt-5 grid grid-cols-4 gap-1.5">
       {STEPS.map((step, i) => (
-        <li key={step.phase} aria-current={i === index ? "step" : undefined}>
+        <li key={step} aria-current={i === index ? "step" : undefined}>
           <span
             className={`block h-1 rounded-full ${
               i < index ? "bg-fg-muted" : i === index ? "bg-accent-500" : "bg-surface-raised"
@@ -697,7 +674,7 @@ function PhaseSteps({ current }: { current: Exclude<HubPhase, "cancelled"> }) {
               i === index ? "text-fg" : "text-fg-muted"
             }`}
           >
-            {step.label}
+            {t.steps[step]}
           </span>
         </li>
       ))}
@@ -706,20 +683,25 @@ function PhaseSteps({ current }: { current: Exclude<HubPhase, "cancelled"> }) {
 }
 
 /** Чип статуса по фазе: у прошедшего без итога — жёлтый, к нему надо вернуться. */
-function hubChip(hub: HubPhase, status: Hike["status"]): { label: string; tone: ChipTone } {
+function hubChip(
+  hub: HubPhase,
+  status: Hike["status"],
+  t: GroupText,
+  common: Dictionary["admin"]["common"],
+): { label: string; tone: ChipTone } {
   switch (hub) {
     case "draft":
-      return { label: "Черновик", tone: "accent" };
+      return { label: common.status.draft, tone: "accent" };
     case "recruiting":
-      return { label: "Идёт набор", tone: "success" };
+      return { label: common.status.published, tone: "success" };
     case "departure":
-      return { label: "День выхода", tone: "accent" };
+      return { label: t.chipDeparture, tone: "accent" };
     case "outcome":
       return status === "completed"
-        ? { label: "Прошёл", tone: "neutral" }
-        : { label: "Нужен итог", tone: "warning" };
+        ? { label: common.status.completed, tone: "neutral" }
+        : { label: common.needsOutcome, tone: "warning" };
     case "cancelled":
-      return { label: "Отменён", tone: "danger" };
+      return { label: common.status.cancelled, tone: "danger" };
   }
 }
 
@@ -734,7 +716,7 @@ function sentence(text: string): string {
  * Каждый человек попадает ровно в одну корзину, по убыванию важности:
  * пересекающиеся счётчики в сводке читаются хуже, чем отсутствие сводки.
  */
-function summarizeGear(entries: RosterEntry[]): string | null {
+function summarizeGear(entries: RosterEntry[], t: GroupText): string | null {
   let missing = 0;
   let promised = 0;
   let unknown = 0;
@@ -746,20 +728,13 @@ function summarizeGear(entries: RosterEntry[]): string | null {
   }
 
   const parts = [
-    missing > 0 && `без обязательного — ${missing}`,
-    promised > 0 && `обещают достать — ${promised}`,
-    unknown > 0 && `не заполняли — ${unknown}`,
+    missing > 0 && fill(t.gearMissing, { n: missing }),
+    promised > 0 && fill(t.gearPromised, { n: promised }),
+    unknown > 0 && fill(t.gearUnknown, { n: unknown }),
   ].filter(Boolean);
 
   return parts.length > 0 ? parts.join(", ") : null;
 }
-
-/** Подписи владения — в ростере, а не в анкете: там формулировки от лица человека. */
-const OWNERSHIP_LABELS: Record<GearOwnership, string> = {
-  own: "есть",
-  will_get: "достанет",
-  none: "нет",
-};
 
 /**
  * Строка участника.
@@ -777,8 +752,19 @@ function Participant({
   canRemove,
   queueFrozen,
   take = null,
+  text,
 }: {
   entry: RosterEntry;
+  /** Тексты экрана и язык: строка рисуется на сервере, словарь под рукой. */
+  text: {
+    t: GroupText;
+    person: Dictionary["admin"]["person"];
+    controls: Dictionary["admin"]["attendanceControls"];
+    common: Dictionary["admin"]["common"];
+    occupation: OccupationLabels;
+    locale: Locale;
+    orgName: string;
+  };
   hikeId: string;
   category: number;
   waiting?: boolean;
@@ -797,6 +783,9 @@ function Participant({
    */
   take?: { title: string; dateLabel: string } | null;
 }) {
+  const { t, person, controls, common, locale } = text;
+  const occupation = describeOccupation(entry, text.occupation);
+  const fitness = entry.fitnessLevel ? person.fitness[String(entry.fitnessLevel) as "1" | "2" | "3"] : null;
   return (
     <li className={cardClass({ dense: true })}>
       <div className="flex flex-wrap items-center justify-between gap-x-4">
@@ -831,21 +820,21 @@ function Participant({
       <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-sm text-fg-muted">
         {entry.isMinor && !entry.asLeader && (
           <span className="font-medium text-warning">
-            {entry.ageOnHike} лет — нужен родитель
+            {fill(t.minorAge, { n: entry.ageOnHike ?? "" })}
           </span>
         )}
-        {entry.noShowCount > 0 && <span>неявок: {entry.noShowCount}</span>}
+        {entry.noShowCount > 0 && <span>{fill(person.noShows, { n: entry.noShowCount })}</span>}
         {/* Отметки — вместо старого счётчика поздних отмен. «Только
             очередь» жёлтым: это значит, что человек стоит в очереди не по
             номеру, и поднять его может только лидер. */}
         {entry.strikes.restricted ? (
           <span className="font-medium text-warning">
-            только очередь
+            {t.queueOnly}
             {entry.strikes.hikesLeft !== null &&
-              ` — ещё ${pluralWithNumber(entry.strikes.hikesLeft, "поход", "похода", "походов")}`}
+              fill(t.queueOnlyLeft, { left: pluralize(entry.strikes.hikesLeft, t.hikesCount, locale) })}
           </span>
         ) : (
-          entry.strikes.total > 0 && <span>отметок: {entry.strikes.total}</span>
+          entry.strikes.total > 0 && <span>{fill(person.strikes, { n: entry.strikes.total })}</span>
         )}
       </div>
 
@@ -858,15 +847,14 @@ function Participant({
       */}
       {showGear &&
         (entry.gear === null ? (
-          <p className="mt-2 text-sm text-fg-muted">Снаряжение не заполнено</p>
+          <p className="mt-2 text-sm text-fg-muted">{t.gearNotFilled}</p>
         ) : entry.gear.missing.length > 0 ? (
           <p className="mt-2 text-sm text-fg">
-            Не хватает для {category} категории:{" "}
-            {entry.gear.missing.join(", ").toLowerCase()}
+            {fill(t.gearLacks, { category, items: entry.gear.missing.join(", ").toLowerCase() })}
           </p>
         ) : (
           <p className="mt-2 text-sm text-fg-muted">
-            Снаряжение: всё есть для {category} категории
+            {fill(t.gearOk, { category })}
           </p>
         ))}
 
@@ -878,12 +866,12 @@ function Participant({
            Номер ссылкой tel:, как и основной: в ту минуту, когда его
            набирают, лишнее переписывание цифр с экрана — не мелочь. */
         <p className="mt-1 text-fg-muted">
-          На случай ЧП:{" "}
+          {t.emergency}
           {entry.emergencyContacts.map((contact, index) => (
             <span key={contact.phone}>
               {index > 0 && "; "}
               {contact.fullName}
-              {contact.isParent && " (родитель)"},{" "}
+              {contact.isParent && t.parent},{" "}
               {/* nowrap: без него номер рвётся посередине — «+7» остаётся
                   на строке, остальное уезжает вниз. Переносить должно имя,
                   а не цифры, которые в эту минуту набирают. */}
@@ -904,25 +892,22 @@ function Participant({
       */}
       <details className="mt-2">
         <summary className="inline-flex h-tap cursor-pointer items-center text-sm text-fg-muted underline underline-offset-4">
-          Подробнее
+          {common.more}
         </summary>
 
         <div className="flex flex-col gap-2 pb-2 text-sm text-fg-muted">
           <p className="flex flex-wrap gap-x-3">
-            {entry.studyYear && <span>{entry.studyYear} курс</span>}
-            {entry.manualOverride && <span>записан вручную</span>}
+            {occupation && <span>{occupation}</span>}
+            {entry.manualOverride && <span>{t.manual}</span>}
           </p>
 
-          <p>
-            Форма:{" "}
-            {fitnessShort(entry.fitnessLevel) ?? "не указана"}
-          </p>
+          <p>{fill(person.fitnessLabel, { value: fitness ?? person.notSpecified })}</p>
 
           {/* Опыт до клуба — не у лидеров: своих лидер знает, а вот
               незнакомый новичок в списке из двадцати человек это ровно тот
               случай, ради которого поле и заводилось. */}
           {!entry.asLeader && (
-            <p>Где был: {entry.visitedPlaces || "не заполнено"}</p>
+            <p>{fill(person.visitedLabel, { value: entry.visitedPlaces || person.notFilled })}</p>
           )}
 
           {showGear && entry.gear && (
@@ -930,14 +915,12 @@ function Participant({
               <p>
                 {/* Ноль — не категория: «до 0 категории» печаталось тем,
                     кому не хватает даже на первую. */}
-                {entry.gear.readyUpTo === 0
-                  ? "Не собран даже на 1 категорию"
-                  : `Снаряжён до ${entry.gear.readyUpTo} категории`}
+                {entry.gear.readyUpTo === 0 ? t.notReady : fill(t.readyUpTo, { n: entry.gear.readyUpTo })}
               </p>
               <ul className="mt-1 flex flex-col gap-0.5">
                 {entry.gear.items.map((item) => (
                   <li key={item.name}>
-                    {item.name} — {OWNERSHIP_LABELS[item.ownership]}
+                    {item.name} - {t.ownership[item.ownership]}
                   </li>
                 ))}
               </ul>
@@ -952,15 +935,15 @@ function Participant({
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {entry.phone && (
             <a
-              href={waSpotOfferUrl(entry.phone, entry.fullName, take)}
+              href={waSpotOfferUrl(entry.phone, entry.fullName, text.orgName, take)}
               target="_blank"
               rel="noopener noreferrer"
               className={buttonClass({ variant: "secondary", size: "sm" })}
             >
-              Написать
+              {t.message}
             </a>
           )}
-          <TakeFromWaitlistButton hikeId={hikeId} userId={entry.userId} />
+          <TakeFromWaitlistButton hikeId={hikeId} userId={entry.userId} t={controls} />
         </div>
       )}
 
@@ -971,6 +954,7 @@ function Participant({
             userId={entry.userId}
             name={entry.fullName}
             queueFrozen={queueFrozen}
+            t={controls}
           />
         </div>
       )}

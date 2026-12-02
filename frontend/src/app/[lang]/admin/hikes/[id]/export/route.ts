@@ -9,6 +9,8 @@ import {
 } from "@/lib/hikes/roster-export";
 import { getRoster } from "@/lib/hikes/roster";
 import { buildHikeSlug } from "@/lib/hikes/slug";
+import { getDictionary } from "@/lib/i18n/dictionary";
+import { getLocale } from "@/lib/i18n/server";
 
 /**
  * Выгрузка списка группы в XLSX.
@@ -27,13 +29,15 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const dict = getDictionary(await getLocale());
+  const t = dict.admin.export;
   try {
     await requireStaff();
 
     const { id } = await params;
     const hike = await getHikeById(id);
     if (!hike) {
-      return NextResponse.json({ error: "Поход не найден" }, { status: 404 });
+      return NextResponse.json({ error: t.notFound }, { status: 404 });
     }
 
     // Категория нужна ростеру для пробелов в снаряжении. В выгрузку они
@@ -44,7 +48,7 @@ export async function GET(
 
     if (everyone.length === 0) {
       return NextResponse.json(
-        { error: "На поход пока никто не записан" },
+        { error: t.empty },
         { status: 409 },
       );
     }
@@ -52,15 +56,15 @@ export async function GET(
     const file = await writeXlsxFile(
       [
         {
-          data: buildParticipantsSheet(everyone),
-          sheet: "Группа",
+          data: buildParticipantsSheet(everyone, t.sheet, dict.occupation),
+          sheet: t.groupSheet,
           // Шапка остаётся на месте при прокрутке: в группе бывает 25 человек.
           stickyRowsCount: 1,
           columns: [
             { width: 5 },
             { width: 28 },
             { width: 20 },
-            { width: 8 },
+            { width: 24 },
             { width: 16 },
             { width: 10 },
             { width: 14 },
@@ -69,8 +73,8 @@ export async function GET(
           ],
         },
         {
-          data: buildContactsSheet(everyone),
-          sheet: "На случай ЧП",
+          data: buildContactsSheet(everyone, t.sheet),
+          sheet: t.contactsSheet,
           stickyRowsCount: 1,
           columns: [
             { width: 28 },
@@ -102,7 +106,7 @@ export async function GET(
     // ровно так эта выгрузка и сломалась в первый раз.
     console.error("Не удалось собрать выгрузку", error);
     return NextResponse.json(
-      { error: "Не удалось собрать файл. Скажи разработчику." },
+      { error: t.failed },
       { status: 500 },
     );
   }

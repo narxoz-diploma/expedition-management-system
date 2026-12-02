@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/auth-guards";
 import { dbErrorMessage } from "@/lib/db-errors";
 import type { ChatStatus } from "@/lib/hikes/chat-roster";
 import { api } from "@/lib/api/server";
+import { getLocale } from "@/lib/i18n/server";
 
 export type ChatActionResult = { ok: boolean; message?: string };
 
@@ -27,7 +28,7 @@ export async function setChatStatus(
   try {
     await api(`/events/${hikeId}/participants/${userId}/chat-status`, { method: "PUT", body: { status } });
   } catch (error) {
-    return { ok: false, message: dbErrorMessage(error) };
+    return { ok: false, message: dbErrorMessage(error, await getLocale()) };
   }
 
   // revalidatePath здесь намеренно НЕ вызывается.

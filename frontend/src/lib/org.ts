@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 
 import { api, apiOrNull, currentOrgSlug } from "@/lib/api/server";
+import { localized } from "@/lib/i18n/server";
 
 export type Organization = {
   id: string;
@@ -9,6 +10,7 @@ export type Organization = {
   name: string;
   description: string | null;
   city: string | null;
+  address: string | null;
   timezone: string;
   membersCount: number;
   upcomingEvents: number;
@@ -36,7 +38,7 @@ export const getCurrentOrg = cache(async function getCurrentOrg(): Promise<Organ
 /** Для страниц внутри организации: не выбрана - в каталог. */
 export async function requireOrg(): Promise<Organization> {
   const org = await getCurrentOrg();
-  if (!org) redirect("/orgs");
+  if (!org) redirect(await localized("/orgs"));
   return org;
 }
 

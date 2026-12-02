@@ -16,6 +16,7 @@ import { listMyHikes } from "@/lib/hikes/registration";
 import { fill, getDictionary } from "@/lib/i18n/dictionary";
 import { localizeHref } from "@/lib/i18n/locales";
 import { getLocale } from "@/lib/i18n/server";
+import { describeOccupation } from "@/lib/occupation";
 import { formatPhone } from "@/lib/phone";
 import { getCurrentProfile, getEmergencyContacts, missingFieldKeys } from "@/lib/profile";
 import { summarizeStrikes } from "@/lib/strikes";
@@ -151,7 +152,7 @@ export default async function ProfilePage() {
             случай ЧП человек приходит сюда прочитать. */}
         <dl className="mt-4 flex flex-col gap-3">
           <Row label={t.phone}>{profile.phone ? formatPhone(profile.phone) : "—"}</Row>
-          <Row label={t.studyYear}>{profile.studyYear ?? "—"}</Row>
+          <Row label={t.occupation}>{describeOccupation(profile, dict.occupation) ?? "—"}</Row>
           {/* Своей формулировкой, а не коротким ярлыком из ростера: человек
               читает здесь то, что сам про себя выбрал. */}
           <Row label={t.fitness}>{fitness ?? "—"}</Row>

@@ -5,29 +5,21 @@ import { requireStaff } from "@/lib/auth-guards";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { hikeSlugForRevalidate } from "@/lib/hikes/queries";
 import { api } from "@/lib/api/server";
-import { revalidateLocalized } from "@/lib/i18n/server";
+import { actionText, getLocale, revalidateLocalized } from "@/lib/i18n/server";
 
 export type LeaderActionResult = { ok: boolean; message?: string };
 
-const MESSAGES: Record<string, string> = {
-  FORBIDDEN: "Это может только тот, кто отвечает за поход.",
-  NOT_A_LEADER: "Этого человека нельзя поставить лидером — у него нет роли лидера.",
-  CANNOT_REMOVE_RESPONSIBLE:
-    "Ответственного убрать нельзя: сначала передай ответственность другому.",
-  ALREADY_RESPONSIBLE: "Этот человек и так отвечает за поход.",
-  HIKE_NOT_FOUND: "Поход не найден.",
-};
-
-function message(error: unknown): string {
+async function message(error: unknown): Promise<string> {
+  const texts: Record<string, string> = (await actionText()).leaders;
   const raw = String(
     typeof error === "object" && error && "message" in error
       ? (error as { message: unknown }).message
       : error,
   );
-  for (const [code, text] of Object.entries(MESSAGES)) {
+  for (const [code, text] of Object.entries(texts)) {
     if (raw.includes(code)) return text;
   }
-  return dbErrorMessage(error);
+  return dbErrorMessage(error, await getLocale());
 }
 
 export async function addHikeLeader(
@@ -39,7 +31,7 @@ export async function addHikeLeader(
   try {
     await api(`/events/${hikeId}/leaders`, { method: "POST", body: { userId } });
   } catch (error) {
-    return { ok: false, message: message(error) };
+    return { ok: false, message: await message(error) };
   }
 
   await refresh(hikeId);
@@ -55,7 +47,7 @@ export async function removeHikeLeader(
   try {
     await api(`/events/${hikeId}/leaders/${userId}`, { method: "DELETE" });
   } catch (error) {
-    return { ok: false, message: message(error) };
+    return { ok: false, message: await message(error) };
   }
 
   await refresh(hikeId);
@@ -79,7 +71,7 @@ export async function transferHikeResponsibility(
   try {
     await api(`/events/${hikeId}/transfer`, { method: "POST", body: { userId } });
   } catch (error) {
-    return { ok: false, message: message(error) };
+    return { ok: false, message: await message(error) };
   }
 
   await refresh(hikeId);

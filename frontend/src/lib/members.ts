@@ -1,12 +1,15 @@
 import { cache } from "react";
 
 import { api, currentOrgSlug, orgPath } from "@/lib/api/server";
+import type { Occupation } from "@/lib/occupation";
 import type { MembershipStatus } from "@/lib/profile";
 
 export type MemberApplicant = {
   id: string;
   fullName: string;
   phone: string | null;
+  occupation: Occupation | null;
+  institution: string | null;
   studyYear: number | null;
   membershipStatus: MembershipStatus;
   createdAt: string;

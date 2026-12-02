@@ -12,7 +12,7 @@
  * Идентификаторы градиентов с префиксом su-: в SVG они общие на весь
  * документ, и без префикса чужой градиент с именем «g4» перекрасил бы гору.
  */
-export const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="58 16 1530 776" role="img" aria-label="Step Up">
+export const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="58 16 1530 776" role="img" aria-label="Expeditions">
 <defs>
 <linearGradient id="su-g9" gradientUnits="userSpaceOnUse" x1="278" y1="617" x2="278" y2="787"><stop offset="0" stop-color="rgb(211,14,18)"/><stop offset="1" stop-color="rgb(206,5,22)"/></linearGradient>
 <linearGradient id="su-g8" gradientUnits="userSpaceOnUse" x1="656" y1="441" x2="656" y2="787"><stop offset="0" stop-color="rgb(244,50,1)"/><stop offset="1" stop-color="rgb(222,11,14)"/></linearGradient>
@@ -42,7 +42,7 @@ export const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="58 16 
  * Префикс градиентов свой, sub-: на странице бывают оба знака сразу, и с
  * общими идентификаторами один перекрасил бы другой.
  */
-export const LOGO_SVG_BLUE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="58 16 1530 776" role="img" aria-label="Step Up">
+export const LOGO_SVG_BLUE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="58 16 1530 776" role="img" aria-label="Expeditions">
 <defs>
 <linearGradient id="sub-g9" gradientUnits="userSpaceOnUse" x1="278" y1="617" x2="278" y2="787"><stop offset="0" stop-color="rgb(20,54,102)"/><stop offset="1" stop-color="rgb(14,40,84)"/></linearGradient>
 <linearGradient id="sub-g8" gradientUnits="userSpaceOnUse" x1="656" y1="441" x2="656" y2="787"><stop offset="0" stop-color="rgb(16,90,140)"/><stop offset="1" stop-color="rgb(14,60,110)"/></linearGradient>

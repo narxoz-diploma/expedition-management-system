@@ -35,14 +35,6 @@ export default async function JoinPage() {
     );
   }
 
-  if (profile.membershipStatus === "alumni") {
-    return (
-      <Shell title={t.alumniTitle}>
-        <p className="mt-3 text-fg-muted">{t.alumniBody}</p>
-      </Shell>
-    );
-  }
-
   return (
     /* «Подтвердить членство», а не «Вступить в клуб»: сюда ведёт кнопка «У
        меня есть код клуба», и экран с другим именем читался как не тот. И без

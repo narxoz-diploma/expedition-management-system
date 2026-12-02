@@ -7,23 +7,23 @@ import { ApiError, api, currentOrgSlug, orgPath } from "@/lib/api/server";
 import { orgCookie } from "@/lib/api/session";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { getDictionary } from "@/lib/i18n/dictionary";
-import { getLocale, revalidateLocalized } from "@/lib/i18n/server";
+import { actionText, getLocale, localized, revalidateLocalized } from "@/lib/i18n/server";
 import { orgInputSchemaFor } from "@/lib/org-validation";
 
 export type OrgFormState = {
-  errors?: Partial<Record<"name" | "slug" | "city" | "description", string>>;
+  errors?: Partial<Record<"name" | "city" | "address" | "description", string>>;
   message?: string;
 };
 
 /** Сделать организацию текущей: страницы Step Up дальше работают внутри неё. */
 export async function selectOrganization(slug: string) {
   const exists = await api<{ slug: string }>(orgPath(slug), { auth: false }).catch(() => null);
-  if (!exists) redirect("/orgs");
+  if (!exists) redirect(await localized("/orgs"));
 
   const cookie = orgCookie(exists.slug);
   (await cookies()).set(cookie.name, cookie.value, cookie.options);
   revalidateLocalized("/", "layout");
-  redirect("/");
+  redirect(await localized("/"));
 }
 
 /**
@@ -50,8 +50,8 @@ export async function createOrganization(_prev: OrgFormState, formData: FormData
   } catch (error) {
     if (error instanceof ApiError && error.code === "VALIDATION_ERROR") {
       const errors: OrgFormState["errors"] = {};
-      if (error.fields.slug) errors.slug = t.slugTaken;
       if (error.fields.name) errors.name = error.fields.name;
+      if (error.fields.address) errors.address = error.fields.address;
       return { errors, message: t.checkFields };
     }
     if (error instanceof ApiError && error.status === 401) return { message: t.signInFirst };
@@ -62,7 +62,7 @@ export async function createOrganization(_prev: OrgFormState, formData: FormData
   const cookie = orgCookie(created.slug);
   (await cookies()).set(cookie.name, cookie.value, cookie.options);
   revalidateLocalized("/", "layout");
-  redirect("/admin");
+  redirect(await localized("/admin"));
 }
 
 export type MemberRoleResult = { ok: boolean; message?: string };
@@ -70,14 +70,14 @@ export type MemberRoleResult = { ok: boolean; message?: string };
 /** Роль человека в текущей организации. Назначает только админ - проверяет бэкэнд. */
 export async function setMemberRole(userId: string, role: "participant" | "leader" | "admin"): Promise<MemberRoleResult> {
   const org = await currentOrgSlug();
-  if (!org) return { ok: false, message: "Сначала выбери организацию" };
+  if (!org) return { ok: false, message: (await actionText()).chooseOrg };
   try {
     await api(orgPath(org, `/members/${userId}/role`), { method: "PUT", body: { role } });
   } catch (error) {
     if (error instanceof ApiError && error.code === "LAST_ADMIN") {
-      return { ok: false, message: "Нельзя оставить организацию без админа." };
+      return { ok: false, message: (await actionText()).lastOrgAdmin };
     }
-    return { ok: false, message: dbErrorMessage(error) };
+    return { ok: false, message: dbErrorMessage(error, await getLocale()) };
   }
   revalidateLocalized("/admin/members");
   revalidateLocalized("/team");
@@ -90,9 +90,9 @@ export async function setPlatformRole(userId: string, role: "user" | "admin"): P
     await api(`/admin/users/${userId}/role`, { method: "PUT", body: { role } });
   } catch (error) {
     if (error instanceof ApiError && error.code === "LAST_ADMIN") {
-      return { ok: false, message: "Нельзя оставить платформу без админа." };
+      return { ok: false, message: (await actionText()).lastPlatformAdmin };
     }
-    return { ok: false, message: dbErrorMessage(error) };
+    return { ok: false, message: dbErrorMessage(error, await getLocale()) };
   }
   revalidateLocalized("/admin/users");
   return { ok: true };
@@ -101,14 +101,14 @@ export async function setPlatformRole(userId: string, role: "user" | "admin"): P
 /** Убрать человека из текущей организации. Последнего админа нельзя - проверяет бэкэнд. */
 export async function removeMember(userId: string): Promise<MemberRoleResult> {
   const org = await currentOrgSlug();
-  if (!org) return { ok: false, message: "Сначала выбери организацию" };
+  if (!org) return { ok: false, message: (await actionText()).chooseOrg };
   try {
     await api(orgPath(org, `/members/${userId}`), { method: "DELETE" });
   } catch (error) {
     if (error instanceof ApiError && error.code === "LAST_ADMIN") {
-      return { ok: false, message: "Нельзя оставить организацию без админа." };
+      return { ok: false, message: (await actionText()).lastOrgAdmin };
     }
-    return { ok: false, message: dbErrorMessage(error) };
+    return { ok: false, message: dbErrorMessage(error, await getLocale()) };
   }
   revalidateLocalized("/admin/data");
   revalidateLocalized("/admin/members");

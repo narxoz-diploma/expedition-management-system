@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/auth-guards";
 import { dbErrorMessage } from "@/lib/db-errors";
 import type { ChatStatus } from "@/lib/hikes/chat-roster";
 import { api, currentOrgSlug, orgPath } from "@/lib/api/server";
+import { actionText, getLocale } from "@/lib/i18n/server";
 
 export type ClubChatResult = { ok: boolean; message?: string };
 
@@ -23,11 +24,11 @@ export async function setClubChatStatus(
   await requireStaff();
 
   const org = await currentOrgSlug();
-  if (!org) return { ok: false, message: "Сначала выбери организацию" };
+  if (!org) return { ok: false, message: (await actionText()).chooseOrg };
   try {
     await api(orgPath(org, `/members/${userId}/chat-status`), { method: "PUT", body: { status } });
   } catch (error) {
-    return { ok: false, message: dbErrorMessage(error) };
+    return { ok: false, message: dbErrorMessage(error, await getLocale()) };
   }
 
   // revalidatePath намеренно не зовём — как и на сборке чата похода. В

@@ -183,12 +183,16 @@ erDiagram
     text full_name
     text phone UK
     date birth_date
+    text occupation
+    text institution
+    smallint study_year
   }
   ORGANIZATIONS {
     uuid id PK
     text slug UK
     text name
     text city
+    text address
   }
   ORGANIZATION_MEMBERS {
     uuid organization_id PK
@@ -376,9 +380,8 @@ For local use only, created by the seed data.
   compose file uses the Bitnami build of MinIO.
 - The current organization is kept in a cookie, not in the page address, so a
   link to a club page opens the organization the person has selected.
-- The interface texts below the first screen of the landing page are still
-  written for a mountain club.
-- Leader screens are Russian only, as they were in Step Up.
+- Messages the leader copies into WhatsApp (announcements, invitations) are
+  generated in Russian on every interface language.
 
 ## Contribution
 

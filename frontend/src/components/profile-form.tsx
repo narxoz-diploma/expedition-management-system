@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { saveProfile, type ProfileFormState } from "@/app/actions/profile";
 import { buttonClass, calloutClass, cardClass, fieldClass } from "@/components/ui";
@@ -8,6 +8,7 @@ import { FITNESS_LEVELS } from "@/lib/fitness";
 import { submitKeepingValues } from "@/lib/form-submit";
 import type { Dictionary } from "@/lib/i18n/dictionary";
 import { fill } from "@/lib/i18n/fill";
+import { isOccupation, MAX_STUDY_YEAR, OCCUPATIONS, type Occupation } from "@/lib/occupation";
 import { formatPhone } from "@/lib/phone";
 import type { CurrentProfile, EmergencyContact } from "@/lib/profile";
 
@@ -94,41 +95,18 @@ export function ProfileForm({
         />
       </Field>
 
-      <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
-        <Field
-          label={t.birthDate}
+      <Field label={t.birthDate} name="birthDate" error={err("birthDate")} required>
+        <input
+          id="birthDate"
           name="birthDate"
-          error={err("birthDate")}
+          type="date"
           required
-        >
-          <input
-            id="birthDate"
-            name="birthDate"
-            type="date"
-            required
-            defaultValue={profile.birthDate ?? ""}
-            className={inputClass(err("birthDate"))}
-          />
-        </Field>
+          defaultValue={profile.birthDate ?? ""}
+          className={`${inputClass(err("birthDate"))} sm:max-w-xs`}
+        />
+      </Field>
 
-        <Field label={t.studyYear} name="studyYear" error={err("studyYear")}>
-          {/* Выбор, а не поле ввода: значений всего четыре, и печатать цифру
-              на телефоне дольше, чем ткнуть. */}
-          <select
-            id="studyYear"
-            name="studyYear"
-            defaultValue={profile.studyYear ?? ""}
-            className={inputClass(err("studyYear"))}
-          >
-            <option value="">{t.studyYearNone}</option>
-            {[1, 2, 3, 4].map((year) => (
-              <option key={year} value={year}>
-                {fill(t.studyYearOption, { n: year })}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
+      <OccupationFields profile={profile} err={err} t={t} />
 
       {/* Обязательное, поэтому выше необязательного «где уже был».
           Радио, а не выпадающий список: три варианта видны сразу, и человек
@@ -304,6 +282,81 @@ export function ProfileForm({
 }
 
 /** Отступ здесь, а не в fieldClass: поле всегда идёт под своей подписью. */
+/**
+ * Чем человек занят и где. Поля под выбором появляются по нему: курс у
+ * школьника и место учёбы у «другого» были бы бессмысленными вопросами.
+ * Спрятанное поле в форму не уходит, а сервер всё равно отбрасывает лишнее.
+ */
+function OccupationFields({
+  profile,
+  err,
+  t,
+}: {
+  profile: CurrentProfile;
+  err: (field: string) => string | undefined;
+  t: Dictionary["profileForm"];
+}) {
+  const [occupation, setOccupation] = useState<Occupation | null>(profile.occupation);
+  const maxYear = occupation ? MAX_STUDY_YEAR[occupation] : undefined;
+  // Год от прошлого выбора не переносим: «3 курс» не становится «3 классом».
+  const keepsYear = occupation === profile.occupation;
+
+  return (
+    <div className="flex flex-col gap-6">
+      <Field label={t.occupation} name="occupation" error={err("occupation")}>
+        <select
+          id="occupation"
+          name="occupation"
+          value={occupation ?? ""}
+          onChange={(event) => setOccupation(isOccupation(event.target.value) ? event.target.value : null)}
+          className={inputClass(err("occupation"))}
+        >
+          <option value="">{t.occupationNone}</option>
+          {OCCUPATIONS.map((value) => (
+            <option key={value} value={value}>
+              {t.occupationOptions[value]}
+            </option>
+          ))}
+        </select>
+      </Field>
+
+      {occupation && occupation !== "other" && (
+        <div className={maxYear ? "grid gap-6 sm:grid-cols-[1fr_10rem] sm:gap-4" : undefined}>
+          <Field label={t.institution[occupation]} name="institution" error={err("institution")}>
+            <input
+              id="institution"
+              name="institution"
+              maxLength={120}
+              placeholder={t.institutionPlaceholder[occupation]}
+              defaultValue={profile.institution ?? ""}
+              className={inputClass(err("institution"))}
+            />
+          </Field>
+
+          {maxYear && (occupation === "student" || occupation === "schoolchild") && (
+            <Field label={t.studyYear[occupation]} name="studyYear" error={err("studyYear")}>
+              <select
+                key={occupation}
+                id="studyYear"
+                name="studyYear"
+                defaultValue={keepsYear ? (profile.studyYear ?? "") : ""}
+                className={inputClass(err("studyYear"))}
+              >
+                <option value="">{t.studyYearNone}</option>
+                {Array.from({ length: maxYear }, (_, i) => i + 1).map((year) => (
+                  <option key={year} value={year}>
+                    {fill(t.yearOption[occupation], { n: year })}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function inputClass(error?: string): string {
   return `mt-2 ${fieldClass(Boolean(error))}`;
 }

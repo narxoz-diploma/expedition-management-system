@@ -56,7 +56,7 @@ export async function generateMetadata({
     openGraph: {
       type: "website",
       locale: t.ogLocale,
-      siteName: "Step Up",
+      siteName: "Expeditions",
     },
     // Непроверенный перевод не должен попасть в поисковую выдачу: закрыт до
     // вычитки носителем (UNREVIEWED_LOCALES в lib/i18n/locales.ts).

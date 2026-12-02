@@ -1,6 +1,8 @@
 import Link from "@/components/link";
 
 import { buttonClass, calloutClass } from "@/components/ui";
+import { fill, getDictionary, type Dictionary } from "@/lib/i18n/dictionary";
+import { getLocale } from "@/lib/i18n/server";
 
 /**
  * «Это не твой поход» вместо молчаливого редиректа.
@@ -13,29 +15,27 @@ import { buttonClass, calloutClass } from "@/components/ui";
  * тех же догадках, просто тише. Лучше сказать, кто ведёт поход, — тогда видно
  * и что делать дальше: написать этому человеку.
  */
-export function NoHikeAccess({
+export async function NoHikeAccess({
   what,
   leaderNames,
 }: {
-  /** Что именно недоступно: «править этот поход», «смотреть группу». */
-  what: string;
+  /** Что именно недоступно: править поход, смотреть группу и так далее. */
+  what: keyof Dictionary["admin"]["noAccess"]["what"];
   leaderNames: string[];
 }) {
+  const dict = getDictionary(await getLocale()).admin;
+  const t = dict.noAccess;
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-10">
-      <h1 className="text-2xl font-bold">Это не твой поход</h1>
+      <h1 className="text-2xl font-bold">{t.title}</h1>
 
       <div className={calloutClass({ tone: "warning", className: "mt-6" })}>
-        <p className="font-medium text-fg">Нельзя {what}</p>
+        <p className="font-medium text-fg">{t.what[what]}</p>
         <p className="mt-2 text-fg-muted">
-          {leaderNames.length > 0
-            ? `Поход ведёт ${leaderNames.join(", ")}. Права есть у ${
-                leaderNames.length > 1 ? "них" : "него"
-              } и у админа — попроси добавить тебя в состав, если идёшь.`
-            : "Права есть у того, кто создал поход, и у админа."}
+          {leaderNames.length > 0 ? fill(t.ledBy, { names: leaderNames.join(", ") }) : t.noLeaders}
         </p>
         <Link href="/admin/hikes" className={buttonClass({ className: "mt-4" })}>
-          Ко всем походам
+          {dict.common.allHikes}
         </Link>
       </div>
     </main>

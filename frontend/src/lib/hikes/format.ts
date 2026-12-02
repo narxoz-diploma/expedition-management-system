@@ -193,8 +193,18 @@ export const CATEGORY_LABELS: Record<number, string> = {
  * `now` аргументом, а не внутри: время — величина нечистая, и функция,
  * которая ходит за ним сама, не проверяется тестом.
  */
-export function formatAgo(iso: string, now: Date): string {
+export function formatAgo(iso: string, now: Date, locale: Locale = "ru"): string {
   const minutes = Math.floor((now.getTime() - new Date(iso).getTime()) / 60000);
+
+  // Русский - своими словами: «только что» и неразрывный пробел перед
+  // единицей, которых Intl не даёт. Остальным языкам хватает Intl.
+  if (locale !== "ru") {
+    const relative = new Intl.RelativeTimeFormat(INTL_LOCALE[locale], { numeric: "auto" });
+    if (minutes < 1) return relative.format(0, "second");
+    if (minutes < 60) return relative.format(-minutes, "minute");
+    if (minutes < 24 * 60) return relative.format(-Math.floor(minutes / 60), "hour");
+    return formatDateTime(iso, locale);
+  }
 
   if (minutes < 1) return "только что";
   if (minutes < 60) {

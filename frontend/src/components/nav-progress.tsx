@@ -1,9 +1,15 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useEffect, useRef } from "react";
 
 import { pathWithoutLocale } from "@/lib/i18n/locales";
+
+// Растёт быстро в начале и почти встаёт к 90%: честного прогресса у нас нет,
+// есть только «идёт». До края полоска доходит лишь тогда, когда страница
+// уже приехала, иначе за полной полосой следовало бы пустое ожидание.
+const GROW ="transform 4s cubic-bezier(0.15, 0.85, 0.25, 1)";
+const FINISH = "transform 0.2s ease-out, opacity 0.3s ease 0.2s";
 
 /**
  * Полоска на нижней границе шапки, пока идёт переход.
@@ -16,23 +22,28 @@ import { pathWithoutLocale } from "@/lib/i18n/locales";
  * Слушаем клики по ссылкам, а не состояние роутера: в App Router нет событий
  * навигации, а `useLinkStatus` знает только про свою ссылку. Ловим на фазе
  * погружения, чтобы успеть раньше, чем обработчик ссылки уведёт страницу.
+ *
+ * Приезд страницы узнаём по адресу вместе с query. Раньше смотрели только на
+ * путь, и вкладка «Прошедшие» (`/hikes?tab=past`) оставляла полоску висеть на
+ * 90% до страховочного таймера: путь не менялся, гасить было нечему.
+ *
+ * Стили ставятся прямо в DOM, а не через состояние: по приезде полоска
+ * дотягивается до конца от того места, где была, и гаснет. Переход CSS
+ * считает это сам, а через перерисовку с новой анимацией она прыгала бы.
  */
 export function NavProgress() {
-  // Без приставки языка — и здесь, и в setLeaving ниже. usePathname() после
-  // rewrite в proxy может отдавать внутренний /ru/…, а location.pathname —
-  // адрес из браузера; сравнивая их как есть, полоска не узнала бы, что
-  // страница приехала (см. pathWithoutLocale).
-  const pathname = pathWithoutLocale(usePathname());
-
-  // Храним адрес, с которого уходим, а не флаг: пока адрес прежний — переход
-  // ещё идёт, сменился — значит страница приехала. Так состояние вычисляется
-  // из pathname, и гасить полоску отдельным эффектом не нужно.
-  const [leaving, setLeaving] = useState<string | null>(null);
-  const active = leaving !== null && leaving === pathname;
+  // Без приставки языка: usePathname() после rewrite в proxy может отдавать
+  // внутренний /ru/…, а location.pathname — адрес из браузера.
+  const address = `${pathWithoutLocale(usePathname())}?${useSearchParams()}`;
+  const bar = useRef<HTMLSpanElement>(null);
+  const running = useRef(false);
+  const stuck = useRef(0);
 
   useEffect(() => {
-    let stuck = 0;
+    finish(bar.current, running, stuck);
+  }, [address]);
 
+  useEffect(() => {
     function onClick(event: MouseEvent) {
       // Клик с модификатором или не левой кнопкой открывает вкладку, а не
       // уводит эту страницу.
@@ -55,13 +66,10 @@ export function NavProgress() {
       if (link.hasAttribute("data-no-progress")) return;
       if (link.hasAttribute("download") || link.target === "_blank") return;
 
-      // `link.href` не гарантированно валиден: например, «на карте» на
-      // странице похода строится прямо из meeting_point_url, а это
-      // свободный текст без проверки формата. Полоска загрузки — украшение,
-      // и падать из-за чужой опечатки в ссылке ей нельзя: настоящий переход
-      // браузер сделает сам, событие тут не отменяется ни в одной ветке.
-      // Найдено 7 сентября 2026 на живом отчёте: SyntaxError у new URL()
-      // валил всю страницу в error.tsx на самом обычном клике.
+      // `link.href` не гарантированно валиден: «на карте» строится из
+      // свободного текста. Полоска — украшение, и падать из-за чужой опечатки
+      // в ссылке ей нельзя (найдено 7 сентября 2026: SyntaxError у new URL()
+      // валил всю страницу в error.tsx).
       let url: URL;
       try {
         url = new URL(link.href, location.href);
@@ -69,35 +77,55 @@ export function NavProgress() {
         return;
       }
       if (url.origin !== location.origin) return;
-      // Якорь на этой же странице и повторный клик по текущему адресу
-      // перехода не вызывают.
       if (url.pathname === location.pathname && url.search === location.search) {
         return;
       }
 
-      setLeaving(pathWithoutLocale(location.pathname));
-
-      // Страховка: если переход почему-то не состоялся, адрес не сменится и
-      // гасить полоску будет нечему — она останется висеть навсегда. Десять
-      // секунд заведомо больше любого честного перехода (самый долгий на
-      // проде — около полусекунды, см. docs/PERF.md).
-      window.clearTimeout(stuck);
-      stuck = window.setTimeout(() => setLeaving(null), 10_000);
+      start(bar.current, running);
+      // Страховка: если переход не состоялся, адрес не сменится. Десять
+      // секунд заведомо больше любого честного перехода.
+      window.clearTimeout(stuck.current);
+      stuck.current = window.setTimeout(() => finish(bar.current, running, stuck), 10_000);
     }
 
     document.addEventListener("click", onClick, { capture: true });
     return () => {
-      window.clearTimeout(stuck);
+      window.clearTimeout(stuck.current);
       document.removeEventListener("click", onClick, { capture: true });
     };
   }, []);
 
-  if (!active) return null;
-
   return (
     <span
+      ref={bar}
       aria-hidden
-      className="animate-nav-progress absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent-500"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-accent-500 opacity-0"
     />
   );
+}
+
+function start(el: HTMLSpanElement | null, running: { current: boolean }) {
+  if (!el) return;
+  running.current = true;
+  el.style.transition = "none";
+  el.style.transform = "scaleX(0)";
+  el.style.opacity = "1";
+  // Чтение раскладки фиксирует нулевую ширину, иначе браузер склеит два
+  // присваивания и рост начнётся не с нуля.
+  void el.offsetWidth;
+  el.style.transition = GROW;
+  el.style.transform = "scaleX(0.9)";
+}
+
+function finish(
+  el: HTMLSpanElement | null,
+  running: { current: boolean },
+  stuck: { current: number },
+) {
+  window.clearTimeout(stuck.current);
+  if (!el || !running.current) return;
+  running.current = false;
+  el.style.transition = FINISH;
+  el.style.transform = "scaleX(1)";
+  el.style.opacity = "0";
 }

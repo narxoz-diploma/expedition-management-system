@@ -8,22 +8,13 @@
  * строки незнакомым номерам — классический признак спама. Имя в начале —
  * не про вежливость, а про то, чтобы сообщения не совпадали.
  *
- * Ссылку на группу текст несёт, только когда она заранее известна и не
- * меняется, — как у общего чата клуба (см. CLUB_CHAT_INVITE_URL). У чата
- * похода такой ссылки нет: группу под конкретный поход лидер заводит заново
- * каждый раз, сайт не может знать её вперёд, и текст обрывается на месте,
- * куда вставить её руками. В обоих случаях открывшийся черновик лидер
- * отправляет сам — ничего не уходит без его нажатия.
+ * Ссылку на группу текст несёт, только когда она известна заранее. Своего
+ * общего чата сайт у организации не хранит: до 2 декабря 2026 здесь была
+ * зашита ссылка на чат Step Up, и платформа звала в него людей любой
+ * организации. Поэтому текст обрывается на месте, куда лидер вставит ссылку
+ * сам. Открывшийся черновик лидер отправляет тоже сам: ничего не уходит без
+ * его нажатия.
  */
-
-/**
- * Приглашение в общий чат клуба — одна ссылка на всех, не на поход.
- *
- * Вписана 3 сентября 2026. Если WhatsApp когда-нибудь сбросит ссылку
- * (новую группу завели или админ группы сгенерировал новую) — старые
- * приглашения продолжат вести на неё же, пока не поправить эту константу.
- */
-export const CLUB_CHAT_INVITE_URL = "https://chat.whatsapp.com/B8xkMzgfx9GEII1iOQAnUA";
 
 /**
  * Первое слово полного имени.
@@ -37,17 +28,24 @@ export function firstName(fullName: string): string {
   return fullName.trim().split(/\s+/)[0] ?? "";
 }
 
+/** Пустой личный чат: написать человеку самому, без черновика. */
+export function waChatUrl(phone: string): string {
+  return `https://wa.me/${phone.replace(/\D/g, "")}`;
+}
+
 export function waInviteUrl(
   phone: string,
   fullName: string,
-  /** Известная заранее ссылка на группу — не задавать, если её нет (чат похода). */
+  /** От чьего имени пишем: название организации. */
+  orgName: string,
+  /** Известная заранее ссылка на группу - не задавать, если её нет. */
   inviteLink?: string,
 ): string {
   const digits = phone.replace(/\D/g, "");
   const name = firstName(fullName);
   const opener = name
-    ? `Привет, ${name}! Это Step Up — вот ссылка в чат:`
-    : "Привет! Это Step Up — вот ссылка в чат:";
+    ? `Привет, ${name}! Это ${orgName} — вот ссылка в чат:`
+    : `Привет! Это ${orgName} — вот ссылка в чат:`;
   const greeting = inviteLink ? `${opener} ${inviteLink}` : `${opener} `;
 
   return `https://wa.me/${digits}?text=${encodeURIComponent(greeting)}`;
@@ -64,11 +62,12 @@ export function waInviteUrl(
 export function waSpotOfferUrl(
   phone: string,
   fullName: string,
+  orgName: string,
   hike: { title: string; dateLabel: string },
 ): string {
   const digits = phone.replace(/\D/g, "");
   const name = firstName(fullName);
   const hello = name ? `Привет, ${name}!` : "Привет!";
-  const text = `${hello} Это Step Up — освободилось место на «${hike.title}», ${hike.dateLabel}. Идёшь? Если да — возьму тебя в группу.`;
+  const text = `${hello} Это ${orgName} — освободилось место на «${hike.title}», ${hike.dateLabel}. Идёшь? Если да — возьму тебя в группу.`;
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }

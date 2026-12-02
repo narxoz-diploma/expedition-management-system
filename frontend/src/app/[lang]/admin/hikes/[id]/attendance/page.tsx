@@ -22,12 +22,16 @@ import {
 import {
   formatDateTime,
   formatDateWithWeekday,
-  pluralWithNumber,
+  pluralize,
 } from "@/lib/hikes/format";
+import { fill, getDictionary } from "@/lib/i18n/dictionary";
+import { getLocale } from "@/lib/i18n/server";
 import { listHikeLeaders } from "@/lib/hikes/leaders";
 import { getHikeById } from "@/lib/hikes/queries";
 
-export const metadata = { title: "Явка", robots: { index: false } };
+export async function generateMetadata() {
+  return { title: getDictionary(await getLocale()).admin.attendancePage.title, robots: { index: false } };
+}
 
 /**
  * Отметки явки — отдельным экраном.
@@ -52,7 +56,10 @@ export default async function HikeAttendancePage({
   const hike = await getHikeById(id);
   if (!hike) notFound();
 
-  const leaders = await listHikeLeaders(hike.id);
+  const [leaders, locale] = await Promise.all([listHikeLeaders(hike.id), getLocale()]);
+  const dict = getDictionary(locale).admin;
+  const t = dict.attendancePage;
+  const controls = dict.attendanceControls;
 
   // До чтения состава, как на ростере и на сборке чата: постороннему лидеру
   // политика отдаёт только его собственную запись, и экран показал бы
@@ -60,7 +67,7 @@ export default async function HikeAttendancePage({
   if (!canEditHike(profile, hike.leaderId, leaders.map((l) => l.id))) {
     return (
       <NoHikeAccess
-        what="отмечать явку на этом походе"
+        what="attendance"
         leaderNames={leaders.map((l) => l.fullName)}
       />
     );
@@ -88,17 +95,16 @@ export default async function HikeAttendancePage({
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-10">
-      <BackLink href={`/admin/hikes/${hike.id}`}>Группа похода</BackLink>
+      <BackLink href={`/admin/hikes/${hike.id}`}>{dict.common.hikeGroup}</BackLink>
 
-      <h1 className="mt-6 text-2xl font-bold">Явка</h1>
+      <h1 className="mt-6 text-2xl font-bold">{t.title}</h1>
       <p className="mt-2 text-fg-muted">
-        {hike.routeName ?? hike.title}, {formatDateWithWeekday(hike.startsAt)}
+        {hike.routeName ?? hike.title}, {formatDateWithWeekday(hike.startsAt, false, locale)}
       </p>
 
       {hike.status === "cancelled" && (
         <p className={calloutClass({ tone: "danger", className: "mt-6 text-sm" })}>
-          Поход отменён. Отметки на нём ни на что не влияют — если группа всё
-          же вышла, отмечать надо на том походе, который состоялся.
+          {t.cancelled}
         </p>
       )}
 
@@ -106,14 +112,11 @@ export default async function HikeAttendancePage({
         // Окно открывается за два часа до выхода: до него кнопки неактивны, и
         // сказать об этом надо один раз на список, а не подписью у каждого.
         <p className={calloutClass({ tone: "warning", className: "mt-6 text-sm" })}>
-          Отметить явку можно с {formatDateTime(attendanceOpensAt(hike.startsAt))}{" "}
-          — за два часа до выхода.
+          {fill(t.opensAt, { date: formatDateTime(attendanceOpensAt(hike.startsAt), locale) })}
         </p>
       ) : (
         <p className="mt-6 max-w-2xl text-fg-muted">
-          {phase === "gathering"
-            ? "На сборе отметь, кто на месте. Опоздавших можно отмечать ещё два часа после выхода, потом здесь же появится итог — «пройден» или «сход»."
-            : "Отметь итог. «Пройден» засчитывает поход и делает новичка участником клуба — ставь его только тем, кто дошёл до конца."}
+          {phase === "gathering" ? t.gathering : t.outcome}
         </p>
       )}
 
@@ -124,11 +127,11 @@ export default async function HikeAttendancePage({
               проходили. */}
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
             <p className="font-medium text-fg">
-              Отмечено {progress.marked} из {progress.total}
+              {fill(t.marked, { marked: progress.marked, total: progress.total })}
             </p>
             {progress.unresolved > 0 && (
               <p className="text-sm text-fg-muted">
-                осталось {progress.unresolved}
+                {fill(t.left, { n: progress.unresolved })}
               </p>
             )}
           </div>
@@ -137,7 +140,7 @@ export default async function HikeAttendancePage({
             aria-valuenow={progress.total - progress.unresolved}
             aria-valuemin={0}
             aria-valuemax={progress.total}
-            aria-label="Отмечено"
+            aria-label={t.progressLabel}
             className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-muted"
           >
             <div
@@ -158,13 +161,7 @@ export default async function HikeAttendancePage({
 
           {phase === "outcome" && progress.arrived > 0 && (
             <p className="mt-2 text-sm text-warning">
-              {pluralWithNumber(
-                progress.arrived,
-                "человек отмечен",
-                "человека отмечены",
-                "человек отмечены",
-              )}{" "}
-              на сборе, но итог у них не проставлен.
+              {fill(t.arrivedNoOutcome, { people: pluralize(progress.arrived, t.arrivedPeople, locale) })}
             </p>
           )}
         </section>
@@ -181,15 +178,16 @@ export default async function HikeAttendancePage({
           <MarkAllCompletedButton
             hikeId={hike.id}
             names={arrived.map((person) => person.fullName)}
+            t={controls}
           />
         </div>
       )}
 
       <section className="mt-8">
         {people.length === 0 ? (
-          <p className="text-fg-muted">Пока никто не записался.</p>
+          <p className="text-fg-muted">{t.nobody}</p>
         ) : todo.length === 0 ? (
-          <p className="text-fg-muted">Отмечать больше некого.</p>
+          <p className="text-fg-muted">{t.noneLeft}</p>
         ) : (
           <>
             {/* Неотмеченные сверху отдельным списком. Раньше порядок был
@@ -201,8 +199,8 @@ export default async function HikeAttendancePage({
                 только после обновления — то есть когда уже не нужна. */}
             {canMark && (
               <p className="mb-3 flex flex-wrap items-baseline gap-x-2 text-sm text-fg-muted">
-                <span>Отмеченные останутся на месте до обновления списка.</span>
-                <CollapseDoneButton />
+                <span>{t.staysNote}</span>
+                <CollapseDoneButton label={dict.hikeActions.collapseDone} pendingLabel={dict.hikeActions.refreshing} />
               </p>
             )}
             <ul className="flex flex-col gap-3">
@@ -215,6 +213,7 @@ export default async function HikeAttendancePage({
                   current={person.result}
                   phase={phase}
                   canMark={canMark}
+                  t={controls}
                 />
               ))}
             </ul>
@@ -227,7 +226,7 @@ export default async function HikeAttendancePage({
       {settled.length > 0 && (
         <details className="mt-8 rounded-xl border border-line bg-surface px-4 py-3">
           <summary className="cursor-pointer font-medium text-fg">
-            Отмечены — {settled.length}
+            {fill(t.settled, { n: settled.length })}
           </summary>
           <ul className="mt-3 flex flex-col gap-2">
             {settled.map((person) => (
@@ -239,6 +238,7 @@ export default async function HikeAttendancePage({
                 current={person.result}
                 phase={phase}
                 canMark={canMark}
+                t={controls}
               />
             ))}
           </ul>

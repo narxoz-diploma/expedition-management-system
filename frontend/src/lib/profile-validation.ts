@@ -4,6 +4,7 @@ import { z } from "zod";
 // алиас `@/` он не достраивает. Оба соседа — чистые, без импортов приложения.
 import { fullNameProblem, normalizeFullName } from "./full-name.ts";
 import type { Locale } from "./i18n/locales";
+import { hasInstitution, isOccupation, MAX_STUDY_YEAR } from "./occupation.ts";
 import { normalizePhone } from "./phone.ts";
 import { ageOn } from "./profile-age.ts";
 
@@ -15,6 +16,8 @@ type Message =
   | "birthDateRequired"
   | "birthDateInvalid"
   | "studyYear"
+  | "occupation"
+  | "institutionTooLong"
   | "visitedTooLong"
   | "fitness"
   | "emergencyName"
@@ -37,7 +40,9 @@ const MESSAGES: Record<Locale, Record<Message, string>> = {
       "Не похоже на номер. Наш — например +7 701 234 56 78. Иностранный — обязательно с кодом страны, начиная с +",
     birthDateRequired: "Укажи дату рождения",
     birthDateInvalid: "Проверь дату рождения",
-    studyYear: "Курс от 1 до 4",
+    studyYear: "От 1 до {max}",
+    occupation: "Выбери, чем ты занят",
+    institutionTooLong: "Не длиннее 120 символов",
     visitedTooLong: "Слишком длинно — лидер читает это с телефона",
     fitness: "Выбери, что ближе к правде",
     emergencyName: "Как зовут этого человека?",
@@ -52,7 +57,9 @@ const MESSAGES: Record<Locale, Record<Message, string>> = {
       "That doesn't look like a phone number. Local — for example +7 701 234 56 78. Foreign — always with the country code, starting with +",
     birthDateRequired: "Enter your date of birth",
     birthDateInvalid: "Check your date of birth",
-    studyYear: "Year of study from 1 to 4",
+    studyYear: "From 1 to {max}",
+    occupation: "Pick what you do",
+    institutionTooLong: "At most 120 characters",
     visitedTooLong: "Too long — the leader reads this on a phone",
     fitness: "Pick what's closest to the truth",
     emergencyName: "What's this person's name?",
@@ -67,7 +74,9 @@ const MESSAGES: Record<Locale, Record<Message, string>> = {
       "Нөмірге ұқсамайды. Біздікі — мысалы +7 701 234 56 78. Шетелдік — міндетті түрде ел кодымен, + белгісінен бастап",
     birthDateRequired: "Туған күніңді көрсет",
     birthDateInvalid: "Туған күніңді тексер",
-    studyYear: "Курс 1-ден 4-ке дейін",
+    studyYear: "1-ден {max}-ге дейін",
+    occupation: "Немен айналысатыныңды таңда",
+    institutionTooLong: "120 таңбадан аспауы керек",
     visitedTooLong: "Тым ұзын — жетекші мұны телефоннан оқиды",
     fitness: "Шындыққа жақынын таңда",
     emergencyName: "Бұл адамның аты кім?",
@@ -122,12 +131,20 @@ export function profileInputSchemaFor(locale: Locale) {
           return year >= MIN_BIRTH_YEAR && new Date(value) < new Date();
         }, t.birthDateInvalid),
 
-      // Бакалавриат в Казахстане четырёхлетний. Магистрант выберет «1», и это
-      // будет значить не то же самое — но поле информационное, лидер по нему
-      // решений не принимает, так что заводить отдельную «магистратуру» рано.
+      // Необязательное: лидеру полезно, но на пути к записи не стоит.
+      occupation: z.preprocess(
+        (value) => (value === "" || value == null ? null : value),
+        z.string().refine(isOccupation, t.occupation).nullable(),
+      ),
+      institution: z.preprocess(
+        (value) => (typeof value === "string" && value.trim() !== "" ? value.trim() : null),
+        z.string().max(120, t.institutionTooLong).nullable(),
+      ),
+      // Курс у студента, класс у школьника. Предел зависит от рода занятий,
+      // поэтому проверяется ниже, вместе с ним.
       studyYear: z.preprocess(
         (value) => (value === "" || value == null ? null : Number(value)),
-        z.number().int().min(1, t.studyYear).max(4, t.studyYear).nullable(),
+        z.number().int().nullable(),
       ),
 
       // Необязательное и свободное. Пустое поле — это null, а не пустая строка:
@@ -196,6 +213,27 @@ export function profileInputSchemaFor(locale: Locale) {
         path: ["emergencyPhone"],
         message: t.emergencySamePhone,
       });
+    })
+    .superRefine((input, ctx) => {
+      const max = input.occupation ? MAX_STUDY_YEAR[input.occupation] : undefined;
+      if (input.studyYear === null || max === undefined) return;
+      if (input.studyYear >= 1 && input.studyYear <= max) return;
+      ctx.addIssue({
+        code: "custom",
+        path: ["studyYear"],
+        message: t.studyYear.replace("{max}", String(max)),
+      });
+    })
+    // Поля, которые к выбранному роду занятий не относятся, отбрасываем:
+    // форма их прячет, но значение от прошлого выбора могло остаться.
+    .transform((input) => {
+      const occupation = input.occupation && isOccupation(input.occupation) ? input.occupation : null;
+      return {
+        ...input,
+        occupation,
+        institution: hasInstitution(occupation) ? input.institution : null,
+        studyYear: occupation && MAX_STUDY_YEAR[occupation] ? input.studyYear : null,
+      };
     })
     .superRefine((input, ctx) => {
       if (input.emergencyIsParent) return;

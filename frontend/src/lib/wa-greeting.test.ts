@@ -20,18 +20,18 @@ test("пустая строка не роняет функцию", () => {
 });
 
 test("ссылка ведёт на номер без нецифровых символов", () => {
-  const url = waInviteUrl("+7 701 234 56 78", "Аружан Смагулова");
+  const url = waInviteUrl("+7 701 234 56 78", "Аружан Смагулова", "Step Up");
   assert.ok(url.startsWith("https://wa.me/77012345678?text="));
 });
 
 test("текст содержит имя и обрывается на месте для ссылки", () => {
-  const url = waInviteUrl("+77012345678", "Аружан Смагулова");
+  const url = waInviteUrl("+77012345678", "Аружан Смагулова", "Step Up");
   const text = decodeURIComponent(url.split("?text=")[1]);
   assert.equal(text, "Привет, Аружан! Это Step Up — вот ссылка в чат: ");
 });
 
 test("без имени — приветствие без обращения, а не пустое место", () => {
-  const url = waInviteUrl("+77012345678", "");
+  const url = waInviteUrl("+77012345678", "", "Step Up");
   const text = decodeURIComponent(url.split("?text=")[1]);
   assert.equal(text, "Привет! Это Step Up — вот ссылка в чат: ");
 });
@@ -40,6 +40,7 @@ test("известная ссылка вписывается в текст са�
   const url = waInviteUrl(
     "+77012345678",
     "Аружан Смагулова",
+    "Step Up",
     "https://chat.whatsapp.com/example",
   );
   const text = decodeURIComponent(url.split("?text=")[1]);
@@ -50,7 +51,7 @@ test("известная ссылка вписывается в текст са�
 });
 
 test("предложение места из очереди — по имени и с названием похода", () => {
-  const url = waSpotOfferUrl("+7 701 234 56 78", "Алия Сейткали", {
+  const url = waSpotOfferUrl("+7 701 234 56 78", "Алия Сейткали", "Step Up", {
     title: "Гора Волчья",
     dateLabel: "воскресенье, 27 сентября",
   });

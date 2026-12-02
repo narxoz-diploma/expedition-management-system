@@ -10,6 +10,8 @@ import {
   setPhotoFeatured,
 } from "@/app/actions/photos";
 import { calloutClass } from "@/components/ui";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { fill } from "@/lib/i18n/fill";
 import type { HikePhoto } from "@/lib/photos/queries";
 import { uploadHikePhotos, type UploadProgress } from "@/lib/photos/upload";
 
@@ -24,9 +26,11 @@ import { uploadHikePhotos, type UploadProgress } from "@/lib/photos/upload";
 export function HikePhotosEditor({
   hikeId,
   photos,
+  t,
 }: {
   hikeId: string;
   photos: HikePhoto[];
+  t: Dictionary["admin"]["photos"];
 }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -64,7 +68,7 @@ export function HikePhotosEditor({
 
     setMessage(
       failed.length > 0
-        ? `Не загрузились: ${failed.join(", ")}. Попробуй ещё раз — остальные на месте.`
+        ? fill(t.failed, { files: failed.join(", ") })
         : null,
     );
     router.refresh();
@@ -101,17 +105,11 @@ export function HikePhotosEditor({
 
   return (
     <section className="mt-10">
-      <h2 className="text-xl font-bold">Фотографии — {photos.length}</h2>
-      <p className="mt-2 text-fg-muted">
-        Первая по порядку становится обложкой — она видна в списке походов.
-        Снимки сжимаются прямо здесь, грузить уменьшенные заранее не нужно.
-      </p>
+      <h2 className="text-xl font-bold">{fill(t.title, { n: photos.length })}</h2>
+      <p className="mt-2 text-fg-muted">{t.lead}</p>
       {/* Предупреждение здесь, а не в коде: кодом это не проверить, а цена
           ошибки реальная — человек одевается по картинке. */}
-      <p className="mt-2 text-sm text-fg-muted">
-        Если ставишь обложку будущему походу, следи за сезоном: летний кадр на
-        февральском выходе врёт про условия сильнее, чем его отсутствие.
-      </p>
+      <p className="mt-2 text-sm text-fg-muted">{t.season}</p>
 
       {message && (
         <p
@@ -127,15 +125,8 @@ export function HikePhotosEditor({
           Красный тут читался бы как «ничего не вышло». */}
       {small.length > 0 && (
         <div className={calloutClass({ tone: "warning", className: "mt-4 text-sm" })}>
-          <p className="font-medium text-fg">
-            Мелковато для обложки: {small.join(", ")}
-          </p>
-          <p className="mt-2 text-fg-muted">
-            В галерее плиткой сойдёт, а во всю ширину карточки будет размыто.
-            Так выглядят фотографии, сохранённые из чата: мессенджеры сжимают
-            их при отправке. Полный кадр остаётся, если файл отправляли без
-            сжатия — или взять оригинал у автора.
-          </p>
+          <p className="font-medium text-fg">{fill(t.small, { files: small.join(", ") })}</p>
+          <p className="mt-2 text-fg-muted">{t.smallNote}</p>
         </div>
       )}
 
@@ -163,7 +154,7 @@ export function HikePhotosEditor({
           <path d="M12 5v14M5 12h14" />
         </svg>
         <span className="text-sm font-semibold">
-          {busy ? "Загружаем…" : "Добавить фото"}
+          {busy ? t.uploading : t.add}
         </span>
       </button>
       <input
@@ -180,8 +171,11 @@ export function HikePhotosEditor({
           молчащая кнопка на две минуты выглядит как зависший сайт. */}
       {progress && (
         <p className="mt-3 text-sm text-fg-muted" aria-live="polite">
-          {progress.stage === "resize" ? "Сжимаем" : "Загружаем"}{" "}
-          {progress.index + 1} из {progress.total} — {progress.fileName}
+          {fill(progress.stage === "resize" ? t.progressResize : t.progressUpload, {
+            i: progress.index + 1,
+            total: progress.total,
+            file: progress.fileName,
+          })}
         </p>
       )}
 
@@ -200,7 +194,7 @@ export function HikePhotosEditor({
               />
               <div className="flex flex-col gap-2 p-3">
                 {i === 0 ? (
-                  <span className="text-sm font-semibold text-fg">Обложка</span>
+                  <span className="text-sm font-semibold text-fg">{t.cover}</span>
                 ) : (
                   <button
                     type="button"
@@ -208,7 +202,7 @@ export function HikePhotosEditor({
                     onClick={() => makeCover(photo.id)}
                     className="text-left text-sm text-fg-muted underline underline-offset-4 disabled:opacity-60"
                   >
-                    Сделать обложкой
+                    {t.makeCover}
                   </button>
                 )}
                 {/* Отметка на главную — здесь же, а не в отдельной админке:
@@ -219,7 +213,7 @@ export function HikePhotosEditor({
                   onClick={() => toggleFeatured(photo.id, !photo.featured)}
                   className="text-left text-sm text-fg-muted underline underline-offset-4 disabled:opacity-60"
                 >
-                  {photo.featured ? "Убрать с главной" : "На главную"}
+                  {photo.featured ? t.unfeature : t.feature}
                 </button>
                 <button
                   type="button"
@@ -227,7 +221,7 @@ export function HikePhotosEditor({
                   onClick={() => remove(photo.id)}
                   className="text-left text-sm text-danger underline underline-offset-4 disabled:opacity-60"
                 >
-                  Удалить
+                  {t.delete}
                 </button>
               </div>
             </li>
@@ -237,7 +231,7 @@ export function HikePhotosEditor({
 
       {photos.length === 0 && !progress && (
         <p className="mt-4 text-sm text-fg-muted">
-          Пока пусто. Фотографии видны на странице похода, а лучшие — на главной.
+          {t.empty}
         </p>
       )}
     </section>

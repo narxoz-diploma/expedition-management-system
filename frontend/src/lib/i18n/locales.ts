@@ -55,11 +55,13 @@ export const LOCALE_CODES: Record<Locale, string> = {
 export const LOCALE_HEADER = "x-step-up-locale";
 
 /**
- * Разделы без языка в адресе. Экраны лидера остаются русскими (решение
- * автора, 15 сентября 2026): лидеров несколько человек, все пишут по-русски.
- * /auth — обработчик входа, лежит вне [lang].
+ * Разделы без языка в адресе: /auth — обработчик входа, лежит вне [lang].
+ *
+ * До 2 декабря 2026 здесь стоял и /admin: экраны лидера Step Up были только
+ * русскими, лидеров там несколько человек. У платформы организаторы любые, и
+ * переключатель языка на этих экранах молча не работал.
  */
-const UNLOCALIZED_PREFIXES = ["/admin", "/auth"];
+const UNLOCALIZED_PREFIXES = ["/auth"];
 
 export function isLocale(value: unknown): value is Locale {
   return typeof value === "string" && (LOCALES as readonly string[]).includes(value);
@@ -121,8 +123,8 @@ export function resolveLocaleRoute(pathname: string): LocaleRoute {
 /**
  * Внутренняя ссылка на текущем языке: «/hikes» → «/en/hikes».
  *
- * Внешние ссылки, якоря, экраны лидера и уже размеченные адреса проходят как
- * есть. Русский приставки не получает.
+ * Внешние ссылки, якоря и уже размеченные адреса проходят как есть. Русский
+ * приставки не получает.
  */
 export function localizeHref(href: string, locale: Locale): string {
   if (!href.startsWith("/") || href.startsWith("//")) return href;

@@ -46,6 +46,8 @@ export async function saveProfile(
         fullName: input.fullName,
         phone: input.phone,
         birthDate: input.birthDate,
+        occupation: input.occupation,
+        institution: input.institution,
         studyYear: input.studyYear,
         visitedPlaces: input.visitedPlaces,
         fitnessLevel: input.fitnessLevel,

@@ -1,3 +1,4 @@
+import { adminEn } from "./admin/en";
 import type { Dictionary } from "./ru";
 
 /** Английский. Структура — ровно как у русского, см. ru.ts. */
@@ -23,7 +24,7 @@ export const en: Dictionary = {
     groups: {
       hikes: "Hikes",
       mine: "Mine",
-      club: "About the club",
+      club: "About",
       theme: "Theme",
     },
     links: {
@@ -47,7 +48,6 @@ export const en: Dictionary = {
       leader: "Leader",
       member: "Member",
       pending: "Applied",
-      alumni: "Alumni",
       guest: "Guest",
     },
   },
@@ -58,7 +58,7 @@ export const en: Dictionary = {
     gearGuide: "What to bring",
     team: "Team",
     orgs: "Organizations",
-    club: "Step Up · Narxoz University",
+    club: "Expeditions · a platform for hiking clubs and tour organizers",
   },
 
   categories: {
@@ -146,7 +146,7 @@ export const en: Dictionary = {
 
   newcomer: {
     title: "Your first hike with the club",
-    lead: "Three steps — and you're a Step Up member.",
+    lead: "Three steps, and you're a member.",
     done: " — done",
     profile: "Fill in your profile",
     profileDone: "Done — the leader knows how to reach you.",
@@ -170,7 +170,7 @@ export const en: Dictionary = {
   hikesList: {
     metaTitle: "Hikes",
     metaDescription:
-      "Upcoming Step Up hikes in the Trans-Ili Alatau mountains and an archive of past ones.",
+      "The organization's upcoming hikes and an archive of past ones.",
     title: "Hikes",
     tabsLabel: "Which hikes to show",
     upcoming: "Upcoming",
@@ -237,7 +237,7 @@ export const en: Dictionary = {
     waiverByAge:
       "The form depends on your age. Add your date of birth to your profile and only yours will stay here.",
     waiverWaitlist: "You can download it once you get a spot from the waitlist.",
-    waiverMissing: "The form hasn't been uploaded yet — message the leader.",
+    waiverMissing: "The waiver form hasn't been uploaded yet. Message the leader and they will send it.",
     waiverDownload: "Download waiver",
     waiverAdult: "for adults",
     waiverMinor: "for under-18s — signed by a parent",
@@ -261,7 +261,7 @@ export const en: Dictionary = {
     joinWithCode: "Been in the club for a while? Confirm with a code",
     signIn: "Sign in to sign up",
     signInQueue: "Sign in to join the waitlist",
-    signInNoteOpen: "Sign in with Google or with a link to your email. No password needed.",
+    signInNoteOpen: "Sign in with your email and password. No account yet: sign up on the sign-in page.",
     signInNoteMembers:
       "This hike is for club members — after signing in you'll see whether you can go. No password needed.",
     confirmed: "You have a spot",
@@ -324,7 +324,6 @@ export const en: Dictionary = {
     body: "This link leads nowhere. Usually it means the hike was removed from the site or the link is old — hikes live in chats longer than on the site.",
     upcoming: "Upcoming hikes",
     past: "Where the club has been",
-    ask: "If the hike definitely happened and a leader gave you the link, ask in the club's feed:",
   },
 
   login: {
@@ -377,14 +376,14 @@ export const en: Dictionary = {
     newTitle: "New organization",
     newLead: "You will be its admin: create events, appoint leaders and accept members.",
     name: "Name",
-    slug: "Address",
-    slugHint: "Latin letters, digits and hyphens. Leave empty to build it from the name.",
+    address: "Address",
+    addressHint: "Where to find you: street and building. Optional.",
+    addressPlaceholder: "Talalikhina 8/2",
     city: "City",
     description: "Description",
     submit: "Create",
     creating: "Creating…",
     checkFields: "Check the highlighted fields",
-    slugTaken: "This address is already taken",
     signInFirst: "Sign in first, then create an organization",
   },
 
@@ -393,6 +392,15 @@ export const en: Dictionary = {
     body: "The link may be outdated, or there may be a typo in the address. Everything on the site starts from these two pages.",
     upcoming: "Upcoming hikes",
     home: "Home",
+  },
+
+  occupation: {
+    student: "Student",
+    schoolchild: "School student",
+    working: "Working",
+    other: "Other",
+    course: "Year {n}",
+    grade: "Grade {n}",
   },
 
   fitnessLevels: {
@@ -407,13 +415,12 @@ export const en: Dictionary = {
       guest: "Guest",
       pending: "Application under review",
       member: "Club member",
-      alumni: "Alumni",
     },
     guestNote: " — you become a member after your first completed hike",
     data: "Details",
     edit: "Edit",
     phone: "Phone",
-    studyYear: "Year of study",
+    occupation: "Study or work",
     fitness: "Fitness",
     visited: "Where you've been",
     visitedEmpty: "Not filled in — it helps the leader understand who they're hiking with",
@@ -455,9 +462,19 @@ export const en: Dictionary = {
     phoneHint:
       "The one you use on WhatsApp — the leader builds the group through it. Foreign numbers — with the country code.",
     birthDate: "Date of birth",
-    studyYear: "Year of study",
+    occupation: "What do you do",
+    occupationNone: "Not specified",
+    occupationOptions: {
+      student: "University or college student",
+      schoolchild: "School student",
+      working: "Working",
+      other: "Other",
+    },
+    institution: { student: "Where you study", schoolchild: "School", working: "Where you work" },
+    institutionPlaceholder: { student: "Narxoz University", schoolchild: "School No. 12", working: "Kaspi" },
+    studyYear: { student: "Year of study", schoolchild: "Grade" },
     studyYearNone: "Not specified",
-    studyYearOption: "Year {n}",
+    yearOption: { student: "Year {n}", schoolchild: "Grade {n}" },
     fitness: "Fitness",
     fitnessNote:
       "Be honest. This isn't a gate: it doesn't let you in or shut you out — the leader just needs to know who they're leading. Mountain experience and fitness are different things.",
@@ -508,7 +525,7 @@ export const en: Dictionary = {
     start: "Delete my data",
     confirmTitle: "Delete everything with no way back?",
     confirmBody:
-      "Your profile, phone, emergency contact, gear checklist and all your hike sign-ups will be gone. Sign-ups for upcoming hikes will be cancelled and the spots will go to people in the queue. This can't be restored — but you can sign in with Google again at any time, with an empty profile.",
+      "Your profile, phone, emergency contact, gear checklist and all your hike sign-ups will be gone. Sign-ups for upcoming hikes will be cancelled and the spots will go to people in the queue. This can't be restored, but you can sign up again at any time with an empty profile.",
     failed: "That didn't work",
     deleting: "Deleting…",
     confirm: "Yes, delete",
@@ -589,9 +606,6 @@ export const en: Dictionary = {
     memberTitle: "You're already a club member",
     memberBody: "You can sign up for any hike at your level.",
     browseHikes: "Browse hikes",
-    alumniTitle: "You have alumni status",
-    alumniBody:
-      "Your history and stats stay with you. To go on a hike, message a leader — they'll sign you up manually, and it doesn't take a spot.",
     title: "Confirm membership",
     lead: "For people who've been in the club a while: enter the semester code and all hikes for your level open right away.",
   },
@@ -623,17 +637,16 @@ export const en: Dictionary = {
 
   landing: {
     hero: {
-      eyebrow: "Narxoz University",
-      title: "Head to the mountains this weekend",
-      lead: "Step Up is a student mountain club. We hike in the Trans-Ili Alatau every weekend — from half-day walks to serious routes. You don't need gear or experience to start.",
+      eyebrow: "Expeditions",
+      title: "Hikes and tours with people who know the route",
+      lead: "The organization posts its hikes here: from half-day walks to serious routes. Signing up takes a minute, and you need no gear or experience to start.",
       ctaHikes: "Upcoming hikes",
       ctaGear: "What to bring",
     },
     gallery: {
       title: "What it looks like",
       label: "Photos from hikes",
-      pastLink: "Where the club has been",
-      more: "More on the club's feed:",
+      pastLink: "Where we've been",
     },
     numbers: {
       hikes: { one: "hike", few: "hikes", many: "hikes", other: "hikes" },
@@ -659,14 +672,14 @@ export const en: Dictionary = {
           a: "Category 1 is a half-day walk on a trail. If you're unsure, message the leader before signing up — they'll tell you honestly whether a particular route is for you.",
         },
         {
-          q: "I don't know anyone in the club",
+          q: "I don't know anyone there",
           a: "20–25 people come on a hike, and half of them came alone too. By the end of the route it stops being a problem.",
         },
       ],
     },
     categories: {
       title: "Five categories",
-      lead: "Your first hike can be any hike marked “Open to newcomers” — leaders open those to people hiking with the club for the first time. After that, the category is chosen by experience, not by wish — it's safer for everyone walking next to you.",
+      lead: "Your first hike can be any hike marked “Open to newcomers”: leaders open those to first-timers. After that, pick the category by experience, not by wish: it's safer for everyone walking next to you.",
       item: "Category {n}.",
       descriptions: {
         1: "A half-day walk on a well-trodden trail. No training or special gear needed.",
@@ -678,7 +691,7 @@ export const en: Dictionary = {
     },
     safety: {
       title: "Safety",
-      lead: "The mountains near Almaty look easy, and that's exactly why things go wrong here. This is what the club does to prevent it.",
+      lead: "Mountains often look easy, and that's exactly why things go wrong. This is what the organization does to prevent it.",
       points: [
         "Every hike is led by a leader who has done the route before.",
         "The leader has the group list and emergency contacts.",
@@ -686,7 +699,7 @@ export const en: Dictionary = {
         "A hike is cancelled if the weather turns. That happens, and it's not up for debate.",
         "You can leave the route at any point, and it doesn't count as a failure.",
       ],
-      rulesLink: "Full club rules",
+      rulesLink: "Full rules",
     },
     team: {
       title: "Team",
@@ -700,8 +713,8 @@ export const en: Dictionary = {
       allLink: "All hikes",
     },
     join: {
-      title: "How to join the club",
-      lead: "There's no selection: pick a hike marked “open to newcomers” and go. You become a club member after your first completed route.",
+      title: "How to join",
+      lead: "There's no selection: pick a hike marked “open to newcomers” and go. You become a member of the organization after your first completed route.",
       cta: "Choose a hike",
       faq: [
         {
@@ -710,7 +723,7 @@ export const en: Dictionary = {
         },
         {
           q: "How do I sign up",
-          a: "Sign in with Google, fill in six profile fields and tap “Sign up” on the hike you want. You get an answer right away: a spot or a place in the queue.",
+          a: "Sign up with your email, fill in six profile fields and tap “Sign up” on the hike you want. You get an answer right away: a spot or a place in the queue.",
         },
         {
           q: "What if there are no spots left",
@@ -727,7 +740,7 @@ export const en: Dictionary = {
   rules: {
     metaTitle: "Rules and safety",
     metaDescription:
-      "What the Step Up club expects from participants, what the leader does, what to do if you fall behind the group and when a hike is cancelled.",
+      "What the organization expects from participants, what the leader does, what to do if you fall behind the group and when a hike is cancelled.",
     title: "Rules and safety",
     lead: "A short document worth reading before your first hike. It also answers parents' questions.",
     leader: {
@@ -770,7 +783,7 @@ export const en: Dictionary = {
         "Stop. Don't try to catch up with the group on an unfamiliar trail.",
         "Call the leader. Their number is in the hike's WhatsApp chat.",
         "If there's no signal, stay where you are and on the trail. That's exactly where people will search — along the group's route.",
-        "Don't take a “shortcut” down a stream bed or a slope. In the mountains around Almaty it's the most common reason rescuers have to search for people.",
+        "Don't take a “shortcut” down a stream bed or a slope. In the mountains it's the most common reason rescuers have to search for people.",
       ],
     },
     cancel: {
@@ -790,7 +803,7 @@ export const en: Dictionary = {
     parents: {
       title: "For parents",
       paragraphs: [
-        "The club is part of Narxoz University and hikes routes around Almaty — popular trails, not expeditions. Every group has a responsible leader who has your contact for emergencies.",
+        "The organization posts hikes on known routes, and each one shows its category, length and elevation gain in advance. Every group has a responsible leader who has your contact for emergencies.",
         "We don't publish participants' phone numbers or contacts: only the leader of the hike a person has signed up for can see them.",
       ],
     },
@@ -821,7 +834,7 @@ export const en: Dictionary = {
 
   team: {
     metaTitle: "Team",
-    metaDescription: "Who leads Step Up club hikes: the leaders, their roles and upcoming routes.",
+    metaDescription: "Who leads the organization's hikes: the leaders, their roles and upcoming routes.",
     title: "Team",
     lead: "Leaders guide the group, know the route and make sure everyone gets back. The rest keep the club running.",
     empty: "The club's team will appear here soon.",
@@ -831,13 +844,15 @@ export const en: Dictionary = {
   },
 
   og: {
-    homeAlt: "Step Up — Narxoz University mountain club",
-    homeTitle: "Head to the mountains this weekend",
-    homeSubtitle: "Narxoz University student mountain club",
-    hikeAlt: "A Step Up club hike",
+    homeAlt: "Expeditions: hikes and tours with clubs",
+    homeTitle: "Hikes and tours with people who know the route",
+    homeSubtitle: "A platform for hiking clubs and tour organizers",
+    hikeAlt: "A hike on Expeditions",
     hikeNotFound: "Hike not found",
     dateLine: "{date} · starts at {time}",
     category: "Category {n} — {label}",
     spotsLeft: "{left} left of {capacity}",
   },
+
+  admin: adminEn,
 };

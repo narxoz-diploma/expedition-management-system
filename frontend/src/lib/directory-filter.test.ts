@@ -49,7 +49,6 @@ describe("фильтры справочника", () => {
     person({ fullName: "Участник", membershipStatus: "member" }),
     person({ fullName: "Гость", membershipStatus: "guest", phone: null }),
     person({ fullName: "Заявка", membershipStatus: "pending", phone: null }),
-    person({ fullName: "Выпускник", membershipStatus: "alumni", phone: null }),
     person({ fullName: "В чате", membershipStatus: "member", chatStatus: "added", phone: null }),
   ];
 
@@ -62,17 +61,13 @@ describe("фильтры справочника", () => {
     }).map((p) => p.fullName);
 
   it("без фильтров отдаёт всех", () => {
-    assert.equal(names().length, 5);
+    assert.equal(names().length, 4);
   });
 
   it("заявки идут вместе с гостями", () => {
     // Для лидера это один и тот же человек с улицы: разница лишь в том,
     // попросил он подтвердить членство или нет.
     assert.deepEqual(names({ status: "guest" }), ["Гость", "Заявка"]);
-  });
-
-  it("выпускники отдельной кнопкой", () => {
-    assert.deepEqual(names({ status: "alumni" }), ["Выпускник"]);
   });
 
   it("«не в общем чате» отсекает отмеченных", () => {

@@ -228,8 +228,6 @@ function statusChip(
       return { label: labels.member, tone: "success" };
     case "pending":
       return { label: labels.pending, tone: "warning" };
-    case "alumni":
-      return { label: labels.alumni, tone: "neutral" };
     default:
       return { label: labels.guest, tone: "neutral" };
   }

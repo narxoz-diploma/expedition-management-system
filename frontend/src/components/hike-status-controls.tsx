@@ -5,6 +5,9 @@ import { useState, useTransition } from "react";
 
 import { deleteDraftHike, publishHike, unpublishHike } from "@/app/actions/hikes";
 import { buttonClass } from "@/components/ui";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+
+type Texts = Dictionary["admin"]["hikeActions"];
 
 /**
  * Смена статуса похода — на экране группы, а не в строке списка.
@@ -16,7 +19,7 @@ import { buttonClass } from "@/components/ui";
  * поэтому с подтверждением.
  */
 
-export function PublishHikeButton({ hikeId }: { hikeId: string }) {
+export function PublishHikeButton({ hikeId, t }: { hikeId: string; t: Texts }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +41,7 @@ export function PublishHikeButton({ hikeId }: { hikeId: string }) {
         onClick={publish}
         className={buttonClass({ variant: "primary", block: true })}
       >
-        {pending ? "Публикуем…" : "Опубликовать"}
+        {pending ? t.publishing : t.publish}
       </button>
       {error && (
         <p role="alert" className="mt-2 text-sm text-danger">
@@ -49,7 +52,7 @@ export function PublishHikeButton({ hikeId }: { hikeId: string }) {
   );
 }
 
-export function UnpublishHikeControl({ hikeId }: { hikeId: string }) {
+export function UnpublishHikeControl({ hikeId, t }: { hikeId: string; t: Texts }) {
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -74,17 +77,14 @@ export function UnpublishHikeControl({ hikeId }: { hikeId: string }) {
         onClick={() => setConfirming(true)}
         className={buttonClass({ variant: "secondary", size: "sm" })}
       >
-        Снять с публикации
+        {t.unpublish}
       </button>
     );
   }
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm text-fg-muted">
-        Поход вернётся в черновики и пропадёт из ближайших. Записи останутся,
-        но новые записаться не смогут, пока не опубликуешь снова.
-      </p>
+      <p className="text-sm text-fg-muted">{t.unpublishNote}</p>
       {error && (
         <p role="alert" className="text-sm text-danger">
           {error}
@@ -97,7 +97,7 @@ export function UnpublishHikeControl({ hikeId }: { hikeId: string }) {
           onClick={unpublish}
           className={buttonClass({ variant: "danger", size: "sm" })}
         >
-          {pending ? "Снимаем…" : "Да, снять"}
+          {pending ? t.unpublishing : t.unpublishYes}
         </button>
         <button
           type="button"
@@ -105,14 +105,14 @@ export function UnpublishHikeControl({ hikeId }: { hikeId: string }) {
           onClick={() => setConfirming(false)}
           className={buttonClass({ variant: "ghost", size: "sm" })}
         >
-          Не снимать
+          {t.unpublishNo}
         </button>
       </div>
     </div>
   );
 }
 
-export function DeleteDraftControl({ hikeId }: { hikeId: string }) {
+export function DeleteDraftControl({ hikeId, t }: { hikeId: string; t: Texts }) {
   const [confirming, setConfirming] = useState(false);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -134,17 +134,14 @@ export function DeleteDraftControl({ hikeId }: { hikeId: string }) {
         onClick={() => setConfirming(true)}
         className={buttonClass({ variant: "danger", size: "sm" })}
       >
-        Удалить черновик
+        {t.deleteDraft}
       </button>
     );
   }
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm text-fg-muted">
-        Черновик исчезнет совсем, вместе с составом лидеров. Вернуть его будет
-        нельзя.
-      </p>
+      <p className="text-sm text-fg-muted">{t.deleteDraftNote}</p>
       {error && (
         <p role="alert" className="text-sm text-danger">
           {error}
@@ -157,7 +154,7 @@ export function DeleteDraftControl({ hikeId }: { hikeId: string }) {
           onClick={remove}
           className={buttonClass({ variant: "danger", size: "sm" })}
         >
-          {pending ? "Удаляем…" : "Да, удалить"}
+          {pending ? t.deleting : t.deleteYes}
         </button>
         <button
           type="button"
@@ -165,7 +162,7 @@ export function DeleteDraftControl({ hikeId }: { hikeId: string }) {
           onClick={() => setConfirming(false)}
           className={buttonClass({ variant: "ghost", size: "sm" })}
         >
-          Не удалять
+          {t.deleteNo}
         </button>
       </div>
     </div>

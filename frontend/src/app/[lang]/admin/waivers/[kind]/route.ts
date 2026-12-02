@@ -1,20 +1,23 @@
-import { NextResponse } from "next/server";
-
-import { isWaiverKind } from "@/lib/hikes/waiver";
+import { isWaiverKind, WAIVER_FILE_NAMES } from "@/lib/hikes/waiver";
+import { DEFAULT_LOCALE, isLocale, localizeHref } from "@/lib/i18n/locales";
+import { fetchMedia } from "@/lib/media";
 import { getCurrentProfile } from "@/lib/profile";
+import { redirectTo } from "@/lib/redirect";
 import { getWaiverForms } from "@/lib/waiver-forms";
 
-/** Посмотреть загруженный бланк из админки: перенаправление на сам файл. */
-export async function GET(request: Request, { params }: { params: Promise<{ kind: string }> }) {
-  const { kind } = await params;
-  const back = NextResponse.redirect(new URL("/admin/waivers", request.url));
+/** Загруженный бланк из админки, файлом. Нет файла - обратно к бланкам. */
+export async function GET(_request: Request, { params }: { params: Promise<{ lang: string; kind: string }> }) {
+  const { lang, kind } = await params;
+  const locale = isLocale(lang) ? lang : DEFAULT_LOCALE;
+  const back = redirectTo(localizeHref("/admin/waivers", locale));
 
   const profile = await getCurrentProfile();
   if (profile?.role !== "leader" && profile?.role !== "admin") {
-    return NextResponse.redirect(new URL("/login?next=/admin/waivers", request.url));
+    return redirectTo(localizeHref("/login?next=/admin/waivers", locale));
   }
   if (!isWaiverKind(kind)) return back;
 
   const url = (await getWaiverForms())[kind];
-  return url ? NextResponse.redirect(new URL(url, request.url)) : back;
+  const file = url ? await fetchMedia(url, WAIVER_FILE_NAMES[kind]) : null;
+  return file ?? back;
 }

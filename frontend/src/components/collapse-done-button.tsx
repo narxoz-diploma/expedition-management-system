@@ -11,7 +11,7 @@ import { useTransition } from "react";
  * подряд, и промах достаётся не той кнопке и не тому человеку. Поэтому
  * строки стоят на месте, а переезд происходит по явному решению.
  */
-export function CollapseDoneButton() {
+export function CollapseDoneButton({ label, pendingLabel }: { label: string; pendingLabel: string }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
@@ -22,7 +22,7 @@ export function CollapseDoneButton() {
       onClick={() => startTransition(() => router.refresh())}
       className="text-sm text-fg-muted underline underline-offset-4 hover:text-fg disabled:opacity-60"
     >
-      {pending ? "Обновляем…" : "Свернуть отмеченных"}
+      {pending ? pendingLabel : label}
     </button>
   );
 }

@@ -9,14 +9,15 @@ import {
 } from "@/components/members-admin";
 import { buttonClass, cardClass } from "@/components/ui";
 import { requireStaffPage } from "@/lib/auth-guards";
-import { formatDate, pluralWithNumber } from "@/lib/hikes/format";
+import { formatDate, pluralize } from "@/lib/hikes/format";
+import { fill, getDictionary } from "@/lib/i18n/dictionary";
+import { getLocale } from "@/lib/i18n/server";
 import { listApplicants, listInviteCodes, listKnownPhones } from "@/lib/members";
 import { formatPhone } from "@/lib/phone";
 
-export const metadata: Metadata = {
-  title: "Приём в клуб",
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).admin.admission.title, robots: { index: false } };
+}
 
 /**
  * Всё про членство: заявки, список номеров, коды семестра, гости.
@@ -29,54 +30,49 @@ export const metadata: Metadata = {
 export default async function AdmissionPage() {
   await requireStaffPage("/admin/members/admission");
 
-  const [{ pending, guests }, phones, codes] = await Promise.all([
+  const [{ pending, guests }, phones, codes, locale] = await Promise.all([
     listApplicants(),
     listKnownPhones(),
     listInviteCodes(),
+    getLocale(),
   ]);
+  const dict = getDictionary(locale);
+  const t = dict.admin.admission;
+  const failed = dict.admin.common.failed;
+  const row = (applicant: (typeof pending)[number]) => (
+    <ApplicantRow key={applicant.id} applicant={applicant} t={t} failed={failed} occupationLabels={dict.occupation} />
+  );
 
   // Есть в группе, но профиль ещё не завёл — готовый список, кому напомнить.
   const notRegistered = phones.filter((p) => !p.matched);
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-10">
-      <BackLink href="/admin/members">Участники</BackLink>
+      <BackLink href="/admin/members">{t.back}</BackLink>
 
-      <h1 className="mt-4 text-2xl font-bold">Приём в клуб</h1>
+      <h1 className="mt-4 text-2xl font-bold">{t.title}</h1>
 
       {/* Заявки первыми: это единственное здесь, что ждёт ответа. */}
-      <Section title={`Заявки — ${pending.length}`}>
+      <Section title={fill(t.requests, { n: pending.length })}>
         {pending.length === 0 ? (
-          <p className="text-fg-muted">Новых заявок нет.</p>
+          <p className="text-fg-muted">{t.noRequests}</p>
         ) : (
-          <ul className="flex flex-col gap-3">
-            {pending.map((applicant) => (
-              <ApplicantRow key={applicant.id} applicant={applicant} />
-            ))}
-          </ul>
+          <ul className="flex flex-col gap-3">{pending.map(row)}</ul>
         )}
       </Section>
 
       <Section
-        title="Список номеров из группы"
-        hint="Самый быстрый способ перенести на сайт тех, кто в клубе давно."
+        title={t.phonesTitle}
+        hint={t.phonesHint}
       >
-        <PhoneImportForm />
+        <PhoneImportForm t={t} locale={locale} />
 
         {notRegistered.length > 0 && (
           <div className={cardClass({ dense: true, className: "mt-6" })}>
             <p className="font-medium text-fg">
-              Есть в группе, но профиль не завели —{" "}
-              {pluralWithNumber(
-                notRegistered.length,
-                "человек",
-                "человека",
-                "человек",
-              )}
+              {fill(t.notRegistered, { people: pluralize(notRegistered.length, t.people, locale) })}
             </p>
-            <p className="mt-1 text-sm text-fg-muted">
-              Готовый список, кому напомнить про сайт.
-            </p>
+            <p className="mt-1 text-sm text-fg-muted">{t.remindList}</p>
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-fg-muted">
               {notRegistered.slice(0, 40).map((phone) => (
                 <li key={phone.phone} className="whitespace-nowrap">
@@ -85,24 +81,23 @@ export default async function AdmissionPage() {
               ))}
             </ul>
             {notRegistered.length > 40 && (
-              <p className="mt-2 text-sm text-fg-muted">
-                и ещё {notRegistered.length - 40}
-              </p>
+              <p className="mt-2 text-sm text-fg-muted">{fill(t.andMore, { n: notRegistered.length - 40 })}</p>
             )}
             {/* Все номера, а не видимые сорок: список нужен, чтобы вставить
                 его в рассылку, а переписывать номера с экрана никто не будет. */}
             <CopyButton
               text={notRegistered.map((phone) => phone.phone).join("\n")}
-              label="Скопировать все номера"
-              copiedLabel="Скопировано"
+              label={t.copyAll}
+              copiedLabel={dict.admin.common.copied}
+              failedLabel={dict.admin.person.copyFailed}
               className={buttonClass({ size: "sm", className: "mt-4" })}
             />
           </div>
         )}
       </Section>
 
-      <Section title="Коды семестра" hint="Код вводят в профиле при вступлении.">
-        <InviteCodeForm />
+      <Section title={t.codesTitle} hint={t.codesHint}>
+        <InviteCodeForm t={t} failed={failed} />
 
         {codes.length > 0 && (
           <ul className="mt-6 flex flex-col gap-2">
@@ -114,8 +109,8 @@ export default async function AdmissionPage() {
                 <span className="font-mono font-medium text-fg">{code.code}</span>
                 <span className="text-sm text-fg-muted">
                   {code.label && `${code.label} · `}
-                  использован {pluralWithNumber(code.uses, "раз", "раза", "раз")}
-                  {code.expiresAt && ` · до ${formatDate(code.expiresAt)}`}
+                  {fill(t.used, { times: pluralize(code.uses, t.times, locale) })}
+                  {code.expiresAt && fill(t.until, { date: formatDate(code.expiresAt, locale) })}
                 </span>
               </li>
             ))}
@@ -127,21 +122,14 @@ export default async function AdmissionPage() {
           оранжевых «Подтвердить» под текстом «вмешиваться обычно не нужно».
           Гость подтверждается сам после первого похода. */}
       <section className="mt-10">
-        <h2 className="text-xl font-bold">Гости — {guests.length}</h2>
-        <p className="mt-1 text-sm text-fg-muted">
-          Зарегистрировались, но членство пока не подтверждено. Подтвердится само
-          после первого пройденного похода — вмешиваться обычно не нужно.
-        </p>
+        <h2 className="text-xl font-bold">{fill(t.guests, { n: guests.length })}</h2>
+        <p className="mt-1 text-sm text-fg-muted">{t.guestsNote}</p>
         {guests.length > 0 && (
           <details className="mt-4 rounded-2xl bg-surface px-4 py-2">
             <summary className="flex min-h-tap cursor-pointer items-center font-semibold text-fg">
-              Показать список
+              {t.showList}
             </summary>
-            <ul className="flex flex-col gap-3 pt-2 pb-3">
-              {guests.map((applicant) => (
-                <ApplicantRow key={applicant.id} applicant={applicant} />
-              ))}
-            </ul>
+            <ul className="flex flex-col gap-3 pt-2 pb-3">{guests.map(row)}</ul>
           </details>
         )}
       </section>

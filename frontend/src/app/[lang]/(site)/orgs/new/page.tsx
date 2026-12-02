@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { getDictionary } from "@/lib/i18n/dictionary";
-import { getLocale } from "@/lib/i18n/server";
+import { getLocale, localized } from "@/lib/i18n/server";
 import { getCurrentProfile } from "@/lib/profile";
 
 import { NewOrgForm } from "./new-org-form";
@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function NewOrganizationPage() {
   const [profile, locale] = await Promise.all([getCurrentProfile(), getLocale()]);
-  if (!profile) redirect("/login?next=/orgs/new");
+  if (!profile) redirect(await localized("/login?next=/orgs/new"));
   const t = getDictionary(locale).orgs;
 
   return (

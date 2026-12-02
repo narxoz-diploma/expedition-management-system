@@ -3,13 +3,7 @@ import Link from "@/components/link";
 import { Chip } from "@/components/chip";
 import { cardClass, type ChipTone } from "@/components/ui";
 import type { Hike } from "@/lib/hikes/types";
-
-const STATUS_LABELS: Record<Hike["status"], string> = {
-  draft: "Черновик",
-  published: "Идёт набор",
-  cancelled: "Отменён",
-  completed: "Прошёл",
-};
+import { fill, type Dictionary } from "@/lib/i18n/dictionary";
 
 /**
  * Черновику — accent, а не warning: по docs/UI.md жёлтый читается как «что-то
@@ -38,15 +32,17 @@ export function HikeAdminRow({
   hike,
   dateLabel,
   needsOutcome,
+  t,
 }: {
   hike: Hike;
   dateLabel: string;
+  t: Dictionary["admin"]["common"];
   /** Опубликованный поход уже начался, а итог не отмечен. */
   needsOutcome: boolean;
 }) {
   const chip: { label: string; tone: ChipTone } = needsOutcome
-    ? { label: "Нужен итог", tone: "warning" }
-    : { label: STATUS_LABELS[hike.status], tone: STATUS_TONES[hike.status] };
+    ? { label: t.needsOutcome, tone: "warning" }
+    : { label: t.status[hike.status], tone: STATUS_TONES[hike.status] };
 
   return (
     <li>
@@ -65,9 +61,8 @@ export function HikeAdminRow({
             {hike.routeName ?? hike.title}
           </h3>
           <p className="mt-1 text-sm text-fg-muted">
-            Категория {hike.category} · записано {hike.confirmedCount} из{" "}
-            {hike.capacity}
-            {hike.waitlistCount > 0 && ` · в очереди ${hike.waitlistCount}`}
+            {fill(t.rowStats, { category: hike.category, confirmed: hike.confirmedCount, capacity: hike.capacity })}
+            {hike.waitlistCount > 0 && fill(t.rowWaitlist, { n: hike.waitlistCount })}
           </p>
         </div>
         <svg

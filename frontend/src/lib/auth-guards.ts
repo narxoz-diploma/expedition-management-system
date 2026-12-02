@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { listHikeLeaders } from "@/lib/hikes/leaders";
 import { requireOrg } from "@/lib/org";
 import { getCurrentProfile, type CurrentProfile } from "@/lib/profile";
+import { actionText, localized } from "@/lib/i18n/server";
 
 /**
  * Проверки роли на сервере.
@@ -17,7 +18,7 @@ import { getCurrentProfile, type CurrentProfile } from "@/lib/profile";
  */
 
 export class ForbiddenError extends Error {
-  constructor(message = "Недостаточно прав") {
+  constructor(message: string) {
     super(message);
     this.name = "ForbiddenError";
   }
@@ -39,28 +40,28 @@ export async function requireStaffPage(
   returnTo = "/admin",
 ): Promise<CurrentProfile> {
   const profile = await getCurrentProfile();
-  if (!profile) redirect(`/login?next=${encodeURIComponent(returnTo)}`);
+  if (!profile) redirect(await localized(`/login?next=${encodeURIComponent(returnTo)}`));
   // Роль - в организации, а не у человека: без выбранной организации
   // проверять нечего.
   await requireOrg();
-  if (profile.role !== "leader" && profile.role !== "admin") redirect("/");
+  if (profile.role !== "leader" && profile.role !== "admin") redirect(await localized("/"));
   return profile;
 }
 
 /** Раздел админа платформы: пользователи и их роли. */
 export async function requirePlatformAdminPage(returnTo = "/admin/users"): Promise<CurrentProfile> {
   const profile = await getCurrentProfile();
-  if (!profile) redirect(`/login?next=${encodeURIComponent(returnTo)}`);
-  if (profile.platformRole !== "admin") redirect("/");
+  if (!profile) redirect(await localized(`/login?next=${encodeURIComponent(returnTo)}`));
+  if (profile.platformRole !== "admin") redirect(await localized("/"));
   return profile;
 }
 
 /** Для server actions: бросает, а не редиректит — ответ уходит в форму. */
 export async function requireStaff(): Promise<CurrentProfile> {
   const profile = await getCurrentProfile();
-  if (!profile) throw new ForbiddenError("Нужно войти");
+  if (!profile) throw new ForbiddenError((await actionText()).signIn);
   if (profile.role !== "leader" && profile.role !== "admin") {
-    throw new ForbiddenError("Действие доступно только лидерам");
+    throw new ForbiddenError((await actionText()).leadersOnly);
   }
   return profile;
 }

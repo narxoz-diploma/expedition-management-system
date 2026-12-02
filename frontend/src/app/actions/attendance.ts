@@ -6,7 +6,7 @@ import { dbErrorMessage } from "@/lib/db-errors";
 import { hikeSlugForRevalidate } from "@/lib/hikes/queries";
 import type { AttendanceResult } from "@/lib/hikes/roster";
 import { api } from "@/lib/api/server";
-import { revalidateLocalized } from "@/lib/i18n/server";
+import { getLocale, revalidateLocalized } from "@/lib/i18n/server";
 
 export type AttendanceActionResult = { ok: boolean; message?: string };
 
@@ -74,7 +74,7 @@ export async function markAllCompleted(
   try {
     data = (await api<{ count: number }>(`/events/${hikeId}/attendance/complete-all`, { method: "POST" })).count;
   } catch (error) {
-    return { ok: false, message: dbErrorMessage(error) };
+    return { ok: false, message: dbErrorMessage(error, await getLocale()) };
   }
 
   const slug = await hikeSlugForRevalidate(hikeId);
@@ -87,7 +87,7 @@ export async function markAllCompleted(
 /**
  * Запись участника лидером вручную.
  *
- * Единственный способ записать выпускника или новичка на закрытый поход.
+ * Единственный способ записать новичка на поход только для участников.
  * Вместимость и лист ожидания соблюдаются как обычно.
  */
 export async function addParticipant(
@@ -169,6 +169,6 @@ async function call(path: string, method: "POST" | "PUT" | "DELETE", body?: unkn
     await api(path, { method, body });
     return null;
   } catch (error) {
-    return dbErrorMessage(error);
+    return dbErrorMessage(error, await getLocale());
   }
 }

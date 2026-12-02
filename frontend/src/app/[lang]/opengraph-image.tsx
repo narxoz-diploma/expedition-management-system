@@ -20,7 +20,7 @@ import { loadOgFont, OG_COLORS, OG_CONTENT_TYPE, OG_SIZE } from "@/lib/og";
 // Подпись для читалки одна на все языки: `alt` здесь — постоянная, а не
 // функция от адреса. Менять на generateImageMetadata ради неё незачем — это
 // поменяло бы адрес самой картинки.
-export const alt = "Step Up — Narxoz University";
+export const alt = "Expeditions";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 
@@ -34,7 +34,7 @@ export function generateStaticParams() {
   return LOCALES.map((lang) => ({ lang }));
 }
 
-const EYEBROW = "STEP UP";
+const EYEBROW = "EXPEDITIONS";
 
 export default async function Image({ params }: { params: Promise<{ lang: string }> }) {
   const { lang } = await params;

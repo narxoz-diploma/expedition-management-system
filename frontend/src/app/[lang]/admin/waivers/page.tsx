@@ -3,12 +3,13 @@ import type { Metadata } from "next";
 import { WaiverFormsEditor } from "@/components/waiver-forms-editor";
 import { calloutClass } from "@/components/ui";
 import { requireStaffPage } from "@/lib/auth-guards";
+import { getDictionary } from "@/lib/i18n/dictionary";
+import { getLocale } from "@/lib/i18n/server";
 import { getWaiverForms } from "@/lib/waiver-forms";
 
-export const metadata: Metadata = {
-  title: "Бланки расписки",
-  robots: { index: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: getDictionary(await getLocale()).admin.waivers.title, robots: { index: false } };
+}
 
 /**
  * Бланки расписки — два файла на весь клуб.
@@ -23,35 +24,28 @@ export const metadata: Metadata = {
  */
 export default async function WaiverFormsPage() {
   await requireStaffPage("/admin/waivers");
-  const forms = await getWaiverForms();
+  const [forms, locale] = await Promise.all([getWaiverForms(), getLocale()]);
+  const dict = getDictionary(locale).admin;
+  const t = dict.waivers;
 
   const missing = !forms.adult || !forms.minor;
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-10">
-      <h1 className="text-2xl font-bold">Бланки расписки</h1>
+      <h1 className="text-2xl font-bold">{t.title}</h1>
       {/* Один абзац вместо трёх над двумя полями загрузки. Про два бланка
           сказано прямо: в общем документе они идут подряд, и лидер, не
           разделив их, приложит один и тот же файл дважды. */}
-      <p className="mt-3 text-fg-muted">
-        Загружаются один раз и стоят на странице каждого похода. Участник видит
-        бланк по своему возрасту на день похода: за тех, кому нет 18,
-        расписывается родитель.
-      </p>
+      <p className="mt-3 text-fg-muted">{t.lead}</p>
 
       {missing && (
         <p className={calloutClass({ tone: "warning", className: "mt-6" })}>
-          <span className="font-medium text-fg">
-            Загружены не оба бланка.
-          </span>{" "}
-          <span className="text-fg-muted">
-            Расписка нужна на каждый поход, и требование участник увидит в
-            любом случае — а скачать ему будет нечего.
-          </span>
+          <span className="font-medium text-fg">{t.notBoth}</span>{" "}
+          <span className="text-fg-muted">{t.notBothNote}</span>
         </p>
       )}
 
-      <WaiverFormsEditor forms={forms} />
+      <WaiverFormsEditor forms={forms} t={dict.waiverEditor} />
     </main>
   );
 }

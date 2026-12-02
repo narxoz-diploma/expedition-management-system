@@ -10,6 +10,8 @@ function form(over: Record<string, string> = {}) {
     fullName: "Алия Первая",
     phone: "+7 701 234 56 78",
     birthDate: `${year - 20}-05-05`,
+    occupation: "student",
+    institution: "",
     studyYear: "2",
     visitedPlaces: "",
     fitnessLevel: "2",

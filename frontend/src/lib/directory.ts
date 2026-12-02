@@ -3,6 +3,7 @@ import { api, currentOrgSlug, orgPath } from "@/lib/api/server";
 import { getStaffStrikes } from "@/lib/strikes-queries";
 
 import type { ChatStatus } from "./hikes/chat-roster.ts";
+import type { Occupation } from "./occupation.ts";
 import { summarizeStrikes, type StrikeSummary } from "./strikes.ts";
 
 export type DirectoryPerson = {
@@ -10,7 +11,9 @@ export type DirectoryPerson = {
   fullName: string;
   /** Роль в организации: её меняет админ прямо из справочника. */
   role: "participant" | "leader" | "admin";
-  membershipStatus: "guest" | "pending" | "member" | "alumni";
+  membershipStatus: "guest" | "pending" | "member";
+  occupation: Occupation | null;
+  institution: string | null;
   studyYear: number | null;
   phone: string | null;
   fitnessLevel: number | null;

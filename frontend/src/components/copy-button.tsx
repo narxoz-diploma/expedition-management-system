@@ -14,12 +14,15 @@ import { copyText } from "@/lib/copy";
 export function CopyButton({
   text,
   label,
-  copiedLabel = "Скопировано",
+  copiedLabel,
+  failedLabel,
   className = "",
 }: {
   text: string;
   label: string;
-  copiedLabel?: string;
+  copiedLabel: string;
+  /** Что сказать, если браузер не дал скопировать. */
+  failedLabel: string;
   className?: string;
 }) {
   const [copied, setCopied] = useState(false);
@@ -48,7 +51,7 @@ export function CopyButton({
           формулировка не привязана к тому, сверху он или снизу. */}
       {failed && (
         <p role="alert" className="mt-2 text-sm text-danger">
-          Браузер не дал скопировать. Выдели текст анонса и скопируй вручную.
+          {failedLabel}
         </p>
       )}
     </>

@@ -7,19 +7,15 @@ import { setMemberRole } from "@/app/actions/orgs";
 import { Chip } from "@/components/chip";
 import { buttonClass, cardClass } from "@/components/ui";
 import { copyText } from "@/lib/copy";
-import { fitnessShort } from "@/lib/fitness";
 import type { ChatStatus } from "@/lib/hikes/chat-roster";
 import type { DirectoryPerson } from "@/lib/directory";
 import { formatDate } from "@/lib/hikes/format";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { fill } from "@/lib/i18n/fill";
+import type { Locale } from "@/lib/i18n/locales";
+import { describeOccupation, type OccupationLabels } from "@/lib/occupation";
 import { formatPhone } from "@/lib/phone";
-import { CLUB_CHAT_INVITE_URL, waInviteUrl } from "@/lib/wa-greeting";
-
-const STATUS_LABELS: Record<DirectoryPerson["membershipStatus"], string> = {
-  member: "участник",
-  guest: "гость",
-  pending: "заявка",
-  alumni: "выпускник",
-};
+import { waInviteUrl } from "@/lib/wa-greeting";
 
 /**
  * Человек в справочнике клуба.
@@ -29,23 +25,33 @@ const STATUS_LABELS: Record<DirectoryPerson["membershipStatus"], string> = {
  * не дали добавить, тому ссылку в личку. Отметка здесь одна на человека
  * навсегда: в общий чат клуба вступают один раз.
  */
-const ROLE_LABELS: Record<DirectoryPerson["role"], string> = {
-  participant: "участник",
-  leader: "лидер",
-  admin: "админ",
-};
 
 export function DirectoryRow({
   person,
   canManageRoles,
+  t,
+  common,
+  personText,
+  occupationLabels,
+  orgName,
+  locale,
 }: {
   person: DirectoryPerson;
+  locale: Locale;
+  /** От чьего имени приглашение в WhatsApp. */
+  orgName: string;
   canManageRoles: boolean;
+  t: Dictionary["admin"]["directory"];
+  common: Dictionary["admin"]["common"];
+  personText: Dictionary["admin"]["person"];
+  occupationLabels: OccupationLabels;
 }) {
   const [value, setValue] = useState<ChatStatus | null>(person.chatStatus);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  const occupation = describeOccupation(person, occupationLabels);
+  const fitness = person.fitnessLevel ? personText.fitness[String(person.fitnessLevel) as "1" | "2" | "3"] : null;
 
   function mark(next: ChatStatus | null) {
     const previous = value;
@@ -56,7 +62,7 @@ export function DirectoryRow({
       const r = await setClubChatStatus(person.id, next);
       if (!r.ok) {
         setValue(previous);
-        setError(r.message ?? "Не сохранилось");
+        setError(r.message ?? common.notSaved);
       }
     });
   }
@@ -69,7 +75,7 @@ export function DirectoryRow({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      setError("Браузер не дал скопировать. Выдели номер и скопируй вручную.");
+      setError(personText.copyFailed);
     }
     mark("added");
   }
@@ -81,19 +87,18 @@ export function DirectoryRow({
     <li className={cardClass({ dense: true })}>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <p className="font-medium text-fg">{person.fullName}</p>
-        <Chip>{STATUS_LABELS[person.membershipStatus]}</Chip>
-        {person.role !== "participant" && <Chip tone="accent">{ROLE_LABELS[person.role]}</Chip>}
-        {value === "added" && <Chip tone="success">в чате</Chip>}
-        {value === "invited" && <Chip tone="warning">ждём</Chip>}
+        <Chip>{personText.status[person.membershipStatus]}</Chip>
+        {person.role !== "participant" && <Chip tone="accent">{personText.role[person.role]}</Chip>}
+        {value === "added" && <Chip tone="success">{t.inChat}</Chip>}
+        {value === "invited" && <Chip tone="warning">{t.waiting}</Chip>}
         {/* Самая полезная строка при наборе группы: «не ходил с марта»
             говорит больше, чем счётчик походов. */}
         <span className="text-sm text-fg-muted">
           {person.hikesCompleted > 0
-            ? `походов: ${person.hikesCompleted}${
-                person.hikesLed > 0 ? `, из них вёл ${person.hikesLed}` : ""
-              }`
-            : "ни одного похода"}
-          {person.lastHikeAt ? ` · последний ${formatDate(person.lastHikeAt)}` : ""}
+            ? fill(t.hikes, { n: person.hikesCompleted }) +
+              (person.hikesLed > 0 ? fill(t.led, { n: person.hikesLed }) : "")
+            : t.noHikes}
+          {person.lastHikeAt ? fill(t.lastHike, { date: formatDate(person.lastHikeAt, locale) }) : ""}
         </span>
       </div>
 
@@ -105,7 +110,7 @@ export function DirectoryRow({
             onClick={copyPhone}
             className={buttonClass({ size: "sm" })}
           >
-            {copied ? "Скопировано" : formatPhone(person.phone)}
+            {copied ? common.copied : formatPhone(person.phone)}
           </button>
           {/* Текст с именем и ссылкой предзаполнен — см. lib/wa-greeting.ts:
               после набора это десятки новых номеров подряд, а одинаковый
@@ -113,13 +118,13 @@ export function DirectoryRow({
               массовое добавление в группу. Ссылка одна на общий чат клуба,
               не меняется на каждого человека — в отличие от чата похода. */}
           <a
-            href={waInviteUrl(person.phone, person.fullName, CLUB_CHAT_INVITE_URL)}
+            href={waInviteUrl(person.phone, person.fullName, orgName)}
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => mark("invited")}
             className={buttonClass({ size: "sm" })}
           >
-            Написать
+            {t.message}
           </a>
           {value !== null && (
             <button
@@ -128,7 +133,7 @@ export function DirectoryRow({
               onClick={() => mark(null)}
               className={buttonClass({ variant: "ghost", size: "sm" })}
             >
-              снять отметку
+              {t.unmark}
             </button>
           )}
         </div>
@@ -142,21 +147,23 @@ export function DirectoryRow({
 
       <details className="mt-1">
         <summary className="inline-flex h-tap cursor-pointer items-center text-sm text-fg-muted underline underline-offset-4">
-          Подробнее
+          {common.more}
         </summary>
         <div className="flex flex-col gap-2 pb-2 text-sm text-fg-muted">
           <p className="flex flex-wrap gap-x-3">
-            {person.studyYear && <span>{person.studyYear} курс</span>}
-            {person.noShowCount > 0 && <span>неявок: {person.noShowCount}</span>}
+            {occupation && <span>{occupation}</span>}
+            {person.noShowCount > 0 && <span>{fill(personText.noShows, { n: person.noShowCount })}</span>}
             {person.strikes.total > 0 && (
               <span className={person.strikes.restricted ? "font-medium text-warning" : undefined}>
-                {person.strikes.restricted ? "только очередь" : "отметок"}: {person.strikes.total}
+                {fill(person.strikes.restricted ? personText.queueOnly : personText.strikes, { n: person.strikes.total })}
               </span>
             )}
           </p>
-          <p>Форма: {fitnessShort(person.fitnessLevel) ?? "не указана"}</p>
-          <p>Где был: {person.visitedPlaces || "не заполнено"}</p>
-          {canManageRoles && <RoleControl userId={person.id} role={person.role} />}
+          <p>{fill(personText.fitnessLabel, { value: fitness ?? personText.notSpecified })}</p>
+          <p>{fill(personText.visitedLabel, { value: person.visitedPlaces || personText.notFilled })}</p>
+          {canManageRoles && (
+            <RoleControl userId={person.id} role={person.role} title={t.roleTitle} labels={personText.role} notSaved={common.notSaved} />
+          )}
         </div>
       </details>
     </li>
@@ -164,7 +171,19 @@ export function DirectoryRow({
 }
 
 /** Роль в организации: лидер водит события, админ ещё и управляет людьми. */
-function RoleControl({ userId, role }: { userId: string; role: DirectoryPerson["role"] }) {
+function RoleControl({
+  userId,
+  role,
+  title,
+  labels,
+  notSaved,
+}: {
+  userId: string;
+  role: DirectoryPerson["role"];
+  title: string;
+  labels: Record<DirectoryPerson["role"], string>;
+  notSaved: string;
+}) {
   const [current, setCurrent] = useState(role);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -177,15 +196,15 @@ function RoleControl({ userId, role }: { userId: string; role: DirectoryPerson["
       const result = await setMemberRole(userId, next);
       if (!result.ok) {
         setCurrent(previous);
-        setError(result.message ?? "Не сохранилось");
+        setError(result.message ?? notSaved);
       }
     });
   }
 
   return (
     <div className="mt-2">
-      <p className="text-fg">Роль в организации</p>
-      <div role="radiogroup" aria-label="Роль в организации" className="mt-2 flex flex-wrap gap-2">
+      <p className="text-fg">{title}</p>
+      <div role="radiogroup" aria-label={title} className="mt-2 flex flex-wrap gap-2">
         {(["participant", "leader", "admin"] as const).map((option) => (
           <button
             key={option}
@@ -196,7 +215,7 @@ function RoleControl({ userId, role }: { userId: string; role: DirectoryPerson["
             onClick={() => change(option)}
             className={buttonClass({ size: "sm", selected: current === option })}
           >
-            {ROLE_LABELS[option]}
+            {labels[option]}
           </button>
         ))}
       </div>

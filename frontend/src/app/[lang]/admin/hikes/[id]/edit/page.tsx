@@ -13,8 +13,12 @@ import { utcIsoToClubLocal } from "@/lib/hikes/datetime";
 import { listAvailableLeaders, listHikeLeaders } from "@/lib/hikes/leaders";
 import { getMeetingPoint } from "@/lib/hikes/meeting-point";
 import { getHikeById } from "@/lib/hikes/queries";
+import { getDictionary } from "@/lib/i18n/dictionary";
+import { getLocale } from "@/lib/i18n/server";
 
-export const metadata = { title: "Правка похода" };
+export async function generateMetadata() {
+  return { title: getDictionary(await getLocale()).admin.editHike.metaTitle };
+}
 
 export default async function EditHikePage({
   params,
@@ -26,11 +30,13 @@ export default async function EditHikePage({
   const hike = await getHikeById(id);
   if (!hike) notFound();
 
-  const [leaders, candidates, meeting] = await Promise.all([
+  const [leaders, candidates, meeting, locale] = await Promise.all([
     listHikeLeaders(hike.id),
     listAvailableLeaders(),
     getMeetingPoint(hike.id),
+    getLocale(),
   ]);
+  const t = getDictionary(locale).admin;
 
   // Чужой поход правит админ, свой — создатель, а также те, кто на него идёт.
   // То же самое проверяет server action и политика RLS; здесь проверка нужна,
@@ -41,7 +47,7 @@ export default async function EditHikePage({
   if (!canEditHike(profile, hike.leaderId, leaders.map((l) => l.id))) {
     return (
       <NoHikeAccess
-        what="править этот поход"
+        what="edit"
         leaderNames={leaders.map((l) => l.fullName)}
       />
     );
@@ -53,7 +59,7 @@ export default async function EditHikePage({
           экрана группы, и туда же уводит сохранение. Строки про неизменный
           адрес похода здесь больше нет: разработчику она полезна, лидеру —
           шум (проход по экранам, 13 сентября 2026). */}
-      <BackLink href={`/admin/hikes/${hike.id}`}>Группа похода</BackLink>
+      <BackLink href={`/admin/hikes/${hike.id}`}>{t.common.hikeGroup}</BackLink>
 
       <h1 className="mt-6 text-2xl font-bold">{hike.routeName ?? hike.title}</h1>
 
@@ -64,6 +70,8 @@ export default async function EditHikePage({
           candidates={candidates}
           canEdit={canManageHikeLeaders(profile, hike.leaderId)}
           currentUserId={profile.id}
+          t={t.leadersEditor}
+          common={t.common}
         />
       </div>
 
@@ -71,10 +79,8 @@ export default async function EditHikePage({
           «Добавить» и «Убрать», форма ниже только по «Сохранить». Граница
           названа словами, иначе лидер, поменявший и то и другое, не знает,
           что уже записано. */}
-      <h2 className="mt-12 text-xl font-bold">Поход</h2>
-      <p className="mt-1 text-sm text-fg-muted">
-        Состав выше сохраняется сразу. Поля ниже — кнопкой «Сохранить» внизу.
-      </p>
+      <h2 className="mt-12 text-xl font-bold">{t.editHike.formTitle}</h2>
+      <p className="mt-1 text-sm text-fg-muted">{t.editHike.formNote}</p>
 
       <HikeForm
         hike={hike}
@@ -91,6 +97,9 @@ export default async function EditHikePage({
         }
         meetingPoint={meeting.point ?? ""}
         meetingPointUrl={meeting.url ?? ""}
+        t={t.hikeForm}
+        common={t.common}
+        categories={getDictionary(locale).categories}
       />
     </main>
   );

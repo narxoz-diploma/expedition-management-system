@@ -9,6 +9,8 @@ import {
 } from "@/app/actions/hike-leaders";
 import { buttonClass, calloutClass, cardClass } from "@/components/ui";
 import type { HikeLeader } from "@/lib/hikes/leaders";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { fill } from "@/lib/i18n/fill";
 
 /**
  * Состав лидеров похода.
@@ -23,6 +25,8 @@ export function HikeLeadersEditor({
   candidates,
   canEdit,
   currentUserId,
+  t,
+  common,
 }: {
   hikeId: string;
   leaders: HikeLeader[];
@@ -30,6 +34,8 @@ export function HikeLeadersEditor({
   canEdit: boolean;
   /** Снять с похода себя может любой из состава, а не только ответственный. */
   currentUserId: string;
+  t: Dictionary["admin"]["leadersEditor"];
+  common: Dictionary["admin"]["common"];
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -50,7 +56,7 @@ export function HikeLeadersEditor({
     setBusy(userId);
     startTransition(async () => {
       const r = await addHikeLeader(hikeId, userId);
-      if (!r.ok) setError(r.message ?? "Не получилось");
+      if (!r.ok) setError(r.message ?? common.failed);
       setBusy(null);
     });
   }
@@ -60,7 +66,7 @@ export function HikeLeadersEditor({
     setBusy(userId);
     startTransition(async () => {
       const r = await removeHikeLeader(hikeId, userId);
-      if (!r.ok) setError(r.message ?? "Не получилось");
+      if (!r.ok) setError(r.message ?? common.failed);
       setBusy(null);
     });
   }
@@ -70,7 +76,7 @@ export function HikeLeadersEditor({
     setBusy(userId);
     startTransition(async () => {
       const r = await transferHikeResponsibility(hikeId, userId);
-      if (!r.ok) setError(r.message ?? "Не получилось");
+      if (!r.ok) setError(r.message ?? common.failed);
       setBusy(null);
       setConfirming(null);
     });
@@ -78,11 +84,8 @@ export function HikeLeadersEditor({
 
   return (
     <section className={cardClass()}>
-      <h2 className="font-bold">Кто идёт из лидеров</h2>
-      <p className="mt-1 text-sm text-fg-muted">
-        Все из этого списка увидят телефоны участников и контакты на случай ЧП.
-        Добавляй только тех, кто действительно идёт.
-      </p>
+      <h2 className="font-bold">{t.title}</h2>
+      <p className="mt-1 text-sm text-fg-muted">{t.note}</p>
 
       <ul className="mt-4 flex flex-col gap-2">
         {leaders.map((leader) => (
@@ -95,9 +98,7 @@ export function HikeLeadersEditor({
                   и ответственный — разные люди, и подпись стала бы враньём.
                 */}
                 {leader.responsible && (
-                  <span className="ml-2 text-sm text-fg-muted">
-                    отвечает за поход
-                  </span>
+                  <span className="ml-2 text-sm text-fg-muted">{t.responsible}</span>
                 )}
               </span>
 
@@ -114,7 +115,7 @@ export function HikeLeadersEditor({
                       }
                       className={buttonClass({ variant: "ghost", size: "sm" })}
                     >
-                      Передать
+                      {t.transfer}
                     </button>
                   )}
                   <button
@@ -123,11 +124,7 @@ export function HikeLeadersEditor({
                     onClick={() => remove(leader.id)}
                     className={buttonClass({ variant: "ghost", size: "sm", className: "hover:text-danger" })}
                   >
-                    {busy === leader.id
-                      ? "Убираем…"
-                      : leader.id === currentUserId
-                        ? "Не пойду"
-                        : "Убрать"}
+                    {busy === leader.id ? t.removing : leader.id === currentUserId ? t.notGoing : t.remove}
                   </button>
                 </span>
               )}
@@ -141,14 +138,8 @@ export function HikeLeadersEditor({
                   className: "mt-3",
                 })}
               >
-                <p className="font-medium text-fg">
-                  Передать ответственность? {leader.fullName} сможет править
-                  поход, менять состав и видеть экстренные контакты группы.
-                </p>
-                <p className="mt-2 text-sm text-fg-muted">
-                  Ты останешься лидером и пойдёшь как шёл, но вернуть
-                  ответственность сможет только он сам или админ.
-                </p>
+                <p className="font-medium text-fg">{fill(t.transferQuestion, { name: leader.fullName })}</p>
+                <p className="mt-2 text-sm text-fg-muted">{t.transferNote}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <button
                     type="button"
@@ -156,7 +147,7 @@ export function HikeLeadersEditor({
                     onClick={() => transfer(leader.id)}
                     className={buttonClass({ variant: "primary", size: "sm" })}
                   >
-                    {busy === leader.id ? "Передаём…" : "Да, передать"}
+                    {busy === leader.id ? t.transferring : t.transferYes}
                   </button>
                   <button
                     type="button"
@@ -164,7 +155,7 @@ export function HikeLeadersEditor({
                     onClick={() => setConfirming(null)}
                     className={buttonClass({ variant: "ghost", size: "sm" })}
                   >
-                    Отмена
+                    {common.cancel}
                   </button>
                 </div>
               </div>
@@ -193,12 +184,9 @@ export function HikeLeadersEditor({
         (available.length > 0 ? (
           <div className="mt-6">
             <h3 className="text-sm font-semibold tracking-wide text-fg-muted uppercase">
-              Кого можно добавить
+              {t.canAdd}
             </h3>
-            <p className="mt-1 text-sm text-fg-muted">
-              Чтобы передать ответственность, сначала добавь человека в состав:
-              отвечать за поход, не видя контактов своей группы, нельзя.
-            </p>
+            <p className="mt-1 text-sm text-fg-muted">{t.canAddNote}</p>
 
             <ul className="mt-3 flex flex-col gap-2">
               {available.map((candidate) => (
@@ -213,16 +201,14 @@ export function HikeLeadersEditor({
                     onClick={() => add(candidate.id)}
                     className={buttonClass({ variant: "ghost", size: "sm" })}
                   >
-                    {busy === candidate.id ? "Добавляем…" : "Добавить"}
+                    {busy === candidate.id ? t.adding : t.add}
                   </button>
                 </li>
               ))}
             </ul>
           </div>
         ) : (
-          <p className="mt-4 text-sm text-fg-muted">
-            Других лидеров в клубе пока нет. Роль выдаёт админ.
-          </p>
+          <p className="mt-4 text-sm text-fg-muted">{t.noOthers}</p>
         ))}
     </section>
   );

@@ -12,6 +12,7 @@ import { api } from "@/lib/api/server";
 import { getStaffStrikes } from "@/lib/strikes-queries";
 
 import { bucketRoster } from "./roster-buckets.ts";
+import type { Occupation } from "../occupation.ts";
 import { summarizeStrikes, type StrikeSummary } from "../strikes.ts";
 
 import type { AttendanceResult } from "./attendance-progress.ts";
@@ -39,6 +40,8 @@ export type RosterEntry = {
   userId: string;
   fullName: string;
   phone: string | null;
+  occupation: Occupation | null;
+  institution: string | null;
   studyYear: number | null;
   /** Возраст на дату похода, а не на сегодня: по нему определяется, нужен ли родитель. */
   ageOnHike: number | null;
@@ -140,6 +143,8 @@ type ApiRosterEntry = {
   fullName: string;
   phone: string | null;
   birthDate: string | null;
+  occupation: Occupation | null;
+  institution: string | null;
   studyYear: number | null;
   status: RegistrationStatus;
   waitlistPos: number | null;
@@ -208,6 +213,8 @@ function toEntry(
     userId: row.userId,
     fullName: row.fullName,
     phone: row.phone,
+    occupation: row.occupation,
+    institution: row.institution,
     studyYear: row.studyYear,
     ageOnHike: age,
     isMinor: age !== null && age < 18,

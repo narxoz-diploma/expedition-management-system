@@ -94,7 +94,11 @@ export default async function OrganizationsPage({
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">
                   <h2 className="text-xl font-semibold">{org.name}</h2>
-                  {org.city && <p className="mt-1 text-sm text-fg-muted">{org.city}</p>}
+                  {(org.city || org.address) && (
+                    <p className="mt-1 text-sm break-words text-fg-muted">
+                      {[org.city, org.address].filter(Boolean).join(", ")}
+                    </p>
+                  )}
                   {org.description && (
                     <p className="mt-3 line-clamp-3 break-words text-fg-muted">{org.description}</p>
                   )}

@@ -49,11 +49,8 @@ describe("proxy: что делать с адресом", () => {
     assert.deepEqual(resolveLocaleRoute("/ru/hikes"), { action: "redirect", pathname: "/hikes" });
   });
 
-  it("экраны лидера всегда без языка: /en/admin уводится на /admin", () => {
-    assert.deepEqual(resolveLocaleRoute("/en/admin/hikes"), {
-      action: "redirect",
-      pathname: "/admin/hikes",
-    });
+  it("экраны лидера тоже на трёх языках", () => {
+    assert.deepEqual(resolveLocaleRoute("/en/admin/hikes"), { action: "pass", locale: "en" });
     assert.deepEqual(resolveLocaleRoute("/admin"), {
       action: "rewrite",
       locale: "ru",
@@ -73,8 +70,6 @@ describe("proxy: что делать с адресом", () => {
       locale: "ru",
       pathname: "/ru/english",
     });
-    // «/administer» — не раздел лидера.
-    assert.equal(resolveLocaleRoute("/en/administer").action, "pass");
   });
 });
 
@@ -92,9 +87,12 @@ describe("внутренняя ссылка на текущем языке", () 
     assert.equal(localizeHref("/#top", "en"), "/en#top");
   });
 
-  it("экраны лидера, внешние ссылки, якоря и размеченные адреса — как есть", () => {
-    assert.equal(localizeHref("/admin", "en"), "/admin");
-    assert.equal(localizeHref("/admin/hikes/1", "en"), "/admin/hikes/1");
+  it("экраны лидера получают язык, как и остальные", () => {
+    assert.equal(localizeHref("/admin", "en"), "/en/admin");
+    assert.equal(localizeHref("/admin/hikes/1", "kk"), "/kk/admin/hikes/1");
+  });
+
+  it("внешние ссылки, якоря и размеченные адреса — как есть", () => {
     assert.equal(localizeHref("https://www.instagram.com/narxozstepup/", "en"), "https://www.instagram.com/narxozstepup/");
     assert.equal(localizeHref("//cdn.example.com/x", "en"), "//cdn.example.com/x");
     assert.equal(localizeHref("#register", "en"), "#register");

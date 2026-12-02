@@ -9,12 +9,15 @@ import { canEditHike, requireStaffPage } from "@/lib/auth-guards";
 import {
   formatDateTime,
   formatDateWithWeekday,
-  pluralWithNumber,
+  pluralize,
 } from "@/lib/hikes/format";
+import { fill, getDictionary } from "@/lib/i18n/dictionary";
+import { getLocale } from "@/lib/i18n/server";
 import { getChatRoster } from "@/lib/hikes/chat";
 import { listHikeLeaders } from "@/lib/hikes/leaders";
 import { getHikeById } from "@/lib/hikes/queries";
 import type { Hike } from "@/lib/hikes/types";
+import { getCurrentOrg } from "@/lib/org";
 import { formatPhone } from "@/lib/phone";
 
 /**
@@ -29,6 +32,10 @@ import { formatPhone } from "@/lib/phone";
  * в чате оказывается кто угодно; добавление по номеру из ростера личность
  * подтверждает само — номер взят из профиля того, кто записался.
  */
+export async function generateMetadata() {
+  return { title: getDictionary(await getLocale()).admin.chat.title, robots: { index: false } };
+}
+
 export default async function HikeChatPage({
   params,
 }: {
@@ -40,52 +47,50 @@ export default async function HikeChatPage({
   const hike = await getHikeById(id);
   if (!hike) notFound();
 
-  const leaders = await listHikeLeaders(hike.id);
+  const [leaders, locale] = await Promise.all([listHikeLeaders(hike.id), getLocale()]);
+  const dict = getDictionary(locale).admin;
+  const t = dict.chat;
 
   // До чтения состава, как и на ростере: постороннему лидеру политика отдаёт
   // только его собственную запись, и страница показала бы обрезок как правду.
   if (!canEditHike(profile, hike.leaderId, leaders.map((l) => l.id))) {
     return (
       <NoHikeAccess
-        what="собирать чат этого похода"
+        what="chat"
         leaderNames={leaders.map((l) => l.fullName)}
       />
     );
   }
 
-  const roster = await getChatRoster(hike.id, profile.id);
+  const [roster, org] = await Promise.all([getChatRoster(hike.id, profile.id), getCurrentOrg()]);
+  const orgName = org?.name ?? "Expeditions";
   const now = new Date();
   const stillOpen = registrationOpen(hike, now);
   const past = now > new Date(hike.startsAt);
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-10">
-      <BackLink href={`/admin/hikes/${hike.id}`}>Группа похода</BackLink>
+      <BackLink href={`/admin/hikes/${hike.id}`}>{dict.common.hikeGroup}</BackLink>
 
-      <h1 className="mt-6 text-2xl font-bold">Чат похода</h1>
+      <h1 className="mt-6 text-2xl font-bold">{t.title}</h1>
       <p className="mt-2 text-fg-muted">
-        {hike.routeName ?? hike.title}, {formatDateWithWeekday(hike.startsAt)}
+        {hike.routeName ?? hike.title}, {formatDateWithWeekday(hike.startsAt, false, locale)}
       </p>
 
       {/* Свёрнуто: инструкция нужна при первой сборке, а дальше пять строк
           над списком мешали каждый раз. */}
       <details className="mt-4 max-w-2xl rounded-2xl bg-surface px-4 py-2">
         <summary className="flex min-h-tap cursor-pointer items-center font-semibold text-fg">
-          Как собирать чат
+          {t.howTo}
         </summary>
-        <p className="pb-3 text-fg-muted">
-          Группу заводи в WhatsApp сам, а людей добавляй отсюда по одному:
-          нажатие на номер копирует его и отмечает строку. Кого добавить не
-          дадут — тем «Написать» и ссылку на группу в личку; когда такой
-          человек зайдёт, отметь его кнопкой «Зашёл».
-        </p>
+        <p className="pb-3 text-fg-muted">{t.howToText}</p>
       </details>
 
       {stillOpen && (
         <p className={calloutClass({ tone: "warning", className: "mt-6 text-sm" })}>
-          Запись ещё открыта{hike.registrationClosesAt &&
-            ` — до ${formatDateTime(hike.registrationClosesAt)}`}
-          . Состав пока меняется, и собранный сейчас чат придётся дополнять.
+          {hike.registrationClosesAt
+            ? fill(t.stillOpenUntil, { date: formatDateTime(hike.registrationClosesAt, locale) })
+            : t.stillOpen}
         </p>
       )}
 
@@ -94,21 +99,12 @@ export default async function HikeChatPage({
       {roster.toRemove.length > 0 && !past && (
         <section className={calloutClass({ tone: "danger", className: "mt-6" })}>
           <h2 className="font-medium text-fg">
-            Убрать из чата —{" "}
-            {pluralWithNumber(
-              roster.toRemove.length,
-              "человек",
-              "человека",
-              "человек",
-            )}
+            {fill(t.toRemove, { people: pluralize(roster.toRemove.length, t.people, locale) })}
           </h2>
           {/* Сайт из WhatsApp никого не удалит — он может только сказать
               кого. Номер здесь затем, что в группе людей ищут по нему:
               имя в WhatsApp человек пишет какое хочет. */}
-          <p className="mt-2 text-sm text-fg-muted">
-            Отменили запись уже после того, как попали в чат. Удалить их из
-            группы придётся руками.
-          </p>
+          <p className="mt-2 text-sm text-fg-muted">{t.toRemoveNote}</p>
           <ul className="mt-4 flex flex-col gap-2">
             {roster.toRemove.map((person) => (
               <li key={person.userId} className="text-sm text-fg">
@@ -128,11 +124,11 @@ export default async function HikeChatPage({
       <section className="mt-8">
         <div className="flex flex-wrap items-baseline justify-between gap-x-3">
           <p className="font-medium text-fg">
-            {roster.done.length} из {roster.total} в чате
+            {fill(t.inChat, { done: roster.done.length, total: roster.total })}
           </p>
           {roster.active.length > 0 && (
             <p className="text-sm text-fg-muted">
-              осталось {roster.active.length}
+              {fill(t.left, { n: roster.active.length })}
             </p>
           )}
         </div>
@@ -141,7 +137,7 @@ export default async function HikeChatPage({
           aria-valuenow={roster.done.length}
           aria-valuemin={0}
           aria-valuemax={roster.total}
-          aria-label="Собрано в чат"
+          aria-label={t.progressLabel}
           className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-muted"
         >
           <div
@@ -153,13 +149,7 @@ export default async function HikeChatPage({
         </div>
         {roster.waiting.length > 0 && (
           <p className="mt-2 text-sm text-warning">
-            {pluralWithNumber(
-              roster.waiting.length,
-              "человек ждёт",
-              "человека ждут",
-              "человек ждут",
-            )}
-            , что зайдут по ссылке.
+            {fill(t.waiting, { people: pluralize(roster.waiting.length, t.waitingPeople, locale) })}
           </p>
         )}
       </section>
@@ -171,19 +161,19 @@ export default async function HikeChatPage({
             подпись под заголовком говорит об этом прямо, вместо того чтобы
             выдавать это за порядок вещей. */}
         <h2 className="text-xl font-bold">
-          {roster.active.length === 0 ? "Все в чате" : "Собираем чат"}
+          {roster.active.length === 0 ? t.allIn : t.building}
         </h2>
         {roster.active.length > 0 && (
           <p className="mt-1 flex flex-wrap items-baseline gap-x-2 text-sm text-fg-muted">
-            <span>Отмеченные останутся на месте до обновления списка.</span>
-            <CollapseDoneButton />
+            <span>{t.staysNote}</span>
+            <CollapseDoneButton label={dict.hikeActions.collapseDone} pendingLabel={dict.hikeActions.refreshing} />
           </p>
         )}
         {/* «Все в чате» уже сказано заголовком и счётчиком — третьей строки
             «Добавлять больше некого» не нужно. */}
         {roster.active.length === 0 ? (
           roster.total === 0 && (
-            <p className="mt-4 text-fg-muted">Пока никто не записался.</p>
+            <p className="mt-4 text-fg-muted">{t.nobody}</p>
           )
         ) : (
           <ul className="mt-4 flex flex-col gap-4">
@@ -198,6 +188,9 @@ export default async function HikeChatPage({
                 since={person.chatStatusAt}
                 unaware={person.unaware}
                 isLeader={person.asLeader}
+                t={t}
+                locale={locale}
+                orgName={orgName}
               />
             ))}
           </ul>
@@ -211,7 +204,7 @@ export default async function HikeChatPage({
       {roster.done.length > 0 && (
         <details className="mt-10 rounded-2xl bg-surface px-4 py-2">
           <summary className="flex min-h-tap cursor-pointer items-center font-semibold text-fg">
-            В чате — {roster.done.length}
+            {fill(t.done, { n: roster.done.length })}
           </summary>
           <ul className="mt-3 flex flex-col gap-2">
             {roster.done.map((person) => (
@@ -225,6 +218,9 @@ export default async function HikeChatPage({
                 since={person.chatStatusAt}
                 unaware={person.unaware}
                 isLeader={person.asLeader}
+                t={t}
+                locale={locale}
+                orgName={orgName}
               />
             ))}
           </ul>

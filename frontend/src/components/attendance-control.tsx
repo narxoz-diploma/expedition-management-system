@@ -16,6 +16,10 @@ import {
   type AttendancePhase,
   type AttendanceResult,
 } from "@/lib/hikes/attendance-progress";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { fill } from "@/lib/i18n/fill";
+
+type Texts = Dictionary["admin"]["attendanceControls"];
 
 /**
  * Кнопки по фазам.
@@ -25,30 +29,16 @@ import {
  * точке сбора прямо вредна: она выдаёт членство в клубе тому, кто ещё стоит
  * на парковке.
  */
-const BY_PHASE: Record<
-  AttendancePhase,
-  { value: AttendanceResult; label: string }[]
-> = {
-  // Без рода: «Пришёл», «Не пришёл» стояли у всех подряд, а в группе много
-  // девушек (проход по экранам, 13 сентября 2026). Короткие слова — кнопки
-  // стоят по две-три в ряд на телефоне.
+const BY_PHASE: Record<AttendancePhase, { value: AttendanceResult; key: keyof Texts["options"] }[]> = {
   gathering: [
-    { value: "arrived", label: "Здесь" },
-    { value: "no_show", label: "Нет" },
+    { value: "arrived", key: "arrived" },
+    { value: "no_show", key: "no_show_gathering" },
   ],
   outcome: [
-    { value: "completed", label: "Пройден" },
-    { value: "turned_back", label: "Сход" },
-    { value: "no_show", label: "Неявка" },
+    { value: "completed", key: "completed" },
+    { value: "turned_back", key: "turned_back" },
+    { value: "no_show", key: "no_show" },
   ],
-};
-
-/** Подпись готовой строки: она заменяет собой кнопки, и без неё не читается. */
-const DONE_LABEL: Record<AttendanceResult, string> = {
-  arrived: "на месте",
-  completed: "маршрут пройден",
-  turned_back: "сход с маршрута",
-  no_show: "неявка",
 };
 
 function CheckIcon() {
@@ -91,10 +81,12 @@ export function AttendanceRow({
   current,
   phase,
   canMark,
+  t,
 }: {
   hikeId: string;
   userId: string;
   name: string;
+  t: Texts;
   current: AttendanceResult | null;
   phase: AttendancePhase;
   /**
@@ -125,7 +117,7 @@ export function AttendanceRow({
           : await markAttendance(hikeId, userId, result);
       if (!r.ok) {
         setValue(previous);
-        setError(r.message ?? "Не сохранилось");
+        setError(r.message ?? t.notSaved);
       }
     });
   }
@@ -148,7 +140,7 @@ export function AttendanceRow({
           <span className="truncate">{name}</span>
           {!good && (
             <span className="shrink-0 text-sm text-fg-muted">
-              {DONE_LABEL[value]}
+              {t.done[value]}
             </span>
           )}
         </span>
@@ -158,7 +150,7 @@ export function AttendanceRow({
           onClick={() => mark(null)}
           className="shrink-0 text-sm text-fg-muted underline underline-offset-4 hover:text-fg"
         >
-          снять
+          {t.clear}
         </button>
       </li>
     );
@@ -179,13 +171,13 @@ export function AttendanceRow({
       <p className="font-medium text-fg">{name}</p>
       {awaiting && (
         <p className="mt-1 text-sm text-warning">
-          Пришёл на сбор — итог не проставлен.
+          {t.awaiting}
         </p>
       )}
 
       <div
         role="group"
-        aria-label={`Явка: ${name}`}
+        aria-label={fill(t.groupLabel, { name })}
         className={`mt-3 grid gap-2 ${
           BY_PHASE[phase].length === 2 ? "grid-cols-2" : "grid-cols-3"
         }`}
@@ -205,7 +197,7 @@ export function AttendanceRow({
                   : "bg-surface-raised text-fg-muted"
               }`}
             >
-              {option.label}
+              {t.options[option.key]}
             </button>
           );
         })}
@@ -234,8 +226,10 @@ export function AttendanceRow({
 export function MarkAllCompletedButton({
   hikeId,
   names,
+  t,
 }: {
   hikeId: string;
+  t: Texts;
   /** Кто отмечен «пришёл» — только их кнопка и переводит. */
   names: string[];
 }) {
@@ -247,7 +241,7 @@ export function MarkAllCompletedButton({
     setError(null);
     startTransition(async () => {
       const r = await markAllCompleted(hikeId);
-      if (!r.ok) setError(r.message ?? "Не сохранилось");
+      if (!r.ok) setError(r.message ?? t.notSaved);
       else setConfirming(false);
     });
   }
@@ -259,7 +253,7 @@ export function MarkAllCompletedButton({
         onClick={() => setConfirming(true)}
         className={buttonClass({ variant: "primary" })}
       >
-        Все дошли
+        {t.allCompleted}
       </button>
     );
   }
@@ -267,7 +261,7 @@ export function MarkAllCompletedButton({
   return (
     <div className="rounded-xl border border-line bg-surface p-4">
       <p className="font-medium text-fg">
-        Отметить «пройден» — {names.length}:
+        {fill(t.markCompleted, { n: names.length })}
       </p>
       <ul className="mt-2 flex flex-col gap-1 text-sm text-fg-muted">
         {names.map((name) => (
@@ -275,7 +269,7 @@ export function MarkAllCompletedButton({
         ))}
       </ul>
       <p className="mt-3 text-sm text-fg-muted">
-        Неявки и неотмеченные останутся как есть.
+        {t.othersStay}
       </p>
 
       {error && (
@@ -291,14 +285,14 @@ export function MarkAllCompletedButton({
           onClick={run}
           className={buttonClass({ variant: "primary", size: "sm" })}
         >
-          {pending ? "Отмечаем…" : "Да, все дошли"}
+          {pending ? t.marking : t.allCompletedYes}
         </button>
         <button
           type="button"
           onClick={() => setConfirming(false)}
           className={buttonClass({ variant: "ghost", size: "sm" })}
         >
-          Отмена
+          {t.cancel}
         </button>
       </div>
     </div>
@@ -311,10 +305,12 @@ export function RemoveParticipantButton({
   userId,
   name,
   queueFrozen,
+  t,
 }: {
   hikeId: string;
   userId: string;
   name: string;
+  t: Texts;
   /**
    * После закрытия записи место никому не уходит само — и подтверждение
    * не должно обещать обратного. Обязательный: забытый аргумент вернул бы
@@ -330,7 +326,7 @@ export function RemoveParticipantButton({
     setError(null);
     startTransition(async () => {
       const r = await removeParticipant(hikeId, userId);
-      if (!r.ok) setError(r.message ?? "Не получилось");
+      if (!r.ok) setError(r.message ?? t.failed);
     });
   }
 
@@ -341,7 +337,7 @@ export function RemoveParticipantButton({
         onClick={() => setConfirming(true)}
         className={buttonClass({ variant: "danger", size: "sm" })}
       >
-        Снять с похода
+        {t.remove}
       </button>
     );
   }
@@ -349,10 +345,7 @@ export function RemoveParticipantButton({
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm text-fg-muted">
-        Снять {name}?{" "}
-        {queueFrozen
-          ? "Место освободится — возьми кого-нибудь из очереди."
-          : "Место сразу уйдёт первому из очереди."}
+        {fill(t.removeQuestion, { name })} {queueFrozen ? t.removeFrozen : t.removeAuto}
       </p>
       {error && (
         <p role="alert" className="text-sm text-danger">
@@ -366,14 +359,14 @@ export function RemoveParticipantButton({
           onClick={remove}
           className={buttonClass({ variant: "danger", size: "sm" })}
         >
-          {pending ? "Снимаем…" : "Да, снять"}
+          {pending ? t.removing : t.removeYes}
         </button>
         <button
           type="button"
           onClick={() => setConfirming(false)}
           className={buttonClass({ variant: "ghost", size: "sm" })}
         >
-          Отмена
+          {t.cancel}
         </button>
       </div>
     </div>
@@ -390,9 +383,11 @@ export function RemoveParticipantButton({
 export function TakeFromWaitlistButton({
   hikeId,
   userId,
+  t,
 }: {
   hikeId: string;
   userId: string;
+  t: Texts;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -401,7 +396,7 @@ export function TakeFromWaitlistButton({
     setError(null);
     startTransition(async () => {
       const r = await takeFromWaitlist(hikeId, userId);
-      if (!r.ok) setError(r.message ?? "Не получилось");
+      if (!r.ok) setError(r.message ?? t.failed);
     });
   }
 
@@ -413,7 +408,7 @@ export function TakeFromWaitlistButton({
         onClick={take}
         className={buttonClass({ variant: "primary", size: "sm" })}
       >
-        {pending ? "Берём…" : "Взять в группу"}
+        {pending ? t.taking : t.take}
       </button>
       {error && (
         <p role="alert" className="w-full text-sm text-danger">
@@ -430,11 +425,13 @@ export function ExcuseStrikeButton({
   userId,
   kind,
   excused: initial,
+  t,
 }: {
   hikeId: string;
   userId: string;
   kind: "late_cancel" | "no_show";
   excused: boolean;
+  t: Texts;
 }) {
   const [excused, setExcused] = useState(initial);
   const [error, setError] = useState<string | null>(null);
@@ -448,7 +445,7 @@ export function ExcuseStrikeButton({
       const r = await excuseStrike(hikeId, userId, kind, next);
       if (!r.ok) {
         setExcused(!next);
-        setError(r.message ?? "Не сохранилось");
+        setError(r.message ?? t.notSaved);
       }
     });
   }
@@ -462,7 +459,7 @@ export function ExcuseStrikeButton({
         aria-pressed={excused}
         className={buttonClass({ variant: "ghost", size: "sm" })}
       >
-        {excused ? "Отметка снята — вернуть" : "Уважительная причина"}
+        {excused ? t.excused : t.excuse}
       </button>
       {error && (
         <p role="alert" className="w-full text-sm text-danger">

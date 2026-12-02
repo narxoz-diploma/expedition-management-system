@@ -168,7 +168,7 @@ export default function Error({
             className="flex h-tap items-center gap-2 font-display text-lg font-bold tracking-tight text-fg"
           >
             <LogoMark className="h-5" />
-            Step Up
+            Expeditions
           </Link>
         </div>
       </header>

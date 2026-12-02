@@ -1,16 +1,6 @@
 import { headers } from "next/headers";
 
 /**
- * Инстаграм клуба.
- *
- * Ссылкой, а не встройкой: официальный эмбед тянет свой скрипт, следит за
- * посетителем, не красится в тёмную тему и возвращает часть той задержки,
- * которую лечили в docs/PERF.md.
- */
-export const INSTAGRAM_URL = "https://www.instagram.com/narxozstepup/";
-export const INSTAGRAM_HANDLE = "@narxozstepup";
-
-/**
  * Публичный адрес сайта для ссылок, которые уйдут наружу — в анонс для
  * WhatsApp прежде всего.
  *

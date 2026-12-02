@@ -39,7 +39,7 @@ export async function deleteAccountByAdmin(userId: string): Promise<DeleteResult
   try {
     await api(`/admin/users/${userId}`, { method: "DELETE" });
   } catch (error) {
-    return { ok: false, message: dbErrorMessage(error) };
+    return { ok: false, message: dbErrorMessage(error, await getLocale()) };
   }
   revalidateLocalized("/admin/data");
   revalidateLocalized("/admin/users");

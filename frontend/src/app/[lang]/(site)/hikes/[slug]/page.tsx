@@ -20,7 +20,9 @@ import {
   formatTime,
   pluralize,
 } from "@/lib/hikes/format";
-import { listHikeLeaders } from "@/lib/hikes/leaders";
+import { listHikeLeaders, type HikeLeader } from "@/lib/hikes/leaders";
+import { formatPhone } from "@/lib/phone";
+import { waChatUrl } from "@/lib/wa-greeting";
 import { getHikeBySlug } from "@/lib/hikes/queries";
 import { getMeetingPoint } from "@/lib/hikes/meeting-point";
 import { getMyRegistration } from "@/lib/hikes/registration";
@@ -85,8 +87,12 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-export default async function HikePage({ params }: Params) {
+export default async function HikePage({
+  params,
+  searchParams,
+}: Params & { searchParams: Promise<{ waiver?: string }> }) {
   const hike = await getHikeBySlug((await params).slug);
+  const waiverFileMissing = (await searchParams).waiver === "missing";
   if (!hike) notFound();
 
   // Снимки идут в общий Promise.all, в отличие от погоды: это свой запрос к
@@ -109,7 +115,7 @@ export default async function HikePage({ params }: Params) {
     getEmergencyContacts(),
     listHikePhotos(hike.id),
     getMeetingPoint(hike.id),
-    getWaiverForms(),
+    getWaiverForms(hike.organizationSlug),
     // Нужен только новичку на поход для участников — куда идти вместо
     // этого. Тот же запрос, что у ленты, дешевле отдельного условного.
     listUpcomingHikes(),
@@ -350,6 +356,8 @@ export default async function HikePage({ params }: Params) {
             profile?.birthDate ? ageOn(profile.birthDate, hike.startsAt) : null,
           )}
           canDownload={registration?.status === "confirmed"}
+          fileMissing={waiverFileMissing}
+          leaders={leaders}
           t={t}
         />
       )}
@@ -496,12 +504,17 @@ function WaiverCallout({
   forms,
   kind,
   canDownload,
+  fileMissing,
+  leaders,
   t,
 }: {
   slug: string;
   forms: WaiverForms;
   kind: WaiverKind | null;
   canDownload: boolean;
+  /** Запись о бланке есть, а файл не отдался: маршрут вернул сюда. */
+  fileMissing: boolean;
+  leaders: HikeLeader[];
   t: HikeText;
 }) {
   const available = WAIVER_KINDS.filter((k) => forms[k] !== null);
@@ -512,7 +525,7 @@ function WaiverCallout({
   const kindLabel: Record<WaiverKind, string> = { adult: t.waiverAdult, minor: t.waiverMinor };
 
   return (
-    <section className={calloutClass({ tone: "warning", className: "mt-8" })}>
+    <section id="waiver" className={calloutClass({ tone: "warning", className: "mt-8 scroll-mt-20" })}>
       <h2 className="text-xl font-bold">{t.waiverTitle}</h2>
       <p className="mt-2 text-fg-muted">{t.waiverBody}</p>
 
@@ -522,11 +535,16 @@ function WaiverCallout({
         /* Плашку теперь видят только записавшиеся, так что без места здесь —
            лист ожидания. */
         <p className="mt-4 text-fg-muted">{t.waiverWaitlist}</p>
-      ) : show.length === 0 ? (
-        /* Записавшемуся, которому скачивать нечего, говорим прямо. Молчать
-           тут нельзя: правило он уже прочёл, а кнопки нет — и без объяснения
-           это выглядит поломкой сайта, а не забытым бланком. */
-        <p className="mt-4 text-fg-muted">{t.waiverMissing}</p>
+      ) : show.length === 0 || fileMissing ? (
+        /* Записавшемуся, которому скачивать нечего, говорим прямо и сразу
+           даём, кому написать. Молчать тут нельзя: правило он уже прочёл, а
+           кнопки нет — и без объяснения это выглядит поломкой сайта. */
+        <div className="mt-4">
+          <p role={fileMissing ? "alert" : undefined} className="font-semibold">
+            {t.waiverMissing}
+          </p>
+          <LeaderContacts leaders={leaders} />
+        </div>
       ) : (
         <div className="mt-4 flex flex-col gap-3">
           {show.map((k) => (
@@ -545,6 +563,35 @@ function WaiverCallout({
         </div>
       )}
     </section>
+  );
+}
+
+/** Кому написать: телефоны приходят только тем, кто идёт с местом. */
+function LeaderContacts({ leaders }: { leaders: HikeLeader[] }) {
+  const reachable = leaders.flatMap(({ id, fullName, phone }) => (phone ? [{ id, fullName, phone }] : []));
+  if (reachable.length === 0) return null;
+  return (
+    <ul className="mt-3 flex flex-col gap-2">
+      {reachable.map((leader) => (
+        <li key={leader.id} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="mr-auto">{leader.fullName}</span>
+          <a
+            href={`tel:${leader.phone}`}
+            className="whitespace-nowrap underline decoration-fg-muted underline-offset-4 hover:text-accent-500"
+          >
+            {formatPhone(leader.phone)}
+          </a>
+          <a
+            href={waChatUrl(leader.phone)}
+            target="_blank"
+            rel="noreferrer"
+            className={buttonClass({ size: "sm" })}
+          >
+            WhatsApp
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }
 

@@ -13,7 +13,7 @@ import {
 } from "@/lib/api/session";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { localizeHref } from "@/lib/i18n/locales";
-import { getLocale, revalidateLocalized } from "@/lib/i18n/server";
+import { getLocale, localized, revalidateLocalized } from "@/lib/i18n/server";
 
 export type AuthFormState = {
   errors?: Partial<Record<"email" | "password" | "fullName", string>>;
@@ -115,5 +115,5 @@ export async function signOut() {
   for (const cookie of clearedSessionCookies()) jar.set(cookie.name, cookie.value, cookie.options);
 
   revalidateLocalized("/", "layout");
-  redirect("/");
+  redirect(await localized("/"));
 }

@@ -5,6 +5,8 @@ import { api, currentOrgSlug, orgPath } from "@/lib/api/server";
 export type HikeLeader = {
   id: string;
   fullName: string;
+  /** Есть только у лидеров события и участников с местом, остальным не приходит. */
+  phone?: string;
   avatarUrl: string | null;
   /**
    * Ответственный за поход — тот, с кого спрос. Сначала автор, дальше — тот,

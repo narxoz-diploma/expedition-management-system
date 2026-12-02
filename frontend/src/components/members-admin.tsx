@@ -9,11 +9,28 @@ import {
   type PhoneImportResult,
 } from "@/app/actions/membership";
 import { buttonClass, calloutClass, cardClass, fieldClass } from "@/components/ui";
-import { pluralWithNumber } from "@/lib/hikes/format";
+import { pluralize } from "@/lib/hikes/format";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { fill } from "@/lib/i18n/fill";
+import type { Locale } from "@/lib/i18n/locales";
 import type { MemberApplicant } from "@/lib/members";
+import { describeOccupation, type OccupationLabels } from "@/lib/occupation";
+
+type Texts = Dictionary["admin"]["admission"];
 import { formatPhone } from "@/lib/phone";
 
-export function ApplicantRow({ applicant }: { applicant: MemberApplicant }) {
+export function ApplicantRow({
+  applicant,
+  t,
+  failed,
+  occupationLabels,
+}: {
+  applicant: MemberApplicant;
+  t: Texts;
+  failed: string;
+  occupationLabels: OccupationLabels;
+}) {
+  const occupation = describeOccupation(applicant, occupationLabels);
   const [pending, startTransition] = useTransition();
   const [done, setDone] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,9 +40,9 @@ export function ApplicantRow({ applicant }: { applicant: MemberApplicant }) {
     startTransition(async () => {
       const result = await setMembershipStatus(applicant.id, status);
       if (result.ok) {
-        setDone(status === "member" ? "Подтверждён" : "Отклонена");
+        setDone(status === "member" ? t.confirmed : t.rejected);
       } else {
-        setError(result.message ?? "Не получилось");
+        setError(result.message ?? failed);
       }
     });
   }
@@ -46,9 +63,7 @@ export function ApplicantRow({ applicant }: { applicant: MemberApplicant }) {
         )}
       </div>
 
-      {applicant.studyYear && (
-        <p className="mt-1 text-sm text-fg-muted">{applicant.studyYear} курс</p>
-      )}
+      {occupation && <p className="mt-1 text-sm text-fg-muted">{occupation}</p>}
 
       {error && (
         <p role="alert" className="mt-2 text-sm text-danger">
@@ -69,7 +84,7 @@ export function ApplicantRow({ applicant }: { applicant: MemberApplicant }) {
               size: "sm",
             })}
           >
-            Подтвердить
+            {t.confirm}
           </button>
           {/* Только у заявок. В списке гостей человек уже гость, и кнопка
               писала guest → guest: база отрабатывала, на экране не менялось
@@ -81,7 +96,7 @@ export function ApplicantRow({ applicant }: { applicant: MemberApplicant }) {
               onClick={() => decide("guest")}
               className={buttonClass({ size: "sm" })}
             >
-              Отклонить
+              {t.reject}
             </button>
           )}
         </div>
@@ -90,7 +105,7 @@ export function ApplicantRow({ applicant }: { applicant: MemberApplicant }) {
   );
 }
 
-export function PhoneImportForm() {
+export function PhoneImportForm({ t, locale }: { t: Texts; locale: Locale }) {
   const [raw, setRaw] = useState("");
   const [note, setNote] = useState("");
   const [result, setResult] = useState<PhoneImportResult | null>(null);
@@ -108,11 +123,7 @@ export function PhoneImportForm() {
 
   return (
     <form onSubmit={submit}>
-      <p className="text-sm text-fg-muted">
-        Вставь номера из группы — как есть, хоть с именами и переносами.
-        Разберём сами. Номера сохраняются: тот, кто зарегистрируется завтра,
-        подтвердится автоматически, вставлять список заново не нужно.
-      </p>
+      <p className="text-sm text-fg-muted">{t.importNote}</p>
 
       {/* Иностранный номер в примере не для красоты: он единственный, что
           требует от лидера действия — код страны, иначе строка не
@@ -131,7 +142,7 @@ export function PhoneImportForm() {
       <input
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        placeholder="Откуда список — например, «группа, осень 2026»"
+        placeholder={t.importSource}
         className={`mt-3 ${fieldClass()}`}
       />
 
@@ -140,7 +151,7 @@ export function PhoneImportForm() {
         disabled={pending || raw.trim().length === 0}
         className={buttonClass({ variant: "primary", size: "sm", block: true, className: "mt-3" })}
       >
-        {pending ? "Разбираем…" : "Добавить номера"}
+        {pending ? t.parsing : t.addNumbers}
       </button>
 
       {result && (
@@ -155,22 +166,13 @@ export function PhoneImportForm() {
           {result.ok ? (
             <>
               <p className="text-fg">
-                Добавлено{" "}
-                {pluralWithNumber(result.added ?? 0, "номер", "номера", "номеров")}
-                , подтверждено сразу{" "}
-                {pluralWithNumber(
-                  result.matchedNow ?? 0,
-                  "человек",
-                  "человека",
-                  "человек",
-                )}
-                .
+                {fill(t.added, {
+                  numbers: pluralize(result.added ?? 0, t.numbers, locale),
+                  people: pluralize(result.matchedNow ?? 0, t.people, locale),
+                })}
               </p>
               {(result.matchedNow ?? 0) === 0 && (result.added ?? 0) > 0 && (
-                <p className="mt-2 text-fg-muted">
-                  Никто не подтвердился прямо сейчас — значит эти люди ещё не
-                  завели профиль. Подтвердятся сами, когда зарегистрируются.
-                </p>
+                <p className="mt-2 text-fg-muted">{t.noneMatched}</p>
               )}
             </>
           ) : (
@@ -180,14 +182,7 @@ export function PhoneImportForm() {
           {result.rejected && result.rejected.length > 0 && (
             <div className="mt-3">
               <p className="text-fg-muted">
-                Не разобрали{" "}
-                {pluralWithNumber(
-                  result.rejected.length,
-                  "строку",
-                  "строки",
-                  "строк",
-                )}
-                :
+                {fill(t.unparsed, { lines: pluralize(result.rejected.length, t.lines, locale) })}
               </p>
               <ul className="mt-1 list-disc pl-5 font-mono text-xs text-fg-muted">
                 {result.rejected.slice(0, 10).map((line, i) => (
@@ -202,7 +197,7 @@ export function PhoneImportForm() {
   );
 }
 
-export function InviteCodeForm() {
+export function InviteCodeForm({ t, failed }: { t: Texts; failed: string }) {
   const [code, setCode] = useState("");
   const [label, setLabel] = useState("");
   const [expiresAt, setExpiresAt] = useState("");
@@ -219,23 +214,19 @@ export function InviteCodeForm() {
         setLabel("");
         setExpiresAt("");
       } else {
-        setError(r.message ?? "Не получилось");
+        setError(r.message ?? failed);
       }
     });
   }
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-3">
-      <p className="text-sm text-fg-muted">
-        Код публикуется в группе и действует до указанной даты. Защита здесь
-        слабая намеренно: задача не в безопасности, а в подтверждении «я
-        действительно в группе».
-      </p>
+      <p className="text-sm text-fg-muted">{t.codeNote}</p>
 
       {/* Подписи над полями, а не одни плейсхолдеры: введя значение, уже не
           видно, где код, а где подпись. */}
       <label className="text-sm text-fg-muted">
-        Код
+        {t.code}
         <input
           value={code}
           onChange={(e) => setCode(e.target.value)}
@@ -245,16 +236,16 @@ export function InviteCodeForm() {
         />
       </label>
       <label className="text-sm text-fg-muted">
-        Подпись — для себя, участники её не видят
+        {t.codeLabel}
         <input
           value={label}
           onChange={(e) => setLabel(e.target.value)}
-          placeholder="Осень 2026"
+          placeholder={t.codeLabelPlaceholder}
           className={`mt-1 ${fieldClass()}`}
         />
       </label>
       <label className="text-sm text-fg-muted">
-        Действует до
+        {t.validUntil}
         <input
           type="date"
           value={expiresAt}
@@ -274,7 +265,7 @@ export function InviteCodeForm() {
         disabled={pending || code.trim().length < 4}
         className={buttonClass({ size: "sm", block: true })}
       >
-        {pending ? "Создаём…" : "Создать код"}
+        {pending ? t.creating : t.createCode}
       </button>
     </form>
   );

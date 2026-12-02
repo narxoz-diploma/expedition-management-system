@@ -2,12 +2,13 @@ import { cache } from "react";
 
 import { ACCESS_COOKIE } from "@/lib/api/session";
 import { ApiError, api, currentOrgSlug } from "@/lib/api/server";
+import type { Occupation } from "@/lib/occupation";
 import { fullNameProblem } from "@/lib/full-name";
 import { cookies } from "next/headers";
 
 export type UserRole = "participant" | "leader" | "admin";
 
-export type MembershipStatus = "guest" | "pending" | "member" | "alumni";
+export type MembershipStatus = "guest" | "pending" | "member";
 
 export type PlatformRole = "user" | "admin";
 
@@ -36,7 +37,8 @@ export type CurrentProfile = {
 
   phone: string | null;
   birthDate: string | null;
-  faculty: string | null;
+  occupation: Occupation | null;
+  institution: string | null;
   studyYear: number | null;
   consentAt: string | null;
 
@@ -67,6 +69,8 @@ type MeResponse = {
   avatarUrl: string | null;
   phone: string | null;
   birthDate: string | null;
+  occupation: Occupation | null;
+  institution: string | null;
   studyYear: number | null;
   visitedPlaces: string | null;
   fitnessLevel: number | null;
@@ -107,7 +111,8 @@ export const getCurrentProfile = cache(async function getCurrentProfile(): Promi
     membershipStatus: me.membership?.status ?? "guest",
     phone: me.phone,
     birthDate: me.birthDate,
-    faculty: null,
+    occupation: me.occupation,
+    institution: me.institution,
     studyYear: me.studyYear,
     consentAt: me.consentAt,
     visitedPlaces: me.visitedPlaces,

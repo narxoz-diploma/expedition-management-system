@@ -30,22 +30,21 @@ export function NewOrgForm({ t }: { t: Dictionary["orgs"] }) {
         />
       </Field>
 
-      <Field id="slug" label={t.slug} hint={t.slugHint} error={state.errors?.slug}>
-        <input
-          id="slug"
-          name="slug"
-          pattern="[a-z0-9][a-z0-9\-]{1,48}[a-z0-9]"
-          maxLength={50}
-          autoCapitalize="none"
-          spellCheck={false}
-          aria-invalid={state.errors?.slug ? true : undefined}
-          aria-describedby={state.errors?.slug ? "slug-error" : "slug-hint"}
-          className={fieldClass(Boolean(state.errors?.slug))}
-        />
-      </Field>
-
       <Field id="city" label={t.city} error={state.errors?.city}>
         <input id="city" name="city" maxLength={80} className={fieldClass(Boolean(state.errors?.city))} />
+      </Field>
+
+      <Field id="address" label={t.address} hint={t.addressHint} error={state.errors?.address}>
+        <input
+          id="address"
+          name="address"
+          maxLength={200}
+          autoComplete="street-address"
+          placeholder={t.addressPlaceholder}
+          aria-invalid={state.errors?.address ? true : undefined}
+          aria-describedby={state.errors?.address ? "address-error" : "address-hint"}
+          className={fieldClass(Boolean(state.errors?.address))}
+        />
       </Field>
 
       <Field id="description" label={t.description} error={state.errors?.description}>

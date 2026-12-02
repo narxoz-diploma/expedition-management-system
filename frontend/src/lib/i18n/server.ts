@@ -1,7 +1,8 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 
-import { DEFAULT_LOCALE, isLocale, LOCALE_HEADER, LOCALES, type Locale } from "./locales";
+import { getDictionary } from "./dictionary";
+import { DEFAULT_LOCALE, isLocale, LOCALE_HEADER, LOCALES, localizeHref, type Locale } from "./locales";
 
 /**
  * Язык текущего запроса — для серверных компонентов.
@@ -32,4 +33,17 @@ export function revalidateLocalized(path: string, type?: "layout" | "page"): voi
   for (const locale of LOCALES) {
     revalidatePath(path === "/" ? `/${locale}` : `/${locale}${path}`, type);
   }
+}
+
+/**
+ * Адрес на языке запроса - для redirect() на сервере. Без него редирект из
+ * server action или страницы уводил английского пользователя на русскую.
+ */
+export async function localized(path: string): Promise<string> {
+  return localizeHref(path, await getLocale());
+}
+
+/** Тексты server actions лидера на языке запроса. */
+export async function actionText() {
+  return getDictionary(await getLocale()).admin.actions;
 }

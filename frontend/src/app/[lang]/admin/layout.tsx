@@ -1,5 +1,7 @@
 import { AdminNav } from "@/components/admin-nav";
 import { SiteHeader } from "@/components/site-header";
+import { getDictionary } from "@/lib/i18n/dictionary";
+import { getLocale } from "@/lib/i18n/server";
 import { getCurrentProfile } from "@/lib/profile";
 
 export const metadata = {
@@ -18,7 +20,7 @@ export default async function AdminLayout({
   //
   // Настоящая защита данных всё равно ниже, в политиках RLS: страница без
   // прав не получит из базы ничего, даже если отрисуется.
-  const profile = await getCurrentProfile();
+  const [profile, locale] = await Promise.all([getCurrentProfile(), getLocale()]);
   const isStaff = profile?.role === "leader" || profile?.role === "admin";
 
   return (
@@ -31,7 +33,7 @@ export default async function AdminLayout({
           components/admin-nav.tsx. */}
       {isStaff && (
         <div className="border-b border-line bg-surface">
-          <AdminNav isAdmin={profile.role === "admin"} />
+          <AdminNav isAdmin={profile.role === "admin"} t={getDictionary(locale).admin.nav} />
         </div>
       )}
 

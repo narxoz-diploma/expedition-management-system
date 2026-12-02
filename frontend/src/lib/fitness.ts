@@ -19,14 +19,3 @@ export const FITNESS_LEVELS = [
   { value: 2, label: "Пройду 10 км по холмам — устану, но дойду" },
   { value: 3, label: "Регулярно хожу или бегаю, 15–20 км не проблема" },
 ] as const;
-
-/** Коротко — для строки в составе группы, где места на фразу нет. */
-const SHORT: Record<number, string> = {
-  1: "быстро устаёт",
-  2: "10 км по холмам",
-  3: "ходит или бегает регулярно",
-};
-
-export function fitnessShort(level: number | null): string | null {
-  return level === null ? null : (SHORT[level] ?? null);
-}

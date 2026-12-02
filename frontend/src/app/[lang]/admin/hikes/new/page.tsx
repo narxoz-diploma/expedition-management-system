@@ -2,8 +2,12 @@ import { BackLink } from "@/components/back-link";
 import { HikeForm } from "@/components/hike-form";
 import { requireStaffPage } from "@/lib/auth-guards";
 import { utcIsoToClubLocal } from "@/lib/hikes/datetime";
+import { getDictionary } from "@/lib/i18n/dictionary";
+import { getLocale } from "@/lib/i18n/server";
 
-export const metadata = { title: "Новый поход" };
+export async function generateMetadata() {
+  return { title: getDictionary(await getLocale()).admin.editHike.newTitle };
+}
 
 /** Ближайшая суббота, 07:00 — типичный выход клуба. Лидеру остаётся поправить. */
 function defaultStart(): string {
@@ -16,12 +20,14 @@ function defaultStart(): string {
 export default async function NewHikePage() {
   // См. комментарий в /admin/hikes: layout не останавливает рендер страницы.
   await requireStaffPage("/admin/hikes/new");
+  const dict = getDictionary(await getLocale());
+  const t = dict.admin;
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-10">
-      <BackLink href="/admin/hikes">Походы</BackLink>
+      <BackLink href="/admin/hikes">{t.hikesList.title}</BackLink>
 
-      <h1 className="mt-6 text-2xl font-bold">Новый поход</h1>
+      <h1 className="mt-6 text-2xl font-bold">{t.editHike.newTitle}</h1>
 
       <HikeForm
         hike={null}
@@ -30,6 +36,9 @@ export default async function NewHikePage() {
         registrationClosesAtLocal=""
         meetingPoint=""
         meetingPointUrl=""
+        t={t.hikeForm}
+        common={t.common}
+        categories={dict.categories}
       />
     </main>
   );

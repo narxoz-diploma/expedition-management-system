@@ -5,8 +5,8 @@ import { useActionState } from "react";
 import { saveHike, type HikeFormState } from "@/app/actions/hikes";
 import { buttonClass, calloutClass, cardClass, fieldClass } from "@/components/ui";
 import { submitKeepingValues } from "@/lib/form-submit";
-import { CATEGORY_LABELS } from "@/lib/hikes/format";
 import type { Hike } from "@/lib/hikes/types";
+import type { Dictionary } from "@/lib/i18n/dictionary";
 import { formatRoutePoint } from "@/lib/weather/coords";
 
 const EMPTY: HikeFormState = {};
@@ -18,6 +18,9 @@ export function HikeForm({
   registrationClosesAtLocal,
   meetingPoint,
   meetingPointUrl,
+  t,
+  common,
+  categories,
 }: {
   hike: Hike | null;
   startsAtLocal: string;
@@ -29,6 +32,10 @@ export function HikeForm({
    */
   meetingPoint: string;
   meetingPointUrl: string;
+  /** Куски словаря пропсом: компонент клиентский. */
+  t: Dictionary["admin"]["hikeForm"];
+  common: Dictionary["admin"]["common"];
+  categories: Dictionary["categories"];
 }) {
   const [state, formAction, pending] = useActionState(
     saveHike.bind(null, hike?.id ?? null),
@@ -53,23 +60,23 @@ export function HikeForm({
           больше читалась, чем заполнялась (проход по экранам, 13 сентября
           2026). «Открыт для новичков» — в первом блоке, рядом с категорией:
           это решение о том, кто может пойти, а не приписка в конце формы. */}
-      <FormSection title="Что за поход">
-        <Field label="Название" name="title" error={err("title")} required>
+      <FormSection title={t.sectionWhat}>
+        <Field label={t.title} name="title" error={err("title")} required>
           <input
             id="title"
             name="title"
             required
             defaultValue={hike?.title ?? ""}
-            placeholder="Кок Жайляу"
+            placeholder={t.titlePlaceholder}
             className={inputClass(err("title"))}
           />
         </Field>
 
         <Field
-          label="Маршрут"
+          label={t.route}
           name="routeName"
           error={err("routeName")}
-          hint="Если отличается от названия. Показывается крупно на карточке."
+          hint={t.routeHint}
         >
           <input
             id="routeName"
@@ -80,10 +87,10 @@ export function HikeForm({
         </Field>
 
         <Field
-          label="Коротко о походе"
+          label={t.summary}
           name="summary"
           error={err("summary")}
-          hint="Одна-две фразы. Их видно в описании ссылки, когда её кидают в чат."
+          hint={t.summaryHint}
         >
           <textarea
             id="summary"
@@ -95,7 +102,7 @@ export function HikeForm({
         </Field>
 
         <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
-          <Field label="Категория" name="category" error={err("category")} required>
+          <Field label={t.category} name="category" error={err("category")} required>
             <select
               id="category"
               name="category"
@@ -104,17 +111,17 @@ export function HikeForm({
             >
               {([1, 2, 3, 4, 5] as const).map((n) => (
                 <option key={n} value={n}>
-                  {n} — {CATEGORY_LABELS[n]}
+                  {n} - {categories[n]}
                 </option>
               ))}
             </select>
           </Field>
 
           <Field
-            label="Мест"
+            label={t.capacity}
             name="capacity"
             error={err("capacity")}
-            hint="Для участников. Лидеры идут сверх этого числа."
+            hint={t.capacityHint}
             required
           >
             <input
@@ -139,16 +146,13 @@ export function HikeForm({
             className="mt-1 size-5 accent-[var(--color-accent-500)]"
           />
           <span>
-            <span className="font-medium text-fg">Открыт для новичков</span>
-            <span className="mt-1 block text-sm text-fg-muted">
-              Без этой галочки записаться смогут только подтверждённые участники
-              клуба. Для первого похода новичка она обязательна.
-            </span>
+            <span className="font-medium text-fg">{t.newcomers}</span>
+            <span className="mt-1 block text-sm text-fg-muted">{t.newcomersHint}</span>
           </span>
         </label>
 
         <div className="grid grid-cols-3 gap-4">
-          <Field label="Км" name="distanceKm" error={err("distanceKm")}>
+          <Field label={t.km} name="distanceKm" error={err("distanceKm")}>
             <input
               id="distanceKm"
               name="distanceKm"
@@ -161,7 +165,7 @@ export function HikeForm({
             />
           </Field>
 
-          <Field label="Набор, м" name="elevationGainM" error={err("elevationGainM")}>
+          <Field label={t.elevation} name="elevationGainM" error={err("elevationGainM")}>
             <input
               id="elevationGainM"
               name="elevationGainM"
@@ -173,7 +177,7 @@ export function HikeForm({
             />
           </Field>
 
-          <Field label="Часов" name="durationHours" error={err("durationHours")}>
+          <Field label={t.hours} name="durationHours" error={err("durationHours")}>
             <input
               id="durationHours"
               name="durationHours"
@@ -188,10 +192,10 @@ export function HikeForm({
         </div>
 
         <Field
-          label="Описание маршрута"
+          label={t.description}
           name="description"
           error={err("description")}
-          hint="Точки маршрута через тире — «Медеу – Шымбулак – Пик» — на странице станут схемой. Пояснения — отдельным абзацем ниже."
+          hint={t.descriptionHint}
         >
           <textarea
             id="description"
@@ -204,12 +208,12 @@ export function HikeForm({
 
       </FormSection>
 
-      <FormSection title="Когда и где">
+      <FormSection title={t.sectionWhen}>
         <Field
-          label="Выход"
+          label={t.startsAt}
           name="startsAtLocal"
           error={err("startsAtLocal")}
-          hint="Время местное, алматинское."
+          hint={t.startsAtHint}
           required
         >
           <input
@@ -223,25 +227,25 @@ export function HikeForm({
         </Field>
 
         <Field
-          label="Точка сбора"
+          label={t.meetingPoint}
           name="meetingPoint"
           error={err("meetingPoint")}
-          hint="Видна только записавшимся — на карточке похода вместо адреса стоит время выхода."
+          hint={t.meetingPointHint}
         >
           <input
             id="meetingPoint"
             name="meetingPoint"
             defaultValue={meetingPoint}
-            placeholder="у Атакента"
+            placeholder={t.meetingPointPlaceholder}
             className={inputClass(err("meetingPoint"))}
           />
         </Field>
 
         <Field
-          label="Ссылка на карту"
+          label={t.mapUrl}
           name="meetingPointUrl"
           error={err("meetingPointUrl")}
-          hint="2ГИС или Google Maps, целиком вместе с https://"
+          hint={t.mapUrlHint}
         >
           <input
             id="meetingPointUrl"
@@ -255,11 +259,11 @@ export function HikeForm({
 
       </FormSection>
 
-      <FormSection title="Запись">
+      <FormSection title={t.sectionSignup}>
         <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
           <Field
-            label="Запись с"
-            hint="Пусто — сразу после публикации."
+            label={t.opensAt}
+            hint={t.opensAtHint}
             name="registrationOpensAtLocal"
             error={err("registrationOpensAtLocal")}
           >
@@ -273,8 +277,8 @@ export function HikeForm({
           </Field>
 
           <Field
-            label="Запись до"
-            hint="Пусто — до самого выхода."
+            label={t.closesAt}
+            hint={t.closesAtHint}
             name="registrationClosesAtLocal"
             error={err("registrationClosesAtLocal")}
           >
@@ -291,16 +295,16 @@ export function HikeForm({
       </FormSection>
 
       <FormSection
-        title="Погода на маршруте"
-        hint="Необязательно. Без координат прогноза на странице похода не будет."
+        title={t.sectionWeather}
+        hint={t.weatherHint}
       >
         {/* Точка маршрута, а не сбора: сбор в городе, на 800 м, и прогноз по
             нему покажет городскую погоду вместо горной. */}
         <Field
-          label="Координаты маршрута"
+          label={t.routePoint}
           name="routePoint"
           error={err("routePoint")}
-          hint="Для прогноза погоды. На телефоне задержи палец на точке в Google Maps и скопируй числа. На компьютере — правой кнопкой по карте: координаты стоят первой строкой в меню, нажатие копирует их."
+          hint={t.routePointHint}
         >
           <input
             id="routePoint"
@@ -317,10 +321,10 @@ export function HikeForm({
         </Field>
 
         <Field
-          label="Высота маршрута, м"
+          label={t.altitude}
           name="routeAltitudeM"
           error={err("routeAltitudeM")}
-          hint="Самая высокая точка, куда идём. Из набора её не вывести, а без неё прогноз бесполезен."
+          hint={t.altitudeHint}
         >
           <input
             id="routeAltitudeM"
@@ -336,9 +340,9 @@ export function HikeForm({
 
       </FormSection>
 
-      <FormSection title="Расходы">
+      <FormSection title={t.sectionCost}>
         <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
-          <Field label="Расходы, ₸" name="costAmount" error={err("costAmount")}>
+          <Field label={t.cost} name="costAmount" error={err("costAmount")}>
             <input
               id="costAmount"
               name="costAmount"
@@ -350,12 +354,12 @@ export function HikeForm({
             />
           </Field>
 
-          <Field label="За что" name="costNote" error={err("costNote")}>
+          <Field label={t.costNote} name="costNote" error={err("costNote")}>
             <input
               id="costNote"
               name="costNote"
               defaultValue={hike?.costNote ?? ""}
-              placeholder="вход в парк и такси"
+              placeholder={t.costNotePlaceholder}
               className={inputClass(err("costNote"))}
             />
           </Field>
@@ -368,14 +372,11 @@ export function HikeForm({
         disabled={pending}
         className={buttonClass({ variant: "primary", block: true })}
       >
-        {pending ? "Сохраняем…" : hike ? "Сохранить" : "Создать черновик"}
+        {pending ? common.saving : hike ? common.save : t.createDraft}
       </button>
 
       {!hike && (
-        <p className="text-sm text-fg-muted">
-          Поход создаётся черновиком. Участники увидят его только после
-          публикации — до этого можно спокойно править.
-        </p>
+        <p className="text-sm text-fg-muted">{t.draftNote}</p>
       )}
     </form>
   );

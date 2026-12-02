@@ -18,7 +18,6 @@ export type DbErrorCode =
   | "PROFILE_INCOMPLETE"
   | "MEMBERS_ONLY"
   | "BANNED"
-  | "ALUMNI_NEEDS_MANUAL_APPROVAL"
   | "ALREADY_REGISTERED"
   | "NOT_REGISTERED"
   | "USER_NOT_FOUND"
@@ -44,8 +43,6 @@ const RU: Record<DbErrorCode, string> = {
   // Без слова «забанен» и без причины: экран видят с чужого телефона, а
   // публичное клеймо тут лишнее. Причина хранится для клуба, не для показа.
   BANNED: "Запись на походы сейчас закрыта. Напиши лидеру клуба.",
-  ALUMNI_NEEDS_MANUAL_APPROVAL:
-    "Ты в статусе выпускника — напиши лидеру, он запишет тебя вручную.",
   ALREADY_REGISTERED: "Ты уже записан на этот поход.",
   NOT_REGISTERED: "Ты не записан на этот поход.",
   NO_FREE_SPOT: "Свободных мест нет. Чтобы взять ещё человека, подними вместимость в правке похода.",
@@ -72,8 +69,6 @@ const EN: Record<DbErrorCode, string> = {
   MEMBERS_ONLY:
     "This hike is for club members only. Start with a hike marked “open to newcomers”.",
   BANNED: "Sign-ups are closed for you right now. Message a club leader.",
-  ALUMNI_NEEDS_MANUAL_APPROVAL:
-    "You have alumni status — message a leader and they'll sign you up manually.",
   ALREADY_REGISTERED: "You're already signed up for this hike.",
   NOT_REGISTERED: "You're not signed up for this hike.",
   NO_FREE_SPOT: "No free spots. To take one more person, raise the capacity in the hike editor.",
@@ -100,8 +95,6 @@ const KK: Record<DbErrorCode, string> = {
   MEMBERS_ONLY:
     "Бұл жорық тек клуб мүшелеріне арналған. «Жаңадан келгендерге болады» белгісі бар жорықтан баста.",
   BANNED: "Жорықтарға жазылу қазір жабық. Клуб жетекшісіне жаз.",
-  ALUMNI_NEEDS_MANUAL_APPROVAL:
-    "Сен түлек мәртебесіндесің — жетекшіге жаз, ол сені қолмен жазады.",
   ALREADY_REGISTERED: "Сен бұл жорыққа жазылғансың.",
   NOT_REGISTERED: "Сен бұл жорыққа жазылмағансың.",
   NO_FREE_SPOT: "Бос орын жоқ. Тағы біреуді алу үшін жорықты өңдеуде орын санын көбейт.",

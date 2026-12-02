@@ -12,6 +12,8 @@ const entry = (over: Partial<RosterEntry> = {}): RosterEntry => ({
   userId: "u1",
   fullName: "Алия Первая",
   phone: "+77012345678",
+  occupation: "student",
+  institution: "Narxoz",
   studyYear: 2,
   ageOnHike: 20,
   isMinor: false,
@@ -97,15 +99,15 @@ describe("выгрузка списка группы", () => {
     assert.equal(row[7].value, "пришёл");
   });
 
-  it("курс приезжает строкой, хотя в базе он число", () => {
+  it("курс приезжает строкой вместе с местом учёбы, хотя в базе он число", () => {
     const [, row] = buildParticipantsSheet([entry({ studyYear: 2 })]);
-    assert.equal(row[3].value, "2");
+    assert.equal(row[3].value, "2 курс, Narxoz");
     assert.equal(typeof row[3].value, "string");
   });
 
   it("пустые значения не превращаются в null или undefined", () => {
     const [, row] = buildParticipantsSheet([
-      entry({ studyYear: null, ageOnHike: null, phone: null }),
+      entry({ occupation: null, institution: null, studyYear: null, ageOnHike: null, phone: null }),
     ]);
     for (const cell of row) {
       assert.ok(

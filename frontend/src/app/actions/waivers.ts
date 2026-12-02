@@ -6,7 +6,7 @@ import { api, currentOrgSlug, orgPath } from "@/lib/api/server";
 import { WAIVER_FORMS_TAG } from "@/lib/cache-tags";
 import { dbErrorMessage } from "@/lib/db-errors";
 import type { WaiverKind } from "@/lib/hikes/waiver";
-import { revalidateLocalized } from "@/lib/i18n/server";
+import { actionText, getLocale, revalidateLocalized } from "@/lib/i18n/server";
 
 export type WaiverActionState = { message?: string; ok?: boolean };
 
@@ -16,12 +16,12 @@ export type WaiverActionState = { message?: string; ok?: boolean };
  */
 export async function uploadWaiverForm(kind: WaiverKind, form: FormData): Promise<WaiverActionState> {
   const org = await currentOrgSlug();
-  if (!org) return { message: "Сначала выбери организацию" };
+  if (!org) return { message: (await actionText()).chooseOrg };
   try {
     await api(orgPath(org, `/waivers/${kind}`), { method: "PUT", form });
   } catch (error) {
     console.error("Не удалось загрузить бланк расписки", error);
-    return { message: dbErrorMessage(error) };
+    return { message: dbErrorMessage(error, await getLocale()) };
   }
   refresh();
   return { ok: true };
@@ -29,12 +29,12 @@ export async function uploadWaiverForm(kind: WaiverKind, form: FormData): Promis
 
 export async function removeWaiverForm(kind: WaiverKind): Promise<WaiverActionState> {
   const org = await currentOrgSlug();
-  if (!org) return { message: "Сначала выбери организацию" };
+  if (!org) return { message: (await actionText()).chooseOrg };
   try {
     await api(orgPath(org, `/waivers/${kind}`), { method: "DELETE" });
   } catch (error) {
     console.error("Не удалось убрать бланк расписки", error);
-    return { message: "Не получилось убрать бланк" };
+    return { message: (await actionText()).waiverRemoveFailed };
   }
   refresh();
   return { ok: true };

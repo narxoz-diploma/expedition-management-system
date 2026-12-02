@@ -5,6 +5,8 @@ import { useState, useTransition } from "react";
 import { deleteAccountByAdmin } from "@/app/actions/account";
 import { removeMember } from "@/app/actions/orgs";
 import { buttonClass } from "@/components/ui";
+import type { Dictionary } from "@/lib/i18n/dictionary";
+import { fill } from "@/lib/i18n/fill";
 
 /**
  * Удаление по сроку хранения. Два шага: откатить нечего.
@@ -16,10 +18,14 @@ export function DeleteProfileButton({
   userId,
   name,
   scope,
+  t,
+  common,
 }: {
   userId: string;
   name: string;
   scope: "account" | "organization";
+  t: Dictionary["admin"]["people"];
+  common: Dictionary["admin"]["common"];
 }) {
   const wholeAccount = scope === "account";
   const [confirming, setConfirming] = useState(false);
@@ -30,7 +36,7 @@ export function DeleteProfileButton({
     setError(null);
     startTransition(async () => {
       const r = wholeAccount ? await deleteAccountByAdmin(userId) : await removeMember(userId);
-      if (!r.ok) setError(r.message ?? "Не получилось");
+      if (!r.ok) setError(r.message ?? common.failed);
     });
   }
 
@@ -42,7 +48,7 @@ export function DeleteProfileButton({
         onClick={() => setConfirming(true)}
         className={buttonClass({ variant: "danger", size: "sm" })}
       >
-        {wholeAccount ? "Удалить данные" : "Убрать из организации"}
+        {wholeAccount ? t.deleteData : t.removeFromOrg}
       </button>
     );
   }
@@ -50,9 +56,7 @@ export function DeleteProfileButton({
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm text-fg-muted">
-        {wholeAccount
-          ? `Стереть все данные — ${name}? Вернуть будет нечем.`
-          : `Убрать ${name} из организации? Записи на будущие события останутся.`}
+        {fill(wholeAccount ? t.deleteQuestion : t.removeQuestion, { name })}
       </p>
       {error && (
         <p role="alert" className="text-sm text-danger">
@@ -66,14 +70,14 @@ export function DeleteProfileButton({
           onClick={remove}
           className={buttonClass({ variant: "danger", size: "sm" })}
         >
-          {pending ? "Удаляем…" : wholeAccount ? "Да, стереть" : "Да, убрать"}
+          {pending ? t.deleting : wholeAccount ? t.deleteYes : t.removeYes}
         </button>
         <button
           type="button"
           onClick={() => setConfirming(false)}
           className={buttonClass({ variant: "ghost", size: "sm" })}
         >
-          Отмена
+          {common.cancel}
         </button>
       </div>
     </div>
