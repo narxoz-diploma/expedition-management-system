@@ -1,154 +1,158 @@
-# Expeditions: платформа для клубов и организаторов походов
+# Expeditions: a platform for hiking clubs and tour organizers
 
-Full Stack проект: веб-платформа, где клубы и организаторы походов и туров
-заводят свою организацию, публикуют события и ведут запись участников с
-листом ожидания, явкой и отметками за неявку.
+A Full Stack web application where hiking clubs and tour organizers create
+their own organization, publish events and run sign-ups with a waitlist,
+attendance tracking and strikes for late cancellations and no-shows.
 
-- **Команда:** индивидуальный проект, автор - Андрей.
-- **Курс:** Full Stack Development, Narxoz University.
-- **Запуск:** локально, одной командой через Docker Compose (раздел «Запуск»).
+- **Team:** individual project, author: Andrey.
+- **Course:** Full Stack Development, Narxoz University.
+- **Deployment:** local, one command with Docker Compose (see "Running locally").
 
-Проект вырос из сайта студенческого горного клуба Step Up, который полгода
-работал на Supabase с живыми участниками. Для этой работы бэкэнд переписан на
-Go, а фронт клуба переведён на новый API и расширен до многих организаций.
-Прежнее описание клуба лежит в [docs/STEPUP.md](docs/STEPUP.md).
+The project grew out of the website of Step Up, a student mountain club,
+which ran on Supabase with real members for half a year. For this project
+the backend was rewritten in Go, and the club frontend was moved to the new
+API and extended to many organizations. The original club notes are kept in
+[docs/STEPUP.md](docs/STEPUP.md) (in Russian).
 
-## Проблема и пользователи
+## Problem and target users
 
-Клубы и турорганизаторы ведут запись в мессенджерах и таблицах. На
-популярный выход места разбирают за минуты, потом половина отменяется
-накануне, очередь двигают руками, лидер на маршруте не знает, кому звонить
-при ЧП. Платформа решает это одним местом для записи с честной очередью и
-правилами.
+Clubs and tour organizers run sign-ups in messengers and spreadsheets. Spots
+for a popular trip are gone in minutes, then half of the group cancels the
+night before, the waitlist is moved by hand, and the leader on the trail does
+not know whom to call in an emergency. The platform puts sign-ups in one place
+with a fair waitlist and clear rules.
 
-| Кто | Что делает |
+| Who | What they do |
 |---|---|
-| Гость | Смотрит организации и события, регистрируется |
-| Участник | Заполняет анкету и контакт на случай ЧП, записывается, отменяет запись, отмечает снаряжение |
-| Лидер организации | Создаёт и публикует события, видит состав с контактами, отмечает явку, ведёт очередь |
-| Админ организации | Всё, что лидер, плюс участники, роли, приём в организацию, бланки расписок |
-| Админ платформы | Управляет пользователями платформы и их ролями, удаляет аккаунты |
+| Guest | Browses organizations and events, signs up for an account |
+| Participant | Fills in the profile and an emergency contact, joins and leaves events, marks their gear |
+| Organization leader | Creates and publishes events, sees the roster with contacts, marks attendance, manages the waitlist |
+| Organization admin | Everything a leader does, plus members, roles, admission and waiver forms |
+| Platform admin | Manages platform users and their roles, deletes accounts |
 
-## Цель и задачи
+## Aim and objectives
 
-Цель - рабочая система записи на события, которой можно пользоваться без
-ручного учёта. Задачи:
+The aim is a working sign-up system that removes manual bookkeeping. Objectives:
 
-1. Регистрация, вход по паролю, токены с обновлением.
-2. Организации с ролями внутри каждой.
-3. События с полным CRUD, публикацией и отменой.
-4. Запись без перебора мест при одновременных нажатиях, очередь, рубеж отмены.
-5. Явка в две фазы и отметки за позднюю отмену и неявку по правилам организации.
-6. Файлы: фото событий, аватары, бланки расписок.
-7. Тесты всех уровней и запуск одной командой.
+1. Registration, password sign-in, tokens with refresh.
+2. Organizations with roles inside each one.
+3. Events with full CRUD, publishing and cancellation.
+4. Sign-up without overbooking under concurrent clicks, a waitlist, a cancellation cutoff.
+5. Two-phase attendance and strikes for late cancellations and no-shows, configured per organization.
+6. Files: event photos, avatars, waiver forms.
+7. Tests on every level and a one-command launch.
 
-## Требования
+## Requirements
 
-### Функциональные
+### Functional
 
-| ID | Требование курса | Где реализовано |
+| ID | Course requirement | Where it is implemented |
 |---|---|---|
-| F1 | Регистрация, вход, выход | `/login`, `/auth/register`, `/auth/login`, `/auth/logout`, обновление токена `/auth/refresh` |
-| F2 | Минимум две роли | Роль платформы `user` / `admin` и роль в организации `participant` / `leader` / `admin` |
-| F3 | CRUD главной сущности | События: создание, просмотр, правка, удаление черновика, публикация и отмена |
-| F4 | Связанные данные | Организация → события → записи → явка, пользователь → членство в организациях |
-| F5 | Поиск, фильтры, пагинация | Каталог организаций с поиском и страницами, `/api/v1/events` с фильтрами, сортировкой и страницами, справочник участников с фильтрами |
-| F6 | Проверка на клиенте и сервере | Zod и атрибуты полей на фронте, проверка в сервисах Go с ошибками по полям |
-| F7 | Состояния интерфейса | Загрузка (`loading.tsx`, `aria-busy`), успех, пусто, ошибки валидации и API, общая страница ошибки |
-| F8 | Администрирование | Раздел управления организацией и раздел пользователей платформы `/admin/users` |
+| F1 | Registration, login, logout | `/login`, `/auth/register`, `/auth/login`, `/auth/logout`, token refresh `/auth/refresh` |
+| F2 | At least two roles | Platform role `user` / `admin` and organization role `participant` / `leader` / `admin` |
+| F3 | CRUD for the main entity | Events: create, read, update, delete a draft, publish and cancel |
+| F4 | Related data | Organization → events → registrations → attendance, user → memberships in organizations |
+| F5 | Search, filtering, pagination | Organization catalog with search and pages, `/api/v1/events` with filters, sorting and pages, member directory with filters |
+| F6 | Client and server validation | Zod and input attributes on the frontend, validation in Go services with per-field errors |
+| F7 | Interface states | Loading (`loading.tsx`, `aria-busy`), success, empty, validation and API errors, a shared error page |
+| F8 | Administration | Organization management section and the platform users section `/admin/users` |
 
-### Нефункциональные
+### Non-functional
 
-- Пароли только хешем bcrypt, refresh-токены только хешем SHA-256.
-- Access-токен живёт 15 минут, refresh 7 дней и меняется при каждом обновлении.
-  Повтор отозванного refresh гасит все сессии пользователя.
-- Токены хранятся в httpOnly-куках: браузерный JS их не видит.
-- Ошибки API одного формата, без внутренних подробностей.
-- Запросы к базе только через GORM с параметрами, без склейки SQL.
-- Схема меняется только миграциями, данные для показа отдельным seed.
-- Телефоны, контакты ЧП, токены и пароли не пишутся в логи.
-- Интерфейс работает на телефоне, есть светлая и тёмная тема, три языка.
+- Passwords are stored only as bcrypt hashes, refresh tokens only as SHA-256 hashes.
+- The access token lives 15 minutes, the refresh token 7 days and is rotated
+  on every refresh. Reusing a revoked refresh token signs the user out of all sessions.
+- Tokens live in httpOnly cookies, so browser JavaScript cannot read them.
+- API errors share one format and expose no internal details.
+- Database access goes only through GORM with parameters, no SQL string concatenation.
+- The schema changes only through migrations, demo data comes from a separate seed.
+- Phone numbers, emergency contacts, tokens and passwords never reach the logs.
+- The interface works on phones, has light and dark themes and three languages
+  (Russian, English, Kazakh).
 
-## Основные сценарии
+## Main use cases
 
-1. **Новичок.** Регистрируется, выбирает организацию в каталоге, заполняет
-   анкету с контактом на случай ЧП и записывается на открытое для новичков
-   событие. Видит место сбора, которое скрыто от незаписанных.
-2. **Лидер.** Создаёт черновик события, публикует его, следит за составом и
-   очередью, накануне собирает чат, в день выхода отмечает явку.
-3. **Очередь.** Мест нет - человек встаёт в лист ожидания. Кто-то отменил
-   запись до рубежа - первый в очереди получает место сам. После закрытия
-   записи очередь стоит, и лидер берёт из неё руками.
-4. **Отметки.** Поздняя отмена и неявка дают отметки с весами из настроек
-   организации. Набравший порог получает только очередь, пока отметки не
-   истекут или лидер не снимет их по уважительной причине.
-5. **Админ.** Принимает людей по заявке, коду или списку номеров, назначает
-   лидеров, блокирует нарушителей.
+1. **Newcomer.** Signs up, picks an organization in the catalog, fills in the
+   profile with an emergency contact and joins an event open to newcomers.
+   Sees the meeting point, which is hidden from people who are not registered.
+2. **Leader.** Creates a draft event, publishes it, follows the roster and the
+   waitlist, gathers the group chat the day before and marks attendance on
+   the day of the trip.
+3. **Waitlist.** When the event is full, a person joins the waitlist. If
+   someone cancels before the cutoff, the first person in the queue gets the
+   spot automatically. After registration closes the queue freezes, and the
+   leader takes people from it by hand.
+4. **Strikes.** A late cancellation and a no-show give strikes with weights
+   from the organization settings. A person who reaches the threshold can only
+   join the waitlist until the strikes expire or a leader excuses them.
+5. **Admin.** Accepts people by request, invite code or a list of phone
+   numbers, appoints leaders, bans rule breakers.
 
-## Технологии
+## Technologies
 
-| Часть | Выбор | Почему |
+| Part | Choice | Why |
 |---|---|---|
-| Бэкэнд | Go 1.27, Gin | Стек стажировки по Go; Gin - самый распространённый веб-фреймворк Go |
-| Доступ к базе | GORM, Goose | ORM с параметризованными запросами; миграции SQL-файлами, встроены в бинарник |
-| База | PostgreSQL 17 | Транзакции и блокировка строк для записи без перебора мест |
-| Файлы | MinIO (S3) | S3-совместимое хранилище, поднимается в Docker рядом с базой |
-| Аутентификация | JWT (golang-jwt), bcrypt | Свой вход для этой версии; в дипломе - Keycloak |
-| Документация API | swaggo, Swagger UI | Описание генерируется из комментариев к хендлерам |
-| Логи | logrus | Уровни ERROR, INFO, DEBUG, JSON в контейнере |
-| Тесты бэкэнда | Testify, Mockery, testcontainers-go | Моки репозиториев для сервисов, настоящий Postgres для интеграционных |
-| Фронт | Next.js 16, React 19, Tailwind, Zod | Готовый фронт Step Up, переведённый на новый API |
-| E2E | Playwright | Сценарий пользователя в настоящем браузере |
-| Инфраструктура | Docker, Docker Compose | Вся система одной командой |
+| Backend | Go 1.27, Gin | The stack of the Go internship; Gin is the most widely used Go web framework |
+| Database access | GORM, Goose | An ORM with parameterized queries; migrations as SQL files embedded into the binary |
+| Database | PostgreSQL 17 | Transactions and row locks for sign-ups without overbooking |
+| Files | MinIO (S3) | S3-compatible storage that runs in Docker next to the database |
+| Authentication | JWT (golang-jwt), bcrypt | Own sign-in for this version; Keycloak in the diploma version |
+| API documentation | swaggo, Swagger UI | Generated from handler annotations |
+| Logging | logrus | ERROR, INFO and DEBUG levels, JSON inside containers |
+| Backend tests | Testify, Mockery, testcontainers-go | Repository mocks for services, a real Postgres for integration tests |
+| Frontend | Next.js 16, React 19, Tailwind, Zod | The existing Step Up frontend moved to the new API |
+| E2E | Playwright | A user scenario in a real browser |
+| Infrastructure | Docker, Docker Compose | The whole system with one command |
 
-## Архитектура
+## Architecture
 
 ```mermaid
 flowchart LR
-  B[Браузер] -->|HTML, server actions| F[Next.js<br/>frontend :3000]
+  B[Browser] -->|HTML, server actions| F[Next.js<br/>frontend :3000]
   F -->|REST JSON + Bearer| A[Go API<br/>backend :8080]
   F -->|/media/*| A
   A -->|GORM| P[(PostgreSQL)]
   A -->|S3| M[(MinIO)]
 ```
 
-Браузер ходит только на фронт. Сервер Next берёт токен из httpOnly-куки и
-идёт в API; `proxy.ts` обновляет токен до рендера, если он истекает. Файлы
-отдаются через `/media`, поэтому адрес хранилища наружу не виден.
+The browser talks only to the frontend. The Next.js server reads the token from
+an httpOnly cookie and calls the API; `proxy.ts` refreshes the token before
+rendering when it is about to expire. Files are served through `/media`, so the
+storage address is never exposed.
 
-Бэкэнд слоистый, по схеме стажировки:
+The backend is layered, following the internship scheme:
 
 ```mermaid
 flowchart LR
-  H[handler<br/>Gin, DTO] --> S[service<br/>правила и права] --> R[repository<br/>GORM] --> D[(PostgreSQL)]
-  MW[middleware<br/>токен, ошибки, логи, CORS] --> H
+  H[handler<br/>Gin, DTO] --> S[service<br/>rules and permissions] --> R[repository<br/>GORM] --> D[(PostgreSQL)]
+  MW[middleware<br/>token, errors, logs, CORS] --> H
   S --> ST[storage<br/>MinIO]
 ```
 
-## Модули
+## Modules
 
-**Бэкэнд** (`backend/`):
+**Backend** (`backend/`):
 
-| Пакет | Что внутри |
+| Package | Contents |
 |---|---|
-| `cmd/api` | Точка входа: конфиг, миграции, seed, запуск сервера |
-| `internal/app` | Сборка приложения: репозитории, сервисы, роутер; её же берут тесты |
-| `internal/handler` | Хендлеры Gin и маршруты, описание для Swagger |
-| `internal/middleware` | id запроса, журнал, перехват паники, единые ошибки, проверка токена, CORS |
-| `internal/service` | Бизнес-правила: вход, профиль, организации, членство, события, запись, явка, отметки, файлы, снаряжение, админ платформы |
-| `internal/repository` | Запросы GORM, транзакции через контекст |
-| `internal/model` | Сущности и read-модели |
-| `internal/dto` | Тела запросов и ответов API |
-| `internal/auth` | bcrypt и JWT |
+| `cmd/api` | Entry point: config, migrations, seed, server start |
+| `internal/app` | Application wiring: repositories, services, router; the tests use the same wiring |
+| `internal/handler` | Gin handlers and routes, Swagger annotations |
+| `internal/middleware` | Request id, access log, panic recovery, unified errors, token check, CORS |
+| `internal/service` | Business rules: auth, profile, organizations, membership, events, registration, attendance, strikes, files, gear, platform admin |
+| `internal/repository` | GORM queries, transactions carried in the context |
+| `internal/model` | Entities and read models |
+| `internal/dto` | API request and response bodies |
+| `internal/auth` | bcrypt and JWT |
 | `internal/storage` | MinIO |
-| `migrations`, `seed` | Схема и демо-данные, goose |
-| `tests` | Интеграционные и API-тесты |
+| `migrations`, `seed` | Schema and demo data, goose |
+| `tests` | Integration and API tests |
 
-**Фронт** (`frontend/`): страницы в `src/app/[lang]`, серверные действия в
-`src/app/actions`, клиент API в `src/lib/api`, запросы в `src/lib`,
-компоненты в `src/components`, E2E в `e2e/`.
+**Frontend** (`frontend/`): pages in `src/app/[lang]`, server actions in
+`src/app/actions`, the API client in `src/lib/api`, data loading in `src/lib`,
+components in `src/components`, E2E tests in `e2e/`.
 
-## Модель данных
+## Data model
 
 ```mermaid
 erDiagram
@@ -221,42 +225,46 @@ erDiagram
   }
 ```
 
-Полная схема с ограничениями - в
+The full schema with all constraints is in
 [backend/migrations/00001_init.sql](backend/migrations/00001_init.sql).
-Ключевые решения:
+Key decisions:
 
-- Одна активная запись на человека и событие держится частичным уникальным
-  индексом, а не проверкой в коде.
-- Отметки не хранятся, а считаются из записей и явки при чтении: правило
-  поменяли - и все отметки сразу посчитаны по новому.
-- Статусы - `text` с `check`, их проще менять миграцией, чем enum.
+- One active registration per person and event is enforced by a partial
+  unique index, not by a check in code.
+- Strikes are not stored but computed from registrations and attendance on
+  read: when a rule changes, every strike is recalculated by the new rule at once.
+- Statuses are `text` with `check` constraints, which are easier to change in a
+  migration than enums.
 
 ## API
 
-Swagger UI: http://localhost:8080/swagger/index.html после запуска, файлы
-описания - [backend/docs/swagger.yaml](backend/docs/swagger.yaml).
+Swagger UI: http://localhost:8080/swagger/index.html after start, the
+specification files are in [backend/docs/swagger.yaml](backend/docs/swagger.yaml).
 
-Все ответы JSON. Ошибка всегда одного вида:
+All responses are JSON. An error always looks the same:
 
 ```json
 { "error": { "code": "MEMBERS_ONLY", "message": "Событие только для участников организации", "fields": {} } }
 ```
 
-| Группа | Основные маршруты |
+`code` is machine-readable, and the frontend translates it into the interface
+language. `message` is a readable fallback.
+
+| Group | Main routes |
 |---|---|
-| Вход | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `PUT /auth/password` |
-| Профиль | `GET /me`, `PUT /me/profile`, `PUT /me/avatar`, `GET /me/events`, `DELETE /me` |
-| Организации | `GET /orgs?q&limit&offset`, `POST /orgs`, `GET/PATCH/DELETE /orgs/{org}`, `/orgs/{org}/stats`, `/team` |
-| Членство | `/orgs/{org}/membership/request`, `/membership/code`, `/members/directory`, `/members/{id}/role`, `/ban` |
-| События | `GET /events?q&org&category&type&scope&limit&offset`, `POST /orgs/{org}/events`, `GET/PUT/DELETE /events/{id}`, `/publish`, `/cancel` |
-| Запись | `POST/DELETE /events/{id}/registration`, `/roster`, `/participants`, `/waitlist/{user}/take` |
-| Явка и отметки | `PUT /events/{id}/attendance/{user}`, `/attendance/complete-all`, `/excuses`, `/orgs/{org}/strikes` |
-| Файлы | `POST /events/{id}/photos`, `PUT /orgs/{org}/waivers/{kind}`, `GET /media/{key}` |
-| Админ платформы | `GET /admin/users`, `PUT /admin/users/{id}/role`, `DELETE /admin/users/{id}` |
+| Auth | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `PUT /auth/password` |
+| Profile | `GET /me`, `PUT /me/profile`, `PUT /me/avatar`, `GET /me/events`, `DELETE /me` |
+| Organizations | `GET /orgs?q&limit&offset`, `POST /orgs`, `GET/PATCH/DELETE /orgs/{org}`, `/orgs/{org}/stats`, `/team` |
+| Membership | `/orgs/{org}/membership/request`, `/membership/code`, `/members/directory`, `/members/{id}/role`, `/ban` |
+| Events | `GET /events?q&org&category&type&scope&limit&offset`, `POST /orgs/{org}/events`, `GET/PUT/DELETE /events/{id}`, `/publish`, `/cancel` |
+| Registration | `POST/DELETE /events/{id}/registration`, `/roster`, `/participants`, `/waitlist/{user}/take` |
+| Attendance and strikes | `PUT /events/{id}/attendance/{user}`, `/attendance/complete-all`, `/excuses`, `/orgs/{org}/strikes` |
+| Files | `POST /events/{id}/photos`, `PUT /orgs/{org}/waivers/{kind}`, `GET /media/{key}` |
+| Platform admin | `GET /admin/users`, `PUT /admin/users/{id}/role`, `DELETE /admin/users/{id}` |
 
-## Запуск
+## Running locally
 
-Нужны Docker с Docker Compose и OpenSSL.
+Requirements: Docker with Docker Compose and OpenSSL.
 
 ```bash
 ./scripts/init-env.sh
@@ -266,111 +274,113 @@ Swagger UI: http://localhost:8080/swagger/index.html после запуска, 
 docker compose up --build
 ```
 
-Первая команда создаёт `.env` со случайными секретами, вторая поднимает
-PostgreSQL, MinIO, бэкэнд и фронт. Бэкэнд при старте сам применяет миграции и
-демо-данные, бакет MinIO создаётся автоматически.
+The first command creates `.env` with random secrets, the second starts
+PostgreSQL, MinIO, the backend and the frontend. On start the backend applies
+migrations and demo data itself, and the MinIO bucket is created automatically.
 
-| Что | Адрес |
+| What | Address |
 |---|---|
-| Сайт | http://localhost:3000 |
+| Website | http://localhost:3000 |
 | API | http://localhost:8080/api/v1 |
 | Swagger | http://localhost:8080/swagger/index.html |
-| Консоль MinIO | http://localhost:9001 (логин `expedition`, пароль - `MINIO_PASSWORD` из `.env`) |
+| MinIO console | http://localhost:9001 (login `expedition`, password is `MINIO_PASSWORD` from `.env`) |
 
-Остановить: `docker compose down`. Стереть базу и файлы: `docker compose down -v`.
+Stop: `docker compose down`. Wipe the database and files: `docker compose down -v`.
 
-### Без Docker для фронта и бэкэнда
+### Without Docker for the frontend and backend
 
-Базу и MinIO всё равно удобнее держать в Docker: `docker compose up postgres minio`.
-Бэкэнд: скопировать `backend/.env.example` в `backend/.env`, заполнить
-секреты и выполнить `make run` в `backend/`. Фронт: Node 24, `npm ci` и
-`npm run dev` в `frontend/` с `API_URL=http://localhost:8080`.
+The database and MinIO are still easier to run in Docker: `docker compose up postgres minio`.
+Backend: copy `backend/.env.example` to `backend/.env`, fill in the secrets and
+run `make run` in `backend/`. Frontend: Node 24, `npm ci` and `npm run dev` in
+`frontend/` with `API_URL=http://localhost:8080`.
 
-## Переменные окружения
+## Environment variables
 
-Корневой `.env` для Docker Compose:
+Root `.env` for Docker Compose:
 
-| Переменная | Назначение |
+| Variable | Purpose |
 |---|---|
-| `POSTGRES_PASSWORD` | Пароль базы приложения |
-| `MINIO_PASSWORD` | Пароль MinIO |
-| `JWT_SECRET` | Ключ подписи токенов, не короче 32 символов |
+| `POSTGRES_PASSWORD` | Application database password |
+| `MINIO_PASSWORD` | MinIO password |
+| `JWT_SECRET` | Token signing key, at least 32 characters |
 
-Бэкэнд (`backend/.env.example`):
+Backend (`backend/.env.example`):
 
-| Переменная | Назначение | По умолчанию |
+| Variable | Purpose | Default |
 |---|---|---|
-| `HTTP_ADDR` | Адрес сервера | `:8080` |
-| `DATABASE_URL` | Строка подключения к PostgreSQL | обязательна |
-| `JWT_SECRET` | Ключ подписи токенов | обязательна |
-| `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL` | Сроки токенов | `15m`, `168h` |
-| `MIGRATE_ON_START`, `SEED_ON_START` | Применять миграции и демо-данные при старте | `true`, `false` |
-| `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET` | Хранилище файлов | бакет `media` |
-| `CORS_ORIGINS` | Разрешённые адреса фронта | `http://localhost:3000` |
-| `LOG_LEVEL`, `LOG_FORMAT` | Уровень и формат логов | `info`, `text` |
+| `HTTP_ADDR` | Server address | `:8080` |
+| `DATABASE_URL` | PostgreSQL connection string | required |
+| `JWT_SECRET` | Token signing key | required |
+| `ACCESS_TOKEN_TTL`, `REFRESH_TOKEN_TTL` | Token lifetimes | `15m`, `168h` |
+| `MIGRATE_ON_START`, `SEED_ON_START` | Apply migrations and demo data on start | `true`, `false` |
+| `MINIO_ENDPOINT`, `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY`, `MINIO_BUCKET` | File storage | bucket `media` |
+| `CORS_ORIGINS` | Allowed frontend origins | `http://localhost:3000` |
+| `LOG_LEVEL`, `LOG_FORMAT` | Log level and format | `info`, `text` |
 
-Фронт (`frontend/.env.example`): `API_URL` - адрес бэкэнда,
-`COOKIE_SECURE=true` - куки только по HTTPS.
+Frontend (`frontend/.env.example`): `API_URL` is the backend address,
+`COOKIE_SECURE=true` makes cookies HTTPS-only.
 
-## База данных и seed
+## Database and seed
 
-Схема - миграции goose в `backend/migrations`, демо-данные - в
-`backend/seed` со своей таблицей версий. В Docker оба применяются при старте
-бэкэнда. Вручную, из `backend/`:
+The schema is goose migrations in `backend/migrations`, the demo data lives in
+`backend/seed` with its own version table. In Docker both are applied when the
+backend starts. Manually, from `backend/`:
 
 ```bash
 MIGRATE_ON_START=true SEED_ON_START=true make run
 ```
 
-Демо-данные: две организации (студенческий клуб Step Up и турклуб Tau Trek),
-события в прошлом и будущем, записи, очередь, явка, отметки. Люди и телефоны
-вымышленные.
+Demo data: two organizations (the student club Step Up and the tour club Tau
+Trek), past and upcoming events, registrations, a waitlist, attendance and
+strikes. People and phone numbers are fictional.
 
-## Тесты
+## Tests
 
-| Вид | Что проверяет | Команда |
+| Type | What it checks | Command |
 |---|---|---|
-| Юнит, бэкэнд | Сервисы на моках репозиториев: запись, очередь, поздняя отмена, отметки, явка, членство, вход; токены, middleware | `cd backend && go test ./...` |
-| Интеграционные и API | Настоящий Postgres в Docker: регистрация, вход, refresh, права и роли, CRUD событий, запись, конкурентная запись 20 человек на 5 мест | `cd backend && make test-integration` |
-| Юнит, фронт | Чистая логика фронта: очередь в интерфейсе, явка, отметки, телефоны, форматирование | `cd frontend && npm test` |
-| E2E | Новичок регистрируется, выбирает организацию, заполняет анкету, записывается и отменяет запись; ошибка входа; поиск организаций | `cd frontend && npx playwright test` при запущенной системе |
+| Backend unit | Services on repository mocks: sign-up, waitlist, late cancellation, strikes, attendance, membership, auth; tokens and middleware | `cd backend && go test ./...` |
+| Integration and API | A real Postgres in Docker: registration, login, refresh, roles and permissions, event CRUD, sign-up, 20 concurrent sign-ups for 5 spots, phone list admission | `cd backend && make test-integration` |
+| Frontend unit | Pure frontend logic: sign-up states, attendance, strikes, phone numbers, formatting | `cd frontend && npm test` |
+| E2E | A newcomer signs up, picks an organization, fills in the profile, joins and leaves an event; a failed login; organization search | `cd frontend && npx playwright test` with the system running |
 
-Интеграционные тесты сами поднимают Postgres через testcontainers, нужен
-запущенный Docker. Тест конкурентности проверен на способность падать: без
-блокировки строки события на пять мест записывается десять человек.
+Integration tests start Postgres themselves through testcontainers, so Docker
+must be running. The concurrency test was checked to be able to fail: without
+the event row lock, ten people got five spots.
 
-Последний прогон: юнит-тесты бэкэнда и фронта (299) - зелёные,
-интеграционные - зелёные, E2E - 3 из 3.
+Latest run: backend unit tests and 299 frontend unit tests pass, integration
+tests pass, E2E 3 of 3.
 
-## Адрес
+## Address
 
-Проект разворачивается локально: http://localhost:3000 после
+The project is deployed locally: http://localhost:3000 after
 `docker compose up --build`.
 
-## Тестовые аккаунты
+## Test accounts
 
-Только для локального запуска, создаются seed-данными.
+For local use only, created by the seed data.
 
-| Роль | Почта | Пароль |
+| Role | Email | Password |
 |---|---|---|
-| Админ платформы и админ Step Up | `admin@expedition.kz` | `Admin2026!` |
-| Лидер Step Up | `leader@stepup.kz` | `Leader2026!` |
-| Участник Step Up | `member@stepup.kz` | `Member2026!` |
-| Гость без организации | `guest@example.kz` | `Guest2026!` |
-| Админ турклуба Tau Trek | `tau@example.kz` | `Leader2026!` |
+| Platform admin and Step Up admin | `admin@expedition.kz` | `Admin2026!` |
+| Step Up leader | `leader@stepup.kz` | `Leader2026!` |
+| Step Up participant | `member@stepup.kz` | `Member2026!` |
+| Guest without an organization | `guest@example.kz` | `Guest2026!` |
+| Tau Trek admin | `tau@example.kz` | `Leader2026!` |
 
-## Ограничения и что дальше
+## Known limitations and next steps
 
-- Вход только по почте и паролю. В дипломной версии - Keycloak с входом
-  через Google ([docs/BACKEND.md](docs/BACKEND.md)).
-- Нет сброса пароля по почте: в локальной версии некуда отправлять письма.
-- Официальные образы MinIO перестали публиковаться в конце 2025 года, в
-  compose стоит сборка Bitnami.
-- Текущая организация хранится в куке, а не в адресе страницы, поэтому
-  ссылка на страницу клуба ведёт в ту организацию, которую человек выбрал.
-- Экраны лидера только на русском, как было в Step Up.
+- Sign-in is by email and password only. The diploma version will use
+  Keycloak with Google sign-in ([docs/BACKEND.md](docs/BACKEND.md), in Russian).
+- No password reset by email: the local version has nowhere to send emails.
+- Official MinIO images stopped being published at the end of 2025, so the
+  compose file uses the Bitnami build of MinIO.
+- The current organization is kept in a cookie, not in the page address, so a
+  link to a club page opens the organization the person has selected.
+- The interface texts below the first screen of the landing page are still
+  written for a mountain club.
+- Leader screens are Russian only, as they were in Step Up.
 
-## Вклад
+## Contribution
 
-Индивидуальный проект: проектирование, бэкэнд, перенос фронта, тесты и
-документация - автор.
+Individual project: design, backend, frontend migration, tests and
+documentation were done by the author.
