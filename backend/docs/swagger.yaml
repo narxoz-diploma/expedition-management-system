@@ -1,0 +1,3277 @@
+basePath: /api/v1
+definitions:
+  dto.AdminUserDTO:
+    properties:
+      createdAt:
+        type: string
+      email:
+        type: string
+      fullName:
+        type: string
+      id:
+        type: string
+      organizations:
+        type: integer
+      platformRole:
+        type: string
+    type: object
+  dto.AdminUserPage:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.AdminUserDTO'
+        type: array
+      limit:
+        type: integer
+      offset:
+        type: integer
+      total:
+        type: integer
+    type: object
+  dto.AttendanceEntryDTO:
+    properties:
+      fullName:
+        type: string
+      result:
+        type: string
+      userId:
+        type: string
+    type: object
+  dto.AttendanceRequest:
+    properties:
+      result:
+        example: completed
+        type: string
+    required:
+    - result
+    type: object
+  dto.AvatarResponse:
+    properties:
+      avatarUrl:
+        type: string
+    type: object
+  dto.BanRequest:
+    properties:
+      reason:
+        type: string
+    type: object
+  dto.CancelEventRequest:
+    properties:
+      reason:
+        type: string
+    type: object
+  dto.ChangePasswordRequest:
+    properties:
+      currentPassword:
+        type: string
+      newPassword:
+        type: string
+    required:
+    - currentPassword
+    - newPassword
+    type: object
+  dto.ChatStatusRequest:
+    properties:
+      status:
+        example: added
+        type: string
+    type: object
+  dto.CodeRequest:
+    properties:
+      code:
+        example: STEPUP-AUTUMN
+        type: string
+    required:
+    - code
+    type: object
+  dto.CountResponse:
+    properties:
+      count:
+        type: integer
+    type: object
+  dto.CreatedResponse:
+    properties:
+      id:
+        type: string
+      slug:
+        type: string
+    type: object
+  dto.DirectoryPersonDTO:
+    properties:
+      banned:
+        type: boolean
+      chatStatus:
+        type: string
+      fitnessLevel:
+        type: integer
+      fullName:
+        type: string
+      hikesCompleted:
+        type: integer
+      hikesLed:
+        type: integer
+      id:
+        type: string
+      lastHikeAt:
+        type: string
+      membershipStatus:
+        type: string
+      noShowCount:
+        type: integer
+      phone:
+        type: string
+      role:
+        type: string
+      studyYear:
+        type: integer
+      visitedPlaces:
+        type: string
+    type: object
+  dto.DirectoryResponse:
+    properties:
+      people:
+        items:
+          $ref: '#/definitions/dto.DirectoryPersonDTO'
+        type: array
+      truncated:
+        type: boolean
+    type: object
+  dto.EmergencyContactDTO:
+    properties:
+      fullName:
+        type: string
+      id:
+        type: string
+      isParent:
+        type: boolean
+      phone:
+        type: string
+      relation:
+        type: string
+    type: object
+  dto.ErrorBody:
+    properties:
+      code:
+        example: HIKE_NOT_FOUND
+        type: string
+      fields:
+        additionalProperties:
+          type: string
+        type: object
+      message:
+        example: Событие не найдено
+        type: string
+    type: object
+  dto.ErrorResponse:
+    properties:
+      error:
+        $ref: '#/definitions/dto.ErrorBody'
+    type: object
+  dto.EventDTO:
+    properties:
+      cancelledReason:
+        type: string
+      capacity:
+        example: 25
+        type: integer
+      category:
+        example: 2
+        type: integer
+      confirmedCount:
+        type: integer
+      costAmount:
+        type: integer
+      costNote:
+        type: string
+      coverThumbUrl:
+        type: string
+      coverUrl:
+        type: string
+      description:
+        type: string
+      distanceKm:
+        example: 14.5
+        type: number
+      durationHours:
+        example: 7
+        type: number
+      elevationGainM:
+        example: 900
+        type: integer
+      id:
+        type: string
+      leaderCount:
+        type: integer
+      leaderId:
+        type: string
+      openToNewcomers:
+        type: boolean
+      organizationId:
+        type: string
+      organizationName:
+        example: Step Up
+        type: string
+      organizationSlug:
+        example: step-up
+        type: string
+      registrationClosesAt:
+        type: string
+      registrationOpensAt:
+        type: string
+      routeAltitudeM:
+        type: integer
+      routeLat:
+        type: number
+      routeLon:
+        type: number
+      routeName:
+        type: string
+      slug:
+        example: kok-zhaylyau-2026-12-13
+        type: string
+      startsAt:
+        type: string
+      status:
+        example: published
+        type: string
+      summary:
+        type: string
+      title:
+        example: Кок-Жайляу
+        type: string
+      type:
+        example: hike
+        type: string
+      waitlistCount:
+        type: integer
+    type: object
+  dto.EventPage:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.EventDTO'
+        type: array
+      limit:
+        type: integer
+      offset:
+        type: integer
+      total:
+        type: integer
+    type: object
+  dto.EventRequest:
+    properties:
+      capacity:
+        example: 25
+        type: integer
+      category:
+        example: 2
+        type: integer
+      costAmount:
+        type: integer
+      costNote:
+        type: string
+      description:
+        type: string
+      distanceKm:
+        type: number
+      durationHours:
+        type: number
+      elevationGainM:
+        type: integer
+      meetingPoint:
+        type: string
+      meetingPointUrl:
+        type: string
+      openToNewcomers:
+        type: boolean
+      registrationClosesAt:
+        type: string
+      registrationOpensAt:
+        type: string
+      routeAltitudeM:
+        type: integer
+      routeLat:
+        type: number
+      routeLon:
+        type: number
+      routeName:
+        type: string
+      startsAt:
+        type: string
+      summary:
+        type: string
+      title:
+        example: Кок-Жайляу
+        type: string
+      type:
+        example: hike
+        type: string
+    type: object
+  dto.ExcuseDTO:
+    properties:
+      kind:
+        type: string
+      userId:
+        type: string
+    type: object
+  dto.ExcuseRequest:
+    properties:
+      excused:
+        type: boolean
+      kind:
+        example: no_show
+        type: string
+      userId:
+        type: string
+    required:
+    - kind
+    - userId
+    type: object
+  dto.FeaturedRequest:
+    properties:
+      featured:
+        type: boolean
+    type: object
+  dto.GearItemDTO:
+    properties:
+      category:
+        type: string
+      id:
+        type: string
+      minHikeCategory:
+        type: integer
+      name:
+        type: string
+      slug:
+        type: string
+    type: object
+  dto.GearMarkDTO:
+    properties:
+      gearId:
+        type: string
+      ownership:
+        example: own
+        type: string
+      userId:
+        type: string
+    type: object
+  dto.GearMarkRequest:
+    properties:
+      ownership:
+        example: own
+        type: string
+    required:
+    - ownership
+    type: object
+  dto.InviteCodeDTO:
+    properties:
+      code:
+        type: string
+      expiresAt:
+        type: string
+      id:
+        type: string
+      label:
+        type: string
+      maxUses:
+        type: integer
+      uses:
+        type: integer
+    type: object
+  dto.InviteCodeRequest:
+    properties:
+      code:
+        example: STEPUP-AUTUMN
+        type: string
+      expiresAt:
+        type: string
+      label:
+        example: Осенний набор
+        type: string
+      maxUses:
+        type: integer
+    required:
+    - code
+    type: object
+  dto.KnownPhoneDTO:
+    properties:
+      addedAt:
+        type: string
+      matched:
+        type: boolean
+      note:
+        type: string
+      phone:
+        type: string
+    type: object
+  dto.LeaderDTO:
+    properties:
+      avatarUrl:
+        type: string
+      fullName:
+        type: string
+      id:
+        type: string
+      responsible:
+        type: boolean
+    type: object
+  dto.LoginRequest:
+    properties:
+      email:
+        example: aigerim@example.com
+        type: string
+      password:
+        example: mountain-2026
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  dto.MeResponse:
+    properties:
+      avatarUrl:
+        type: string
+      bio:
+        type: string
+      birthDate:
+        example: "2005-04-12"
+        type: string
+      consentAt:
+        type: string
+      email:
+        type: string
+      emergencyContacts:
+        items:
+          $ref: '#/definitions/dto.EmergencyContactDTO'
+        type: array
+      fitnessLevel:
+        type: integer
+      fullName:
+        type: string
+      id:
+        type: string
+      instagram:
+        type: string
+      membership:
+        $ref: '#/definitions/dto.MembershipDTO'
+      phone:
+        type: string
+      platformRole:
+        type: string
+      profileComplete:
+        type: boolean
+      studyYear:
+        type: integer
+      visitedPlaces:
+        type: string
+    type: object
+  dto.MeetingPointDTO:
+    properties:
+      point:
+        type: string
+      url:
+        type: string
+      visible:
+        type: boolean
+    type: object
+  dto.MemberDTO:
+    properties:
+      banned:
+        type: boolean
+      createdAt:
+        type: string
+      fullName:
+        type: string
+      id:
+        type: string
+      joinedAt:
+        type: string
+      membershipStatus:
+        type: string
+      phone:
+        type: string
+      role:
+        type: string
+      studyYear:
+        type: integer
+    type: object
+  dto.MemberTeamCardRequest:
+    properties:
+      clubTitle:
+        type: string
+      teamOrder:
+        type: integer
+    type: object
+  dto.MembershipDTO:
+    properties:
+      banned:
+        type: boolean
+      clubTitle:
+        type: string
+      joinedAt:
+        type: string
+      organizationId:
+        type: string
+      role:
+        example: participant
+        type: string
+      status:
+        example: member
+        type: string
+    type: object
+  dto.MembershipStatusResponse:
+    properties:
+      status:
+        example: member
+        type: string
+    type: object
+  dto.MyEventDTO:
+    properties:
+      hike:
+        $ref: '#/definitions/dto.EventDTO'
+      status:
+        example: confirmed
+        type: string
+      waitlistPos:
+        type: integer
+    type: object
+  dto.OKResponse:
+    properties:
+      ok:
+        example: true
+        type: boolean
+    type: object
+  dto.OrganizationDTO:
+    properties:
+      city:
+        example: Алматы
+        type: string
+      createdAt:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      membersCount:
+        type: integer
+      name:
+        example: Step Up
+        type: string
+      slug:
+        example: step-up
+        type: string
+      timezone:
+        example: Asia/Almaty
+        type: string
+      upcomingEvents:
+        type: integer
+    type: object
+  dto.OrganizationPage:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/dto.OrganizationDTO'
+        type: array
+      limit:
+        type: integer
+      offset:
+        type: integer
+      total:
+        type: integer
+    type: object
+  dto.OrganizationRequest:
+    properties:
+      city:
+        example: Алматы
+        type: string
+      description:
+        type: string
+      name:
+        example: Tau Trek
+        type: string
+      slug:
+        example: tau-trek
+        type: string
+    type: object
+  dto.PhoneImportRequest:
+    properties:
+      note:
+        example: группа, осень 2026
+        type: string
+      phones:
+        example: |-
+          +7 701 234 56 78
+          8 702 345 67 89
+        type: string
+    required:
+    - phones
+    type: object
+  dto.PhoneImportResponse:
+    properties:
+      added:
+        type: integer
+      matchedNow:
+        type: integer
+      rejected:
+        items:
+          type: string
+        type: array
+    type: object
+  dto.PhotoDTO:
+    properties:
+      eventId:
+        type: string
+      featured:
+        type: boolean
+      id:
+        type: string
+      thumbUrl:
+        type: string
+      url:
+        type: string
+    type: object
+  dto.PhotoOrderRequest:
+    properties:
+      ids:
+        items:
+          type: string
+        type: array
+    required:
+    - ids
+    type: object
+  dto.PlacementDTO:
+    properties:
+      status:
+        example: waitlist
+        type: string
+      waitlistPos:
+        example: 3
+        type: integer
+    type: object
+  dto.PlatformRoleRequest:
+    properties:
+      role:
+        example: admin
+        type: string
+    required:
+    - role
+    type: object
+  dto.ProfileRequest:
+    properties:
+      birthDate:
+        example: "2005-04-12"
+        type: string
+      emergencyIsParent:
+        type: boolean
+      emergencyName:
+        example: Гульнара Сапарова
+        type: string
+      emergencyPhone:
+        example: +7 702 345 67 89
+        type: string
+      emergencyRelation:
+        example: мама
+        type: string
+      fitnessLevel:
+        example: 2
+        type: integer
+      fullName:
+        example: Айгерим Сапарова
+        type: string
+      phone:
+        example: +7 701 234 56 78
+        type: string
+      studyYear:
+        example: 2
+        type: integer
+      visitedPlaces:
+        type: string
+    type: object
+  dto.RefreshRequest:
+    properties:
+      refreshToken:
+        type: string
+    required:
+    - refreshToken
+    type: object
+  dto.RegisterRequest:
+    properties:
+      email:
+        example: aigerim@example.com
+        type: string
+      fullName:
+        example: Айгерим Сапарова
+        type: string
+      password:
+        example: mountain-2026
+        type: string
+    required:
+    - email
+    - fullName
+    - password
+    type: object
+  dto.RegistrationDTO:
+    properties:
+      asLeader:
+        type: boolean
+      spotSince:
+        type: string
+      status:
+        example: confirmed
+        type: string
+      waitlistPos:
+        type: integer
+    type: object
+  dto.RoleRequest:
+    properties:
+      role:
+        example: leader
+        type: string
+    required:
+    - role
+    type: object
+  dto.RosterEntryDTO:
+    properties:
+      asLeader:
+        type: boolean
+      attendance:
+        type: string
+      birthDate:
+        type: string
+      cancelledAt:
+        type: string
+      cancelledByLeader:
+        type: boolean
+      chatStatus:
+        type: string
+      chatStatusAt:
+        type: string
+      createdAt:
+        type: string
+      emergencyContacts:
+        items:
+          $ref: '#/definitions/dto.EmergencyContactDTO'
+        type: array
+      fitnessLevel:
+        type: integer
+      fullName:
+        type: string
+      manualOverride:
+        type: boolean
+      noShowCount:
+        type: integer
+      phone:
+        type: string
+      promotedAt:
+        type: string
+      status:
+        type: string
+      studyYear:
+        type: integer
+      userId:
+        type: string
+      visitedPlaces:
+        type: string
+      waitlistPos:
+        type: integer
+      wasLateCancel:
+        type: boolean
+    type: object
+  dto.RosterResponse:
+    properties:
+      entries:
+        items:
+          $ref: '#/definitions/dto.RosterEntryDTO'
+        type: array
+      gear:
+        items:
+          $ref: '#/definitions/dto.GearMarkDTO'
+        type: array
+    type: object
+  dto.StaleDTO:
+    properties:
+      createdAt:
+        type: string
+      fullName:
+        type: string
+      hasEmergencyContact:
+        type: boolean
+      id:
+        type: string
+      lastHikeAt:
+        type: string
+      membershipStatus:
+        type: string
+    type: object
+  dto.StatsDTO:
+    properties:
+      hikesCompleted:
+        type: integer
+      membersCount:
+        type: integer
+      routesCount:
+        type: integer
+      totalElevationM:
+        type: integer
+    type: object
+  dto.StatusRequest:
+    properties:
+      status:
+        example: member
+        type: string
+    required:
+    - status
+    type: object
+  dto.StrikeDTO:
+    properties:
+      hikeId:
+        type: string
+      hikeSlug:
+        type: string
+      hikeStartsAt:
+        type: string
+      hikeTitle:
+        type: string
+      kind:
+        example: no_show
+        type: string
+      remaining:
+        type: integer
+      threshold:
+        type: integer
+      userId:
+        type: string
+      weight:
+        type: integer
+    type: object
+  dto.StrikeSettingsDTO:
+    properties:
+      active:
+        type: boolean
+      countedFrom:
+        type: string
+      lateCancelWeight:
+        example: 1
+        type: integer
+      noShowWeight:
+        example: 2
+        type: integer
+      restrictionThreshold:
+        example: 2
+        type: integer
+      strikeLifetimeHikes:
+        example: 2
+        type: integer
+    type: object
+  dto.TeamCardRequest:
+    properties:
+      bio:
+        type: string
+      instagram:
+        type: string
+    type: object
+  dto.TeamMemberDTO:
+    properties:
+      avatarUrl:
+        type: string
+      bio:
+        type: string
+      clubTitle:
+        type: string
+      eventIds:
+        items:
+          type: string
+        type: array
+      fullName:
+        type: string
+      id:
+        type: string
+      instagram:
+        type: string
+      role:
+        type: string
+      teamOrder:
+        type: integer
+    type: object
+  dto.TokensResponse:
+    properties:
+      accessExpiresAt:
+        type: string
+      accessToken:
+        type: string
+      refreshExpiresAt:
+        type: string
+      refreshToken:
+        type: string
+      user:
+        $ref: '#/definitions/dto.UserBrief'
+    type: object
+  dto.UserBrief:
+    properties:
+      email:
+        type: string
+      fullName:
+        type: string
+      id:
+        type: string
+      platformRole:
+        example: user
+        type: string
+    type: object
+  dto.UserIDRequest:
+    properties:
+      userId:
+        type: string
+    required:
+    - userId
+    type: object
+  dto.WaiverFormDTO:
+    properties:
+      kind:
+        example: adult
+        type: string
+      updatedAt:
+        type: string
+      url:
+        type: string
+    type: object
+info:
+  contact: {}
+  description: |-
+    API платформы для клубов и организаторов походов и туров: организации, участники, события, запись с очередью, явка, отметки, файлы.
+    Ошибки приходят в виде {"error": {"code", "message", "fields"}}: code машинный, его переводит фронт.
+  title: Expedition Management API
+  version: "1.0"
+paths:
+  /admin/users:
+    get:
+      description: Поиск по имени и email с пагинацией. Только админ платформы.
+      parameters:
+      - description: Поиск
+        in: query
+        name: q
+        type: string
+      - default: 20
+        description: Сколько, до 100
+        in: query
+        name: limit
+        type: integer
+      - default: 0
+        description: Смещение
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AdminUserPage'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Пользователи платформы
+      tags:
+      - admin
+  /admin/users/{id}:
+    delete:
+      parameters:
+      - description: Пользователь
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Удалить пользователя
+      tags:
+      - admin
+  /admin/users/{id}/role:
+    put:
+      consumes:
+      - application/json
+      description: Последнего админа платформы понизить нельзя.
+      parameters:
+      - description: Пользователь
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: user или admin
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.PlatformRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Роль на платформе
+      tags:
+      - admin
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Проверяет email и пароль и выдаёт access-токен (15 минут) и refresh-токен
+        (7 дней).
+      parameters:
+      - description: Email и пароль
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TokensResponse'
+        "401":
+          description: INVALID_CREDENTIALS
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Вход
+      tags:
+      - auth
+  /auth/logout:
+    post:
+      consumes:
+      - application/json
+      description: Отзывает refresh-токен. Access-токен доживает свои минуты, поэтому
+        фронт удаляет его у себя.
+      parameters:
+      - description: Refresh-токен
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      summary: Выход
+      tags:
+      - auth
+  /auth/password:
+    put:
+      consumes:
+      - application/json
+      description: Требует текущий пароль. После смены все остальные сессии завершаются.
+      parameters:
+      - description: Текущий и новый пароль
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ChangePasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "401":
+          description: NOT_AUTHENTICATED
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Сменить пароль
+      tags:
+      - auth
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Меняет refresh-токен на новую пару. Старый отзывается, повторное
+        его предъявление гасит все сессии пользователя.
+      parameters:
+      - description: Refresh-токен
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.TokensResponse'
+        "401":
+          description: INVALID_TOKEN
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Обновить токены
+      tags:
+      - auth
+  /auth/register:
+    post:
+      consumes:
+      - application/json
+      description: Создаёт пользователя с ролью платформы user и сразу выдаёт пару
+        токенов. Пароль хранится хешем bcrypt.
+      parameters:
+      - description: Email, пароль от 8 символов, имя
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RegisterRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.TokensResponse'
+        "400":
+          description: VALIDATION_ERROR
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "409":
+          description: EMAIL_TAKEN
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Регистрация
+      tags:
+      - auth
+  /events:
+    get:
+      description: 'Общий поиск по всем организациям: только опубликованные и прошедшие.
+        Фильтры, сортировка по дате, пагинация.'
+      parameters:
+      - description: Поиск по названию, маршруту, организации
+        in: query
+        name: q
+        type: string
+      - description: Адрес организации
+        in: query
+        name: org
+        type: string
+      - description: Сложность 1-5
+        in: query
+        name: category
+        type: integer
+      - description: hike, tour, training, trip
+        in: query
+        name: type
+        type: string
+      - description: upcoming или past
+        in: query
+        name: scope
+        type: string
+      - default: 12
+        description: Сколько, до 100
+        in: query
+        name: limit
+        type: integer
+      - default: 0
+        description: Смещение
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.EventPage'
+      summary: Поиск событий
+      tags:
+      - events
+  /events/{id}:
+    delete:
+      description: Только черновик без записей и фотографий.
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "422":
+          description: NOT_A_DRAFT, DRAFT_HAS_REGISTRATIONS, DRAFT_HAS_PHOTOS
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Удалить черновик
+      tags:
+      - events
+    get:
+      description: По id или по адресу. Черновик видят только лидеры его организации.
+      parameters:
+      - description: id или адрес события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.EventDTO'
+        "404":
+          description: HIKE_NOT_FOUND
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Событие
+      tags:
+      - events
+    put:
+      consumes:
+      - application/json
+      description: Править может ответственный, идущие лидеры и админ организации.
+        Рост вместимости сразу поднимает людей из очереди.
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Событие
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.EventRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.CreatedResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Изменить событие
+      tags:
+      - events
+  /events/{id}/attendance:
+    get:
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.AttendanceEntryDTO'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Состав для отметки явки
+      tags:
+      - attendance
+  /events/{id}/attendance/{userId}:
+    delete:
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Пользователь
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Снять отметку явки
+      tags:
+      - attendance
+    put:
+      consumes:
+      - application/json
+      description: arrived на сборе, затем completed, turned_back или no_show. Открывается
+        за 2 часа до выхода.
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Пользователь
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: Отметка
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.AttendanceRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "422":
+          description: HIKE_NOT_STARTED
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Отметить явку
+      tags:
+      - attendance
+  /events/{id}/attendance/complete-all:
+    post:
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.CountResponse'
+      security:
+      - BearerAuth: []
+      summary: Все пришедшие дошли
+      tags:
+      - attendance
+  /events/{id}/cancel:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Причина
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CancelEventRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Отменить событие
+      tags:
+      - events
+  /events/{id}/chat-roster:
+    get:
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.RosterEntryDTO'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Состав для сборки чата
+      tags:
+      - registrations
+  /events/{id}/excuses:
+    get:
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.ExcuseDTO'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Уважительные причины
+      tags:
+      - strikes
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Кому, вид, снять или вернуть
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ExcuseRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Снять или вернуть отметку
+      tags:
+      - strikes
+  /events/{id}/leaders:
+    get:
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.LeaderDTO'
+            type: array
+      summary: Лидеры события
+      tags:
+      - leaders
+    post:
+      consumes:
+      - application/json
+      description: Только ответственный или админ. Лидер места участника не занимает.
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Кого добавить
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UserIDRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "422":
+          description: NOT_A_LEADER
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Добавить лидера
+      tags:
+      - leaders
+  /events/{id}/leaders/{userId}:
+    delete:
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Лидер
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "422":
+          description: CANNOT_REMOVE_RESPONSIBLE
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Убрать лидера
+      tags:
+      - leaders
+  /events/{id}/meeting-point:
+    get:
+      description: Видно только записанным с местом и лидерам. Остальным visible=false.
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.MeetingPointDTO'
+      summary: Место сбора
+      tags:
+      - events
+  /events/{id}/participants:
+    post:
+      consumes:
+      - application/json
+      description: Лидер записывает участника, минуя проверки профиля и отметок.
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Кого записать
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UserIDRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.PlacementDTO'
+      security:
+      - BearerAuth: []
+      summary: Записать человека вручную
+      tags:
+      - registrations
+  /events/{id}/participants/{userId}:
+    delete:
+      description: Отмена лидером не считается поздней.
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Пользователь
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Снять участника
+      tags:
+      - registrations
+  /events/{id}/participants/{userId}/chat-status:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Пользователь
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: added, invited или null
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ChatStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Добавлен ли в чат события
+      tags:
+      - registrations
+  /events/{id}/photos:
+    get:
+      description: Первый снимок - обложка.
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.PhotoDTO'
+            type: array
+      summary: Альбом события
+      tags:
+      - photos
+    post:
+      consumes:
+      - multipart/form-data
+      description: Снимок и превью, уменьшенные браузером. JPEG, PNG или WebP.
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Снимок
+        in: formData
+        name: full
+        required: true
+        type: file
+      - description: Превью
+        in: formData
+        name: thumb
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.PhotoDTO'
+        "400":
+          description: BAD_FILE
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Загрузить снимок
+      tags:
+      - photos
+  /events/{id}/photos/order:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: id снимков по порядку
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.PhotoOrderRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Порядок снимков
+      tags:
+      - photos
+  /events/{id}/publish:
+    post:
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "409":
+          description: STATUS_CHANGED
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Опубликовать черновик
+      tags:
+      - events
+  /events/{id}/registration:
+    delete:
+      description: После рубежа (закрытие записи) отмена считается поздней и даёт
+        отметку.
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "404":
+          description: NOT_REGISTERED
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Отменить свою запись
+      tags:
+      - registrations
+    get:
+      description: null, если записи нет.
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.RegistrationDTO'
+      security:
+      - BearerAuth: []
+      summary: Моя запись на событие
+      tags:
+      - registrations
+    post:
+      description: 'Место или очередь. Одновременные записи не перебирают места: строка
+        события блокируется на время записи.'
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.PlacementDTO'
+        "409":
+          description: ALREADY_REGISTERED
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: PROFILE_INCOMPLETE, MEMBERS_ONLY, REGISTRATION_CLOSED, BANNED
+            и другие
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Записаться
+      tags:
+      - registrations
+  /events/{id}/roster:
+    get:
+      description: Все записи с телефонами, контактами на случай ЧП, явкой и снаряжением.
+        Только лидерам события.
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.RosterResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Состав для лидера
+      tags:
+      - registrations
+  /events/{id}/transfer:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Новый ответственный
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UserIDRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Передать ответственность
+      tags:
+      - leaders
+  /events/{id}/unpublish:
+    post:
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Вернуть в черновик
+      tags:
+      - events
+  /events/{id}/waitlist/{userId}/take:
+    post:
+      description: Лидер берёт человека из очереди вне порядка, если есть свободное
+        место.
+      parameters:
+      - description: id события
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Пользователь
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "422":
+          description: NO_FREE_SPOT, NOT_IN_WAITLIST
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Взять из очереди
+      tags:
+      - registrations
+  /events/batch:
+    get:
+      parameters:
+      - collectionFormat: multi
+        description: id событий
+        in: query
+        items:
+          type: string
+        name: id
+        required: true
+        type: array
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.EventDTO'
+            type: array
+      summary: События по списку id
+      tags:
+      - events
+  /me:
+    delete:
+      description: Стирает профиль, контакты, снаряжение и записи. Будущие места уходят
+        очереди. Нельзя, пока человек отвечает за будущее событие.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "422":
+          description: LEADS_FUTURE_HIKE
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Удалить мой аккаунт
+      tags:
+      - me
+    get:
+      description: Профиль вошедшего. С параметром org добавляется его роль и статус
+        в этой организации.
+      parameters:
+      - description: Адрес организации
+        in: query
+        name: org
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.MeResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Мой профиль
+      tags:
+      - me
+  /me/avatar:
+    put:
+      consumes:
+      - multipart/form-data
+      description: JPEG, PNG или WebP до 2 МБ. Старый файл удаляется.
+      parameters:
+      - description: Изображение
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.AvatarResponse'
+        "400":
+          description: BAD_FILE
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Загрузить аватар
+      tags:
+      - me
+  /me/events:
+    get:
+      description: События, на которые человек записан или стоит в очереди, во всех
+        организациях.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.MyEventDTO'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Мои записи
+      tags:
+      - me
+  /me/gear:
+    get:
+      description: Отметки «есть», «будет» или «нет» по вещам из списков организаций.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.GearMarkDTO'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Моё снаряжение
+      tags:
+      - me
+  /me/gear/{gearId}:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Вещь из списка
+        in: path
+        name: gearId
+        required: true
+        type: string
+      - description: own, will_get или none
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.GearMarkRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "404":
+          description: GEAR_NOT_FOUND
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Отметить вещь
+      tags:
+      - me
+  /me/organizations:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.OrganizationDTO'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Мои организации
+      tags:
+      - me
+  /me/profile:
+    put:
+      consumes:
+      - application/json
+      description: Анкета и контакт на случай ЧП одним запросом. Телефон приводится
+        к виду +7XXXXXXXXXX, свой номер контактом ЧП быть не может.
+      parameters:
+      - description: Анкета
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ProfileRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.MeResponse'
+        "400":
+          description: VALIDATION_ERROR с полями
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Сохранить анкету
+      tags:
+      - me
+  /me/team-card:
+    put:
+      consumes:
+      - application/json
+      description: Пара строк о себе и Instagram для страницы команды. Только для
+        лидеров.
+      parameters:
+      - description: О себе и Instagram
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.TeamCardRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Карточка лидера
+      tags:
+      - me
+  /media/{key}:
+    get:
+      description: Снимки, аватары и бланки. Ключ объекта приходит в полях url ответов
+        API.
+      parameters:
+      - description: Ключ объекта
+        in: path
+        name: key
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+        "404":
+          description: FILE_NOT_FOUND
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Файл
+      tags:
+      - media
+  /orgs:
+    get:
+      description: Поиск по названию, городу и описанию с пагинацией. Сначала самые
+        большие.
+      parameters:
+      - description: Поиск
+        in: query
+        name: q
+        type: string
+      - default: 20
+        description: Сколько, до 100
+        in: query
+        name: limit
+        type: integer
+      - default: 0
+        description: Смещение
+        in: query
+        name: offset
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OrganizationPage'
+      summary: Каталог организаций
+      tags:
+      - organizations
+    post:
+      consumes:
+      - application/json
+      description: Любой вошедший создаёт организацию и становится её админом. Новой
+        организации копируется общий список снаряжения.
+      parameters:
+      - description: Название и адрес
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.OrganizationRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.OrganizationDTO'
+        "400":
+          description: VALIDATION_ERROR, в том числе занятый адрес
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать организацию
+      tags:
+      - organizations
+  /orgs/{org}:
+    delete:
+      description: Удаляет организацию со всеми событиями и записями. Только админ
+        организации.
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Удалить организацию
+      tags:
+      - organizations
+    get:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OrganizationDTO'
+        "404":
+          description: ORGANIZATION_NOT_FOUND
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      summary: Организация
+      tags:
+      - organizations
+    patch:
+      consumes:
+      - application/json
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: Название, описание, город
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.OrganizationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OrganizationDTO'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Изменить организацию
+      tags:
+      - organizations
+  /orgs/{org}/events:
+    get:
+      description: upcoming - ближайшие опубликованные, past - прошедшие, all - все
+        со статусами, только лидерам.
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - default: upcoming
+        description: upcoming, past или all
+        in: query
+        name: scope
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.EventDTO'
+            type: array
+      summary: События организации
+      tags:
+      - organizations
+    post:
+      consumes:
+      - application/json
+      description: Создаёт черновик. Автор становится ответственным и встаёт в состав
+        лидеров.
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: Событие
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.EventRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.CreatedResponse'
+        "400":
+          description: VALIDATION_ERROR с полями
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать событие
+      tags:
+      - events
+  /orgs/{org}/gear:
+    get:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.GearItemDTO'
+            type: array
+      summary: Список снаряжения
+      tags:
+      - organizations
+  /orgs/{org}/invite-codes:
+    get:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.InviteCodeDTO'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Коды приглашения
+      tags:
+      - membership
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: Код, подпись, срок, лимит
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.InviteCodeRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dto.InviteCodeDTO'
+        "409":
+          description: CODE_TAKEN
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Создать код приглашения
+      tags:
+      - membership
+  /orgs/{org}/known-phones:
+    get:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.KnownPhoneDTO'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Известные номера
+      tags:
+      - membership
+    post:
+      consumes:
+      - application/json
+      description: 'Список из группы мессенджера: по строке или через запятую. Совпавшие
+        с профилями гости становятся участниками.'
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: Номера и пометка
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.PhoneImportRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.PhoneImportResponse'
+      security:
+      - BearerAuth: []
+      summary: Загрузить номера участников
+      tags:
+      - membership
+  /orgs/{org}/me/strikes:
+    get:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.StrikeDTO'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Мои отметки
+      tags:
+      - strikes
+  /orgs/{org}/members/{userId}:
+    delete:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: Пользователь
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Исключить из организации
+      tags:
+      - membership
+  /orgs/{org}/members/{userId}/ban:
+    delete:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: Пользователь
+        in: path
+        name: userId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Снять блокировку
+      tags:
+      - membership
+    post:
+      consumes:
+      - application/json
+      description: Закрывает запись на события организации и снимает с будущих. Освободившиеся
+        места уходят очереди.
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: Пользователь
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: Причина
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.BanRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: Сколько записей снято
+          schema:
+            $ref: '#/definitions/dto.CountResponse'
+      security:
+      - BearerAuth: []
+      summary: Заблокировать
+      tags:
+      - membership
+  /orgs/{org}/members/{userId}/chat-status:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: Пользователь
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: added, invited или null
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.ChatStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Статус в общем чате
+      tags:
+      - membership
+  /orgs/{org}/members/{userId}/role:
+    put:
+      consumes:
+      - application/json
+      description: Только админ организации. Последнего админа понизить нельзя.
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: Пользователь
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: participant, leader или admin
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.RoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "422":
+          description: LAST_ADMIN
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Роль участника
+      tags:
+      - membership
+  /orgs/{org}/members/{userId}/status:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: Пользователь
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: guest, pending, member или alumni
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.StatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Статус участника
+      tags:
+      - membership
+  /orgs/{org}/members/{userId}/team-card:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: Пользователь
+        in: path
+        name: userId
+        required: true
+        type: string
+      - description: Должность и порядок
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.MemberTeamCardRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Должность и порядок в команде
+      tags:
+      - membership
+  /orgs/{org}/members/applicants:
+    get:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.MemberDTO'
+            type: array
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Заявки и гости
+      tags:
+      - membership
+  /orgs/{org}/members/directory:
+    get:
+      description: Все люди организации со статистикой. truncated - список упёрся
+        в потолок 1000.
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.DirectoryResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Справочник участников
+      tags:
+      - membership
+  /orgs/{org}/members/staff:
+    get:
+      description: Из этого списка выбирают лидеров события.
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.MemberDTO'
+            type: array
+      summary: Лидеры организации
+      tags:
+      - membership
+  /orgs/{org}/members/stale:
+    get:
+      description: Участники без записей больше года. Только админ организации.
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.StaleDTO'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Давно неактивные
+      tags:
+      - membership
+  /orgs/{org}/membership:
+    delete:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "422":
+          description: LAST_ADMIN
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Выйти из организации
+      tags:
+      - membership
+  /orgs/{org}/membership/code:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: Код приглашения
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CodeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.MembershipStatusResponse'
+        "404":
+          description: INVALID_CODE
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+        "422":
+          description: CODE_EXPIRED или CODE_EXHAUSTED
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Вступить по коду
+      tags:
+      - membership
+  /orgs/{org}/membership/request:
+    post:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.MembershipStatusResponse'
+        "422":
+          description: NOTHING_TO_REQUEST
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Подать заявку в участники
+      tags:
+      - membership
+  /orgs/{org}/photos/hero:
+    get:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.PhotoDTO'
+            type: array
+      summary: Снимки для шапки
+      tags:
+      - organizations
+  /orgs/{org}/photos/recent:
+    get:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.PhotoDTO'
+            type: array
+      summary: Последние снимки
+      tags:
+      - organizations
+  /orgs/{org}/stats:
+    get:
+      description: Проведённые события, участники, суммарный набор высоты, число маршрутов.
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.StatsDTO'
+      summary: Цифры организации
+      tags:
+      - organizations
+  /orgs/{org}/strike-settings:
+    get:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.StrikeSettingsDTO'
+      summary: Правила отметок
+      tags:
+      - strikes
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: Веса, порог, срок жизни
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.StrikeSettingsDTO'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.StrikeSettingsDTO'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Изменить правила отметок
+      tags:
+      - strikes
+  /orgs/{org}/strikes:
+    get:
+      description: Без userId - по всей организации. Только лидерам.
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - collectionFormat: multi
+        description: Чьи отметки
+        in: query
+        items:
+          type: string
+        name: userId
+        type: array
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.StrikeDTO'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Отметки участников
+      tags:
+      - strikes
+  /orgs/{org}/team:
+    get:
+      description: Лидеры и админы с событиями, которые они ведут.
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.TeamMemberDTO'
+            type: array
+      summary: Команда
+      tags:
+      - organizations
+  /orgs/{org}/waivers:
+    get:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/dto.WaiverFormDTO'
+            type: array
+      summary: Бланки расписки
+      tags:
+      - organizations
+  /orgs/{org}/waivers/{kind}:
+    delete:
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: adult или minor
+        in: path
+        name: kind
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Убрать бланк расписки
+      tags:
+      - organizations
+    put:
+      consumes:
+      - multipart/form-data
+      description: PDF, JPEG или PNG до 10 МБ. Предыдущий бланк этого вида заменяется.
+      parameters:
+      - description: Адрес организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - description: adult или minor
+        in: path
+        name: kind
+        required: true
+        type: string
+      - description: Бланк
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+        "400":
+          description: BAD_FILE
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Загрузить бланк расписки
+      tags:
+      - organizations
+  /photos/{photoId}:
+    delete:
+      parameters:
+      - description: id снимка
+        in: path
+        name: photoId
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Удалить снимок
+      tags:
+      - photos
+  /photos/{photoId}/featured:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: id снимка
+        in: path
+        name: photoId
+        required: true
+        type: string
+      - description: В шапке или нет
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dto.FeaturedRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.OKResponse'
+      security:
+      - BearerAuth: []
+      summary: Снимок в шапку главной
+      tags:
+      - photos
+securityDefinitions:
+  BearerAuth:
+    description: Access-токен в виде "Bearer <token>". Выдаётся /auth/login и /auth/register.
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
