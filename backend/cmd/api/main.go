@@ -22,12 +22,10 @@ import (
 	"github.com/sirupsen/logrus"
 
 	_ "github.com/narxoz-diploma/expedition-management-system/backend/docs"
+	"github.com/narxoz-diploma/expedition-management-system/backend/internal/app"
 	"github.com/narxoz-diploma/expedition-management-system/backend/internal/auth"
 	"github.com/narxoz-diploma/expedition-management-system/backend/internal/config"
 	"github.com/narxoz-diploma/expedition-management-system/backend/internal/database"
-	"github.com/narxoz-diploma/expedition-management-system/backend/internal/handler"
-	"github.com/narxoz-diploma/expedition-management-system/backend/internal/repository"
-	"github.com/narxoz-diploma/expedition-management-system/backend/internal/service"
 	"github.com/narxoz-diploma/expedition-management-system/backend/internal/storage"
 	"github.com/narxoz-diploma/expedition-management-system/backend/migrations"
 	"github.com/narxoz-diploma/expedition-management-system/backend/seed"
@@ -81,46 +79,12 @@ func run(log *logrus.Logger) error {
 	}
 	cancel()
 
-	tokens := auth.NewTokenManager(cfg.JWTSecret, cfg.AccessTTL, cfg.RefreshTTL)
-	tx := repository.NewTxManager(db)
-	users := repository.NewUserRepository(db)
-	refresh := repository.NewTokenRepository(db)
-	orgs := repository.NewOrganizationRepository(db)
-	members := repository.NewMemberRepository(db)
-	events := repository.NewEventRepository(db)
-	regs := repository.NewRegistrationRepository(db)
-	gear := repository.NewGearRepository(db)
-
-	guard := service.NewEventGuard(events, members)
-	strikes := service.NewStrikeService(regs, events, guard, tx, log)
-	registration := service.NewRegistrationService(events, regs, members, users, strikes, guard, tx, log)
-	strikes.SetFiller(registration)
-	membership := service.NewMembershipService(orgs, members, registration, tx, log)
-
-	router := handler.NewRouter(handler.Deps{
-		Log:          log,
-		Tokens:       tokens,
-		CORSOrigins:  cfg.CORSOrigins,
-		Auth:         service.NewAuthService(users, refresh, tokens, tx, log),
-		Profiles:     service.NewProfileService(users, members, events, regs, membership, registration, files, tx, log),
-		Orgs:         service.NewOrganizationService(orgs, members, events, gear, tx, log),
-		Members:      membership,
-		Events:       service.NewEventService(events, orgs, members, regs, registration, guard, tx, log),
-		Registration: registration,
-		Attendance:   service.NewAttendanceService(events, regs, members, guard, tx, log),
-		Strikes:      strikes,
-		Files:        service.NewFileService(events, orgs, users, guard, files, log),
-		Gear:         service.NewGearService(gear, guard, log),
-		Admin:        service.NewAdminService(users, log),
-		Ready: func() error {
-			sqlDB, err := db.DB()
-			if err != nil {
-				return err
-			}
-			ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
-			defer cancel()
-			return sqlDB.PingContext(ctx)
-		},
+	router := app.NewRouter(app.Options{
+		DB:          db,
+		Files:       files,
+		Tokens:      auth.NewTokenManager(cfg.JWTSecret, cfg.AccessTTL, cfg.RefreshTTL),
+		Log:         log,
+		CORSOrigins: cfg.CORSOrigins,
 	})
 
 	server := &http.Server{

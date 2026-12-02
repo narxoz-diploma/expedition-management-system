@@ -255,12 +255,12 @@ func NewWaiverForms(forms []model.WaiverForm) []WaiverFormDTO {
 }
 
 type AdminUserDTO struct {
-	ID           uuid.UUID `json:"id"`
-	Email        string    `json:"email"`
-	FullName     string    `json:"fullName"`
-	PlatformRole string    `json:"platformRole"`
-	CreatedAt    time.Time `json:"createdAt"`
-	Organizations int      `json:"organizations"`
+	ID            uuid.UUID `json:"id"`
+	Email         string    `json:"email"`
+	FullName      string    `json:"fullName"`
+	PlatformRole  string    `json:"platformRole"`
+	CreatedAt     time.Time `json:"createdAt"`
+	Organizations int       `json:"organizations"`
 }
 
 func NewAdminUsers(items []model.UserListItem) []AdminUserDTO {
