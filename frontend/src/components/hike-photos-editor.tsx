@@ -83,7 +83,7 @@ export function HikePhotosEditor({
 
   function toggleFeatured(photoId: string, featured: boolean) {
     startTransition(async () => {
-      const result = await setPhotoFeatured(photoId, featured);
+      const result = await setPhotoFeatured(photoId, featured, hikeId);
       if (result.message) setMessage(result.message);
       router.refresh();
     });
@@ -91,7 +91,7 @@ export function HikePhotosEditor({
 
   function remove(photoId: string) {
     startTransition(async () => {
-      const result = await deleteHikePhoto(photoId);
+      const result = await deleteHikePhoto(photoId, hikeId);
       if (result.message) setMessage(result.message);
       router.refresh();
     });

@@ -106,7 +106,10 @@ export function resolveLocaleRoute(pathname: string): LocaleRoute {
     return { action: "pass", locale };
   }
 
-  if (hasPrefix(pathname, "/auth")) return { action: "pass", locale: DEFAULT_LOCALE };
+  // /media - файлы с бэкэнда, у них нет языка.
+  if (hasPrefix(pathname, "/auth") || hasPrefix(pathname, "/media")) {
+    return { action: "pass", locale: DEFAULT_LOCALE };
+  }
 
   return {
     action: "rewrite",

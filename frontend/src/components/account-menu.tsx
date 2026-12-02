@@ -46,12 +46,15 @@ export function AccountMenu({
   avatarUrl,
   role,
   membershipStatus,
+  platformAdmin,
   t,
 }: {
   fullName: string;
   avatarUrl: string | null;
   role: UserRole;
   membershipStatus: MembershipStatus;
+  /** Админ платформы видит раздел пользователей. */
+  platformAdmin: boolean;
   /** Кусок словаря, а не весь: компонент клиентский, лишнее уехало бы в бандл. */
   t: Dictionary["menu"];
 }) {
@@ -163,6 +166,14 @@ export function AccountMenu({
           <MenuLink href="/team" icon="team">
             {t.links.team}
           </MenuLink>
+          <MenuLink href="/orgs" icon="guide">
+            {t.links.orgs}
+          </MenuLink>
+          {platformAdmin && (
+            <MenuLink href="/admin/users" icon="admin">
+              {t.links.users}
+            </MenuLink>
+          )}
         </Group>
 
         <Group title={t.groups.mine}>

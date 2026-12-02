@@ -1,24 +1,17 @@
 /**
- * Загрузка снимков в хранилище — из браузера, минуя сервер.
- *
- * Файл идёт прямо в Supabase Storage: пропускать 5 МБ через server action
- * значит гнать их дважды и упереться в лимит тела запроса на Vercel. Права
- * при этом не ослаблены — их проверяет политика на storage.objects, а она
- * стоит ближе к данным, чем любая проверка в коде.
- *
- * Строку в `hike_photos` пишет server action: по правилу 5 из CLAUDE.md
- * мутации идут через сервер с проверкой роли.
+ * Загрузка снимков: браузер уменьшает файл, а на бэкэнд он уходит через
+ * server action. Токен лежит в httpOnly-куке, браузер его не видит, поэтому
+ * напрямую в API он идти не может. Уменьшенный снимок весит сотни
+ * килобайт, и лишний проход через сервер Next ничего не стоит.
  */
 
-import { createClient } from "@/lib/supabase/client";
+import { uploadAvatarFile, uploadHikePhotoFile } from "@/app/actions/photos";
 
-import { AVATARS_BUCKET, HIKE_PHOTOS_BUCKET, avatarPath, hikePhotoPaths } from "./paths";
 import { resizeAvatar, resizePhoto } from "./resize";
 import { isTooSmallForCover } from "./sizes";
 
-export type UploadedPhoto = { path: string; thumbPath: string };
+export type UploadedPhoto = { id: string };
 
-/** Что сейчас происходит с конкретным файлом — для полосы прогресса. */
 export type UploadProgress = {
   index: number;
   total: number;
@@ -27,28 +20,16 @@ export type UploadProgress = {
 };
 
 /**
- * Сжимает и загружает файлы по одному.
- *
- * По одному, а не пачкой: десяток параллельных загрузок с телефона забивает
- * канал и заканчивается таймаутами, а показать честный прогресс становится
- * нечем.
- *
- * Упавший файл не роняет остальные — на телефоне обрыв связи на седьмом
- * снимке из пятнадцати штатная ситуация, и терять шесть загруженных из-за
- * него нельзя. Список неудачных возвращается наверх.
+ * Снимки по одному: упавший файл не роняет остальные, а прогресс честно
+ * показывает, на котором мы сейчас.
  */
 export async function uploadHikePhotos(
   hikeId: string,
   files: File[],
   onProgress?: (p: UploadProgress) => void,
 ): Promise<{ uploaded: UploadedPhoto[]; failed: string[]; small: string[] }> {
-  const supabase = createClient();
   const uploaded: UploadedPhoto[] = [];
   const failed: string[] = [];
-
-  // Мелкие не отклоняем — в плитке галереи они смотрятся нормально, — но
-  // называем: во всю ширину карточки такой кадр размыт, и лидер должен
-  // узнать об этом сейчас, а не увидеть потом на витрине.
   const small: string[] = [];
 
   for (let index = 0; index < files.length; index += 1) {
@@ -62,21 +43,15 @@ export async function uploadHikePhotos(
       if (isTooSmallForCover(width)) small.push(file.name);
 
       report("upload");
-      const { path, thumbPath } = hikePhotoPaths(hikeId, crypto.randomUUID());
-      const bucket = supabase.storage.from(HIKE_PHOTOS_BUCKET);
+      const form = new FormData();
+      form.append("full", full, "photo.jpg");
+      form.append("thumb", thumb, "thumb.jpg");
+      const result = await uploadHikePhotoFile(hikeId, form);
+      if (!result.id) throw new Error(result.message ?? "upload failed");
 
-      const [a, b] = await Promise.all([
-        bucket.upload(path, full, { contentType: "image/jpeg" }),
-        bucket.upload(thumbPath, thumb, { contentType: "image/jpeg" }),
-      ]);
-      if (a.error) throw a.error;
-      if (b.error) throw b.error;
-
-      uploaded.push({ path, thumbPath });
+      uploaded.push({ id: result.id });
       report("done");
     } catch (error) {
-      // В лог — подробности, наверх — только имя файла: человеку нужно
-      // знать, что перезалить, а не текст ошибки хранилища.
       console.error(`Не удалось загрузить ${file.name}`, error);
       failed.push(file.name);
       report("failed");
@@ -86,23 +61,12 @@ export async function uploadHikePhotos(
   return { uploaded, failed, small };
 }
 
-/**
- * Аватар: сжать в квадрат и загрузить. Возвращает путь в бакете.
- *
- * Отдельно от снимков похода, потому что политика другая — писать можно
- * только в свою папку, — но сжатие и загрузка те же.
- */
-export async function uploadAvatar(
-  userId: string,
-  file: File,
-): Promise<string> {
+/** Аватар: уменьшить и загрузить. Возвращает адрес, по которому он виден. */
+export async function uploadAvatar(file: File): Promise<string> {
   const blob = await resizeAvatar(file);
-  const path = avatarPath(userId, crypto.randomUUID());
-
-  const { error } = await createClient()
-    .storage.from(AVATARS_BUCKET)
-    .upload(path, blob, { contentType: "image/jpeg" });
-
-  if (error) throw error;
-  return path;
+  const form = new FormData();
+  form.append("file", blob, "avatar.jpg");
+  const result = await uploadAvatarFile(form);
+  if (!result.url) throw new Error(result.message ?? "upload failed");
+  return result.url;
 }

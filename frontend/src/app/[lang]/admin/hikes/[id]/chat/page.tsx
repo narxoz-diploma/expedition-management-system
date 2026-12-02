@@ -40,7 +40,7 @@ export default async function HikeChatPage({
   const hike = await getHikeById(id);
   if (!hike) notFound();
 
-  const leaders = await listHikeLeaders(hike.id, hike.leaderId);
+  const leaders = await listHikeLeaders(hike.id);
 
   // До чтения состава, как и на ростере: постороннему лидеру политика отдаёт
   // только его собственную запись, и страница показала бы обрезок как правду.

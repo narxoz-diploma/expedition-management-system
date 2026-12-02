@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireOrg } from "@/lib/org";
 import Link from "@/components/link";
 
 import { HikeCard } from "@/components/hike-card";
@@ -20,6 +21,7 @@ export default async function HikesPage({
 }: {
   searchParams: Promise<{ tab?: string }>;
 }) {
+  await requireOrg();
   const tab: Tab = (await searchParams).tab === "past" ? "past" : "upcoming";
   const [hikes, locale] = await Promise.all([
     tab === "past" ? listPastHikes() : listUpcomingHikes(),

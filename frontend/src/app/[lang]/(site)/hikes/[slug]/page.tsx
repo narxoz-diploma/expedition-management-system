@@ -103,7 +103,7 @@ export default async function HikePage({ params }: Params) {
     team,
     locale,
   ] = await Promise.all([
-    listHikeLeaders(hike.id, hike.leaderId),
+    listHikeLeaders(hike.id),
     getMyRegistration(hike.id),
     getCurrentProfile(),
     getEmergencyContacts(),

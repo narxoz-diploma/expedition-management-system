@@ -20,12 +20,10 @@ import { uploadAvatar } from "@/lib/photos/upload";
  * есть всегда, а не только когда аватара нет вовсе.
  */
 export function AvatarUpload({
-  userId,
   avatarUrl,
   fullName,
   t,
 }: {
-  userId: string;
   avatarUrl: string | null;
   fullName: string;
   /** Кусок словаря пропсом: компонент клиентский. */
@@ -43,8 +41,8 @@ export function AvatarUpload({
     setBusy(true);
     setMessage(null);
     try {
-      const path = await uploadAvatar(userId, file);
-      const result = await saveAvatar(path);
+      await uploadAvatar(file);
+      const result = await saveAvatar();
       if (result.message) setMessage(result.message);
       else router.refresh();
     } catch (error) {

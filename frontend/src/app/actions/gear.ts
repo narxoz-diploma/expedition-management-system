@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import type { GearOwnership } from "@/lib/gear-readiness";
 import { getCurrentProfile } from "@/lib/profile";
-import { createClient } from "@/lib/supabase/server";
+import { api } from "@/lib/api/server";
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { getLocale, revalidateLocalized } from "@/lib/i18n/server";
 
@@ -34,15 +34,9 @@ export async function setGearItem(
   const parsed = ownershipSchema.safeParse(ownership);
   if (!parsed.success) return { message: t.badMark };
 
-  const supabase = await createClient();
-  const { error } = await supabase
-    .from("user_gear")
-    .upsert(
-      { user_id: profile.id, gear_id: gearId, ownership: parsed.data },
-      { onConflict: "user_id,gear_id" },
-    );
-
-  if (error) {
+  try {
+    await api(`/me/gear/${gearId}`, { method: "PUT", body: { ownership: parsed.data } });
+  } catch (error) {
     console.error("Не удалось сохранить снаряжение", error);
     return { message: t.saveFailed };
   }

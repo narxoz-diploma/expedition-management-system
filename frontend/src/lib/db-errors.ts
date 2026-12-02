@@ -126,7 +126,7 @@ const MESSAGES: Record<Locale, Record<DbErrorCode, string>> = { ru: RU, en: EN, 
 const KNOWN = new Set(Object.keys(RU));
 
 /**
- * Достаёт код из ошибки Supabase.
+ * Достаёт код из ошибки API: код лежит в message (см. lib/api/server.ts).
  *
  * raise exception 'MEMBERS_ONLY' приезжает в message, но не всегда голым:
  * PostgREST добавляет вокруг него свой текст. Поэтому ищем известный код

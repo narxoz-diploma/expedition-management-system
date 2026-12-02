@@ -3,7 +3,7 @@
 import { requireStaff } from "@/lib/auth-guards";
 import { dbErrorMessage } from "@/lib/db-errors";
 import type { ChatStatus } from "@/lib/hikes/chat-roster";
-import { createClient } from "@/lib/supabase/server";
+import { api, currentOrgSlug, orgPath } from "@/lib/api/server";
 
 export type ClubChatResult = { ok: boolean; message?: string };
 
@@ -22,13 +22,13 @@ export async function setClubChatStatus(
 ): Promise<ClubChatResult> {
   await requireStaff();
 
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("set_club_chat_status", {
-    p_user: userId,
-    p_status: status,
-  });
-
-  if (error) return { ok: false, message: dbErrorMessage(error) };
+  const org = await currentOrgSlug();
+  if (!org) return { ok: false, message: "Сначала выбери организацию" };
+  try {
+    await api(orgPath(org, `/members/${userId}/chat-status`), { method: "PUT", body: { status } });
+  } catch (error) {
+    return { ok: false, message: dbErrorMessage(error) };
+  }
 
   // revalidatePath намеренно не зовём — как и на сборке чата похода. В
   // режиме «не в общем чате» обновление списка убрало бы отмеченную строку

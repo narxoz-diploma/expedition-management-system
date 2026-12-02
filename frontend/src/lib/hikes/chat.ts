@@ -1,6 +1,6 @@
 import { cache } from "react";
 
-import { createClient } from "@/lib/supabase/server";
+import { api } from "@/lib/api/server";
 
 import { chatRoster, type ChatRoster, type ChatStatus } from "./chat-roster.ts";
 
@@ -18,57 +18,34 @@ export const getChatRoster = cache(async function getChatRoster(
   hikeId: string,
   viewerId: string,
 ): Promise<ChatRoster> {
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("registrations")
-    .select(
-      `user_id, status, as_leader, chat_status, chat_status_at, promoted_at,
-       created_at, cancelled_at,
-       profiles ( full_name, phone )`,
-    )
-    .eq("hike_id", hikeId)
-    .returns<ChatRegistrationRow[]>();
-
-  if (error) {
-    console.error("Не удалось получить состав для чата", error);
-    return {
-      active: [],
-      done: [],
-      untouched: [],
-      waiting: [],
-      toRemove: [],
-      total: 0,
-    };
-  }
+  const rows = await api<
+    {
+      userId: string;
+      fullName: string;
+      phone: string | null;
+      status: "confirmed" | "waitlist" | "cancelled";
+      asLeader: boolean;
+      chatStatus: ChatStatus | null;
+      chatStatusAt: string | null;
+      promotedAt: string | null;
+      createdAt: string;
+      cancelledAt: string | null;
+    }[]
+  >(`/events/${hikeId}/chat-roster`);
 
   return chatRoster(
-    data
-      .filter((row) => row.profiles !== null)
-      .map((row) => ({
-        userId: row.user_id,
-        fullName: row.profiles!.full_name,
-        phone: row.profiles!.phone,
-        status: row.status,
-        asLeader: row.as_leader,
-        chatStatus: row.chat_status,
-        chatStatusAt: row.chat_status_at,
-        promotedAt: row.promoted_at,
-        createdAt: row.created_at,
-        cancelledAt: row.cancelled_at,
-      })),
+    rows.map((row) => ({
+      userId: row.userId,
+      fullName: row.fullName,
+      phone: row.phone,
+      status: row.status,
+      asLeader: row.asLeader,
+      chatStatus: row.chatStatus,
+      chatStatusAt: row.chatStatusAt,
+      promotedAt: row.promotedAt,
+      createdAt: row.createdAt,
+      cancelledAt: row.cancelledAt,
+    })),
     viewerId,
   );
 });
-
-type ChatRegistrationRow = {
-  user_id: string;
-  status: "confirmed" | "waitlist" | "cancelled";
-  as_leader: boolean;
-  chat_status: ChatStatus | null;
-  chat_status_at: string | null;
-  promoted_at: string | null;
-  created_at: string;
-  cancelled_at: string | null;
-  profiles: { full_name: string; phone: string | null } | null;
-};

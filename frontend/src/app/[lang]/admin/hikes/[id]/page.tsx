@@ -69,7 +69,7 @@ export default async function HikeRosterPage({
   const hike = await getHikeById(id);
   if (!hike) notFound();
 
-  const leaders = await listHikeLeaders(hike.id, hike.leaderId);
+  const leaders = await listHikeLeaders(hike.id);
 
   // Проверка нужна именно здесь, до чтения ростера.
   //

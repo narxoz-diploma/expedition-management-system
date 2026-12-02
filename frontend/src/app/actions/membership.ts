@@ -6,7 +6,7 @@ import { LANDING_STATS_TAG } from "@/lib/cache-tags";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { normalizePhone } from "@/lib/phone";
 import { getCurrentProfile, type MembershipStatus } from "@/lib/profile";
-import { createClient } from "@/lib/supabase/server";
+import { ApiError, api, currentOrgSlug, orgPath } from "@/lib/api/server";
 import { getDictionary, type Dictionary } from "@/lib/i18n/dictionary";
 import type { Locale } from "@/lib/i18n/locales";
 import { getLocale, revalidateLocalized } from "@/lib/i18n/server";
@@ -25,12 +25,11 @@ export async function redeemInviteCode(code: string): Promise<ActionResult> {
   const trimmed = code.trim();
   if (!trimmed) return { ok: false, message: t.enterCode };
 
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("redeem_invite_code", {
-    p_code: trimmed,
-  });
-
-  if (error) {
+  const org = await currentOrgSlug();
+  if (!org) return { ok: false, message: t.enterCode };
+  try {
+    await api(orgPath(org, "/membership/code"), { method: "POST", body: { code: trimmed } });
+  } catch (error) {
     return { ok: false, message: codeErrorMessage(error, t, locale) };
   }
 
@@ -63,12 +62,12 @@ export async function requestMembership(): Promise<ActionResult> {
   const locale = await getLocale();
   const t = getDictionary(locale).membershipActions;
 
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("request_membership");
-
-  if (error) {
-    const raw = String(error.message);
-    if (raw.includes("NOTHING_TO_REQUEST")) {
+  const org = await currentOrgSlug();
+  if (!org) return { ok: false, message: dbErrorMessage("UNKNOWN", locale) };
+  try {
+    await api(orgPath(org, "/membership/request"), { method: "POST" });
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "NOTHING_TO_REQUEST") {
       return { ok: false, message: t.alreadyApplied };
     }
     return { ok: false, message: dbErrorMessage(error, locale) };
@@ -84,13 +83,13 @@ export async function setMembershipStatus(
   userId: string,
   status: MembershipStatus,
 ): Promise<ActionResult> {
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("set_membership_status", {
-    p_user_id: userId,
-    p_status: status,
-  });
-
-  if (error) return { ok: false, message: dbErrorMessage(error) };
+  const org = await currentOrgSlug();
+  if (!org) return { ok: false, message: "Сначала выбери организацию" };
+  try {
+    await api(orgPath(org, `/members/${userId}/status`), { method: "PUT", body: { status } });
+  } catch (error) {
+    return { ok: false, message: dbErrorMessage(error) };
+  }
 
   revalidateLocalized("/admin/members");
   updateTag(LANDING_STATS_TAG);
@@ -144,27 +143,23 @@ export async function importMemberPhones(
     };
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .rpc("add_known_member_phones", {
-      p_phones: phones,
-      p_note: note.trim() || null,
-    })
-    .single<{ added: number; matched_now: number }>();
-
-  if (error) return { ok: false, message: dbErrorMessage(error) };
+  const org = await currentOrgSlug();
+  if (!org) return { ok: false, message: "Сначала выбери организацию" };
+  let data: { added: number; matchedNow: number };
+  try {
+    data = await api(orgPath(org, "/known-phones"), {
+      method: "POST",
+      body: { phones: phones.join("\n"), note: note.trim() },
+    });
+  } catch (error) {
+    return { ok: false, message: dbErrorMessage(error) };
+  }
 
   revalidateLocalized("/admin/members");
   updateTag(LANDING_STATS_TAG);
-  return {
-    ok: true,
-    added: data.added,
-    matchedNow: data.matched_now,
-    rejected,
-  };
+  return { ok: true, added: data.added, matchedNow: data.matchedNow, rejected };
 }
 
-/** Код семестра. Создаётся лидером, публикуется в группе. */
 export async function createInviteCode(
   code: string,
   label: string,
@@ -180,16 +175,19 @@ export async function createInviteCode(
     return { ok: false, message: "Код короче четырёх знаков подобрать слишком легко." };
   }
 
-  const supabase = await createClient();
-  const { error } = await supabase.from("invite_codes").insert({
-    code: trimmed,
-    label: label.trim() || null,
-    expires_at: expiresAt ? new Date(expiresAt).toISOString() : null,
-    created_by: profile.id,
-  });
-
-  if (error) {
-    if (error.code === "23505") {
+  const org = await currentOrgSlug();
+  if (!org) return { ok: false, message: "Сначала выбери организацию" };
+  try {
+    await api(orgPath(org, "/invite-codes"), {
+      method: "POST",
+      body: {
+        code: trimmed,
+        label: label.trim(),
+        expiresAt: expiresAt ? new Date(expiresAt).toISOString() : null,
+      },
+    });
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "CODE_TAKEN") {
       return { ok: false, message: "Такой код уже есть." };
     }
     return { ok: false, message: dbErrorMessage(error) };

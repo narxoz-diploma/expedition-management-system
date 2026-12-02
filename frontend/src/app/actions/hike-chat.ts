@@ -3,7 +3,7 @@
 import { requireStaff } from "@/lib/auth-guards";
 import { dbErrorMessage } from "@/lib/db-errors";
 import type { ChatStatus } from "@/lib/hikes/chat-roster";
-import { createClient } from "@/lib/supabase/server";
+import { api } from "@/lib/api/server";
 
 export type ChatActionResult = { ok: boolean; message?: string };
 
@@ -24,14 +24,11 @@ export async function setChatStatus(
 ): Promise<ChatActionResult> {
   await requireStaff();
 
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("set_chat_status", {
-    p_hike_id: hikeId,
-    p_user_id: userId,
-    p_status: status,
-  });
-
-  if (error) return { ok: false, message: dbErrorMessage(error) };
+  try {
+    await api(`/events/${hikeId}/participants/${userId}/chat-status`, { method: "PUT", body: { status } });
+  } catch (error) {
+    return { ok: false, message: dbErrorMessage(error) };
+  }
 
   // revalidatePath здесь намеренно НЕ вызывается.
   //

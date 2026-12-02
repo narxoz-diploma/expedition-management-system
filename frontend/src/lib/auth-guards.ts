@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { listHikeLeaders } from "@/lib/hikes/leaders";
+import { requireOrg } from "@/lib/org";
 import { getCurrentProfile, type CurrentProfile } from "@/lib/profile";
 
 /**
@@ -10,8 +11,9 @@ import { getCurrentProfile, type CurrentProfile } from "@/lib/profile";
  * без всякого интерфейса. Поэтому каждая мутация начинается отсюда, даже если
  * страница, с которой её вызывают, уже закрыта такой же проверкой.
  *
- * Второй рубеж — политики RLS в базе. Здесь проверка нужна не вместо них,
- * а чтобы вернуть понятную ошибку вместо пустого результата.
+ * Окончательное решение принимает бэкэнд. Здесь проверка нужна, чтобы не
+ * отдавать посторонним даже разметку закрытого экрана и вернуть понятную
+ * ошибку вместо отказа API.
  */
 
 export class ForbiddenError extends Error {
@@ -38,7 +40,18 @@ export async function requireStaffPage(
 ): Promise<CurrentProfile> {
   const profile = await getCurrentProfile();
   if (!profile) redirect(`/login?next=${encodeURIComponent(returnTo)}`);
+  // Роль - в организации, а не у человека: без выбранной организации
+  // проверять нечего.
+  await requireOrg();
   if (profile.role !== "leader" && profile.role !== "admin") redirect("/");
+  return profile;
+}
+
+/** Раздел админа платформы: пользователи и их роли. */
+export async function requirePlatformAdminPage(returnTo = "/admin/users"): Promise<CurrentProfile> {
+  const profile = await getCurrentProfile();
+  if (!profile) redirect(`/login?next=${encodeURIComponent(returnTo)}`);
+  if (profile.platformRole !== "admin") redirect("/");
   return profile;
 }
 
@@ -96,7 +109,7 @@ export async function canEditHikeNow(
 ): Promise<boolean> {
   if (profile.role === "admin" || profile.id === hike.leaderId) return true;
 
-  const leaders = await listHikeLeaders(hike.id, hike.leaderId);
+  const leaders = await listHikeLeaders(hike.id);
   return leaders.some((leader) => leader.id === profile.id);
 }
 

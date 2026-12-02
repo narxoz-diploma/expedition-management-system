@@ -1,63 +1,30 @@
 import { cache } from "react";
 
-import { createClient } from "@/lib/supabase/server";
+import { api } from "@/lib/api/server";
+import { getCurrentProfile } from "@/lib/profile";
 
-import { HIKE_COLUMNS, mapHike, type Hike, type HikeRow } from "./types.ts";
+import type { Hike } from "./types.ts";
 
 export type RegistrationStatus = "confirmed" | "waitlist" | "cancelled";
 
 export type MyRegistration = {
   status: RegistrationStatus;
   waitlistPos: number | null;
-  /** Запись лидера: создана составом похода, отменяется тоже только им. */
+  /** Лидер в составе: записан, но места участника не занимает. */
   asLeader: boolean;
   /**
-   * С какого момента место за человеком: подъём из очереди, иначе запись.
-   * По нему решается, поздняя ли отмена, — см. lib/hikes/cancel-cutoff.ts.
+   * С какого момента у человека место: время записи или подъёма из очереди.
+   * По нему решается, будет ли отмена поздней.
    */
   spotSince: string;
 };
 
-/**
- * Своя запись на поход. Чужие записи политики RLS не отдадут, и это правильно:
- * список участников — дело лидера, а не соседа по группе.
- */
+/** Действующая запись текущего пользователя на событие, или null. */
 export const getMyRegistration = cache(async function getMyRegistration(
   hikeId: string,
 ): Promise<MyRegistration | null> {
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
-
-  const { data, error } = await supabase
-    .from("registrations")
-    .select("status, waitlist_pos, as_leader, created_at, promoted_at")
-    .eq("hike_id", hikeId)
-    .eq("user_id", user.id)
-    .neq("status", "cancelled")
-    .maybeSingle<{
-      status: RegistrationStatus;
-      waitlist_pos: number | null;
-      as_leader: boolean;
-      created_at: string;
-      promoted_at: string | null;
-    }>();
-
-  if (error) {
-    console.error("Не удалось прочитать запись на поход", error);
-    return null;
-  }
-  if (!data) return null;
-
-  return {
-    status: data.status,
-    waitlistPos: data.waitlist_pos,
-    asLeader: data.as_leader,
-    spotSince: data.promoted_at ?? data.created_at,
-  };
+  if (!(await getCurrentProfile())) return null;
+  return api<MyRegistration | null>(`/events/${hikeId}/registration`);
 });
 
 export type MyHike = {
@@ -67,73 +34,22 @@ export type MyHike = {
 };
 
 /**
- * Свои походы, уже разделённые на ближайшие и прошедшие.
- *
- * Деление живёт здесь, а не в странице: «сейчас» — величина нечистая, и в теле
- * компонента ей не место. Заодно страница не занимается арифметикой дат.
+ * Свои события во всех организациях: ближайшие и прошедшие. Отменённые
+ * записи не показываются, отменённые события - только в ближайших.
  */
 export const listMyHikes = cache(async function listMyHikes(): Promise<{
   upcoming: MyHike[];
   past: MyHike[];
 }> {
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return { upcoming: [], past: [] };
-
-  const { data, error } = await supabase
-    .from("registrations")
-    .select(`status, waitlist_pos, hikes (${HIKE_COLUMNS})`)
-    .eq("user_id", user.id)
-    .neq("status", "cancelled")
-    .returns<
-      {
-        status: RegistrationStatus;
-        waitlist_pos: number | null;
-        hikes: HikeRow | null;
-      }[]
-    >();
-
-  if (error) {
-    console.error("Не удалось прочитать свои походы", error);
-    return { upcoming: [], past: [] };
-  }
+  if (!(await getCurrentProfile())) return { upcoming: [], past: [] };
+  const all = await api<MyHike[]>("/me/events");
 
   const now = Date.now();
-  const all = data
-    .filter((row) => row.hikes !== null)
-    .map((row) => ({
-      status: row.status,
-      waitlistPos: row.waitlist_pos,
-      hike: mapHike(row.hikes as HikeRow),
-    }));
-
+  const time = (item: MyHike) => new Date(item.hike.startsAt).getTime();
   return {
-    // Ближайшие — по возрастанию: первым идёт тот, что скоро.
-    upcoming: all
-      .filter((item) => new Date(item.hike.startsAt).getTime() >= now)
-      .sort(
-        (a, b) =>
-          new Date(a.hike.startsAt).getTime() -
-          new Date(b.hike.startsAt).getTime(),
-      ),
-    // Прошедшие — по убыванию: сначала последний.
-    //
-    // Отменённые сюда не попадают вовсе. Деление идёт по дате, и без этого
-    // условия отменённый поход назавтра переезжал бы в «Уже ходил» — то есть
-    // сайт записывал бы человеку маршрут, которого не было.
+    upcoming: all.filter((item) => time(item) >= now).sort((a, b) => time(a) - time(b)),
     past: all
-      .filter(
-        (item) =>
-          new Date(item.hike.startsAt).getTime() < now &&
-          item.hike.status !== "cancelled",
-      )
-      .sort(
-        (a, b) =>
-          new Date(b.hike.startsAt).getTime() -
-          new Date(a.hike.startsAt).getTime(),
-      ),
+      .filter((item) => time(item) < now && item.hike.status !== "cancelled")
+      .sort((a, b) => time(b) - time(a)),
   };
 });

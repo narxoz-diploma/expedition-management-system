@@ -5,7 +5,7 @@ import { requireStaff } from "@/lib/auth-guards";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { hikeSlugForRevalidate } from "@/lib/hikes/queries";
 import type { AttendanceResult } from "@/lib/hikes/roster";
-import { createClient } from "@/lib/supabase/server";
+import { api } from "@/lib/api/server";
 import { revalidateLocalized } from "@/lib/i18n/server";
 
 export type AttendanceActionResult = { ok: boolean; message?: string };
@@ -24,14 +24,8 @@ export async function markAttendance(
 ): Promise<AttendanceActionResult> {
   await requireStaff();
 
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("mark_attendance", {
-    p_hike_id: hikeId,
-    p_user_id: userId,
-    p_result: result,
-  });
-
-  if (error) return { ok: false, message: dbErrorMessage(error) };
+  const error = await call(`/events/${hikeId}/attendance/${userId}`, "PUT", { result });
+  if (error) return { ok: false, message: error };
 
   const slug = await hikeSlugForRevalidate(hikeId);
   if (slug) revalidateLocalized(`/hikes/${slug}`);
@@ -54,13 +48,8 @@ export async function clearAttendance(
 ): Promise<AttendanceActionResult> {
   await requireStaff();
 
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("clear_attendance", {
-    p_hike_id: hikeId,
-    p_user_id: userId,
-  });
-
-  if (error) return { ok: false, message: dbErrorMessage(error) };
+  const error = await call(`/events/${hikeId}/attendance/${userId}`, "DELETE");
+  if (error) return { ok: false, message: error };
 
   const slug = await hikeSlugForRevalidate(hikeId);
   if (slug) revalidateLocalized(`/hikes/${slug}`);
@@ -81,18 +70,18 @@ export async function markAllCompleted(
 ): Promise<AttendanceActionResult & { count?: number }> {
   await requireStaff();
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("mark_all_completed", {
-    p_hike_id: hikeId,
-  });
-
-  if (error) return { ok: false, message: dbErrorMessage(error) };
+  let data: number | undefined;
+  try {
+    data = (await api<{ count: number }>(`/events/${hikeId}/attendance/complete-all`, { method: "POST" })).count;
+  } catch (error) {
+    return { ok: false, message: dbErrorMessage(error) };
+  }
 
   const slug = await hikeSlugForRevalidate(hikeId);
   if (slug) revalidateLocalized(`/hikes/${slug}`);
   revalidateLocalized(`/admin/hikes/${hikeId}`);
   revalidateLocalized(`/admin/hikes/${hikeId}/attendance`);
-  return { ok: true, count: typeof data === "number" ? data : undefined };
+  return { ok: true, count: data };
 }
 
 /**
@@ -107,13 +96,8 @@ export async function addParticipant(
 ): Promise<AttendanceActionResult> {
   await requireStaff();
 
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("register_participant", {
-    p_hike_id: hikeId,
-    p_user_id: userId,
-  });
-
-  if (error) return { ok: false, message: dbErrorMessage(error) };
+  const error = await call(`/events/${hikeId}/participants`, "POST", { userId });
+  if (error) return { ok: false, message: error };
 
   revalidateLocalized(`/admin/hikes/${hikeId}`);
   return { ok: true };
@@ -133,13 +117,8 @@ export async function takeFromWaitlist(
 ): Promise<AttendanceActionResult> {
   await requireStaff();
 
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("take_from_waitlist", {
-    p_hike_id: hikeId,
-    p_user_id: userId,
-  });
-
-  if (error) return { ok: false, message: dbErrorMessage(error) };
+  const error = await call(`/events/${hikeId}/waitlist/${userId}/take`, "POST");
+  if (error) return { ok: false, message: error };
 
   const slug = await hikeSlugForRevalidate(hikeId);
   if (slug) revalidateLocalized(`/hikes/${slug}`);
@@ -162,15 +141,8 @@ export async function excuseStrike(
 ): Promise<AttendanceActionResult> {
   await requireStaff();
 
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("excuse_strike", {
-    p_hike_id: hikeId,
-    p_user_id: userId,
-    p_kind: kind,
-    p_excused: excused,
-  });
-
-  if (error) return { ok: false, message: dbErrorMessage(error) };
+  const error = await call(`/events/${hikeId}/excuses`, "PUT", { userId, kind, excused });
+  if (error) return { ok: false, message: error };
 
   revalidateLocalized(`/admin/hikes/${hikeId}`);
   revalidateLocalized("/profile");
@@ -184,14 +156,19 @@ export async function removeParticipant(
 ): Promise<AttendanceActionResult> {
   await requireStaff();
 
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("cancel_registration", {
-    p_hike_id: hikeId,
-    p_user_id: userId,
-  });
-
-  if (error) return { ok: false, message: dbErrorMessage(error) };
+  const error = await call(`/events/${hikeId}/participants/${userId}`, "DELETE");
+  if (error) return { ok: false, message: error };
 
   revalidateLocalized(`/admin/hikes/${hikeId}`);
   return { ok: true };
+}
+
+/** Вызов действия без тела ответа: null - получилось, иначе текст ошибки. */
+async function call(path: string, method: "POST" | "PUT" | "DELETE", body?: unknown): Promise<string | null> {
+  try {
+    await api(path, { method, body });
+    return null;
+  } catch (error) {
+    return dbErrorMessage(error);
+  }
 }

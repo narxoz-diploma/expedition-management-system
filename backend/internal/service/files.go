@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
@@ -266,7 +267,7 @@ func (s *FileService) SetWaiverForm(ctx context.Context, access OrgAccess, kind 
 	if kind != "adult" && kind != "minor" {
 		return nil, apperr.BadRequest(apperr.CodeBadRequest, "Вид бланка: adult или minor")
 	}
-	contentType, ext, err := sniff(file.Data, waiverTypes, maxWaiverBytes)
+	contentType, ext, err := waiverType(file)
 	if err != nil {
 		return nil, err
 	}
@@ -310,4 +311,22 @@ func (s *FileService) RemoveWaiverForm(ctx context.Context, access OrgAccess, ki
 	s.removeQuietly(ctx, previous.FileKey)
 	s.log.WithFields(logrus.Fields{"org_id": access.Org.ID, "kind": kind}).Info("Waiver form removed")
 	return nil
+}
+
+// waiverType - PDF и картинки узнаются по содержимому. Бланки в Word
+// содержимое не выдаёт: docx - это zip, doc - контейнер OLE, и одной
+// сигнатуры мало, поэтому для них сверяется ещё и расширение.
+func waiverType(file Upload) (string, string, error) {
+	contentType, ext, err := sniff(file.Data, waiverTypes, maxWaiverBytes)
+	if err == nil || len(file.Data) == 0 || len(file.Data) > maxWaiverBytes {
+		return contentType, ext, err
+	}
+	name := strings.ToLower(file.Name)
+	switch {
+	case strings.HasSuffix(name, ".docx") && bytes.HasPrefix(file.Data, []byte("PK\x03\x04")):
+		return "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx", nil
+	case strings.HasSuffix(name, ".doc") && bytes.HasPrefix(file.Data, []byte{0xD0, 0xCF, 0x11, 0xE0}):
+		return "application/msword", "doc", nil
+	}
+	return "", "", err
 }

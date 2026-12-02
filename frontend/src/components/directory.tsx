@@ -35,8 +35,11 @@ const FILTERS: { value: MembershipFilter; label: string }[] = [
 export function Directory({
   people,
   truncatedAt,
+  canManageRoles,
 }: {
   people: DirectoryPerson[];
+  /** Админ организации назначает лидеров и админов. */
+  canManageRoles: boolean;
   /** Потолок выборки, если она в него упёрлась; иначе клуб пришёл целиком.
       Числом, а не флагом: сам потолок живёт в lib/directory рядом с
       запросом, а тот тянет за собой next/headers и в клиент не ходит. */
@@ -124,7 +127,7 @@ export function Directory({
         ) : (
           <ul className="mt-4 flex flex-col gap-3">
             {found.map((person) => (
-              <DirectoryRow key={person.id} person={person} />
+              <DirectoryRow key={person.id} person={person} canManageRoles={canManageRoles} />
             ))}
           </ul>
         )}

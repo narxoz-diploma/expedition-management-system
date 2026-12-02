@@ -8,7 +8,7 @@ import {
   type GearOwnership,
 } from "@/lib/gear-readiness";
 import { ageOn } from "@/lib/profile";
-import { createClient } from "@/lib/supabase/server";
+import { api } from "@/lib/api/server";
 import { getStaffStrikes } from "@/lib/strikes-queries";
 
 import { bucketRoster } from "./roster-buckets.ts";
@@ -113,182 +113,121 @@ export const getRoster = cache(async function getRoster(
   startsAt: string,
   category: number,
 ): Promise<Roster> {
-  const supabase = await createClient();
+  const data = await api<{ entries: ApiRosterEntry[]; gear: GearMark[] }>(`/events/${hikeId}/roster`);
 
-  const { data, error } = await supabase
-    .from("registrations")
-    .select(
-      `user_id, status, waitlist_pos, manual_override, as_leader, created_at,
-       cancelled_at, was_late_cancel, cancelled_by_leader,
-       profiles ( full_name, phone, birth_date, study_year, visited_places,
-                  fitness_level, no_show_count,
-                  emergency_contacts ( full_name, phone, is_parent ) )`,
-    )
-    .eq("hike_id", hikeId)
-    .order("created_at", { ascending: true })
-    .returns<RegistrationRow[]>();
-
-  if (error) {
-    console.error("Не удалось получить список группы", error);
-    return { leaders: [], confirmed: [], waitlist: [], cancelled: [] };
-  }
-
-  const { data: attendance } = await supabase
-    .from("attendance")
-    .select("user_id, result")
-    .eq("hike_id", hikeId)
-    .returns<{ user_id: string; result: AttendanceResult }[]>();
-
-  const marked = new Map((attendance ?? []).map((a) => [a.user_id, a.result]));
-  // Снаряжение спрашиваем только про идущих: отменившемуся оно ни к чему, а
-  // запрос вырос бы на всех, кто когда-либо передумал.
-  const [gaps, strikes] = await Promise.all([
-    gearGaps(
-      data.filter((row) => row.status !== "cancelled").map((row) => row.user_id),
-      category,
-    ),
-    getStaffStrikes(data.map((row) => row.user_id)),
+  const [catalogue, strikes] = await Promise.all([
+    listGear(),
+    getStaffStrikes(data.entries.map((entry) => entry.userId)),
   ]);
+  const gaps = gearGaps(data.gear, catalogue, category);
 
-  const entries = data
-    .filter((row) => row.profiles !== null)
-    .map((row) =>
+  return bucketRoster(
+    data.entries.map((entry) =>
       toEntry(
-        row,
+        entry,
         startsAt,
-        marked.get(row.user_id) ?? null,
-        gaps.get(row.user_id) ?? null,
-        summarizeStrikes(strikes.get(row.user_id) ?? []),
+        gaps.get(entry.userId) ?? null,
+        summarizeStrikes(strikes.get(entry.userId) ?? []),
       ),
-    );
-
-  // Раскладка — в roster-buckets.ts: там же тесты на снятого со-лидера и
-  // на передумавшего, которые ловятся только правилом, а не глазами.
-  return bucketRoster(entries);
+    ),
+  );
 });
 
+type GearMark = { userId: string; gearId: string; ownership: GearOwnership };
+
+type ApiRosterEntry = {
+  userId: string;
+  fullName: string;
+  phone: string | null;
+  birthDate: string | null;
+  studyYear: number | null;
+  status: RegistrationStatus;
+  waitlistPos: number | null;
+  manualOverride: boolean;
+  asLeader: boolean;
+  noShowCount: number;
+  fitnessLevel: number | null;
+  visitedPlaces: string | null;
+  cancelledAt: string | null;
+  wasLateCancel: boolean;
+  cancelledByLeader: boolean;
+  attendance: AttendanceResult | null;
+  emergencyContacts: { fullName: string; phone: string; isParent: boolean }[];
+};
+
 /**
- * Пробелы в снаряжении для всей группы разом.
- *
- * Отдельным запросом, а не через связь в основном select: user_gear висит на
- * profiles, а не на registrations, и вложить её туда значило бы тянуть на
- * каждого человека одиннадцать строк ради двух названий.
- *
- * Ключа в результате нет у того, кто анкету не открывал, — вызывающий
- * превращает это в `null`, то есть «не отвечал», а не «ничего нет».
+ * Готовность снаряжения каждого к этой категории. Считается здесь, а не на
+ * бэкэнде: правила готовности живут в gear-readiness.ts и держатся его
+ * тестами.
  */
-async function gearGaps(
-  userIds: string[],
+function gearGaps(
+  marks: GearMark[],
+  catalogue: Awaited<ReturnType<typeof listGear>>,
   category: number,
-): Promise<Map<string, RosterGear>> {
+): Map<string, RosterGear> {
   const result = new Map<string, RosterGear>();
-  if (userIds.length === 0) return result;
-
-  const supabase = await createClient();
-  const [catalogue, { data, error }] = await Promise.all([
-    listGear(),
-    supabase
-      .from("user_gear")
-      .select("user_id, gear_id, ownership")
-      .in("user_id", userIds)
-      .returns<
-        { user_id: string; gear_id: string; ownership: GearOwnership }[]
-      >(),
-  ]);
-
-  if (error) {
-    // Снаряжение — не то, ради чего стоит ронять весь ростер: без него экран
-    // остаётся полезным, а телефоны и контакты на месте.
-    console.error("Не удалось прочитать снаряжение группы", error);
-    return result;
-  }
   if (catalogue.length === 0) return result;
 
   const byUser = new Map<string, Map<string, GearOwnership>>();
-  for (const row of data) {
-    const own = byUser.get(row.user_id) ?? new Map();
-    own.set(row.gear_id, row.ownership);
-    byUser.set(row.user_id, own);
+  for (const mark of marks) {
+    const own = byUser.get(mark.userId) ?? new Map<string, GearOwnership>();
+    own.set(mark.gearId, mark.ownership);
+    byUser.set(mark.userId, own);
   }
-
   for (const [userId, own] of byUser) {
-    const items = catalogue.map((item) => ({
-      ...item,
-      ownership: own.get(item.id) ?? ("none" as GearOwnership),
-    }));
-    result.set(userId, {
-      ...gearGapForCategory(items, category),
-      readyUpTo: gearReadyUpTo(items),
-      items: items.map((item) => ({
-        name: item.name,
-        ownership: item.ownership,
-      })),
-    });
+    result.set(userId, gearFor(catalogue, own, category));
   }
-
   return result;
 }
 
-type RegistrationRow = {
-  user_id: string;
-  status: RegistrationStatus;
-  waitlist_pos: number | null;
-  manual_override: boolean;
-  as_leader: boolean;
-  created_at: string;
-  cancelled_at: string | null;
-  was_late_cancel: boolean;
-  cancelled_by_leader: boolean;
-  profiles: {
-    full_name: string;
-    phone: string | null;
-    birth_date: string | null;
-    study_year: number | null;
-    visited_places: string | null;
-    fitness_level: number | null;
-    no_show_count: number;
-    emergency_contacts: {
-      full_name: string;
-      phone: string;
-      is_parent: boolean;
-    }[];
-  } | null;
-};
+function gearFor(
+  catalogue: Awaited<ReturnType<typeof listGear>>,
+  own: Map<string, GearOwnership>,
+  category: number,
+): RosterGear {
+  const items = catalogue.map((item) => ({
+    ...item,
+    ownership: own.get(item.id) ?? ("none" as GearOwnership),
+  }));
+  return {
+    ...gearGapForCategory(items, category),
+    readyUpTo: gearReadyUpTo(items),
+    items: items.map((item) => ({ name: item.name, ownership: item.ownership })),
+  };
+}
 
 function toEntry(
-  row: RegistrationRow,
+  row: ApiRosterEntry,
   startsAt: string,
-  attendance: AttendanceResult | null,
   gear: RosterGear | null,
   strikes: StrikeSummary,
 ): RosterEntry {
-  const profile = row.profiles!;
-  const age = profile.birth_date ? ageOn(profile.birth_date, startsAt) : null;
+  const age = row.birthDate ? ageOn(row.birthDate, startsAt) : null;
 
   return {
-    userId: row.user_id,
-    fullName: profile.full_name,
-    phone: profile.phone,
-    studyYear: profile.study_year,
+    userId: row.userId,
+    fullName: row.fullName,
+    phone: row.phone,
+    studyYear: row.studyYear,
     ageOnHike: age,
     isMinor: age !== null && age < 18,
     status: row.status,
-    asLeader: row.as_leader,
-    waitlistPos: row.waitlist_pos,
-    manualOverride: row.manual_override,
+    asLeader: row.asLeader,
+    waitlistPos: row.waitlistPos,
+    manualOverride: row.manualOverride,
     strikes,
-    noShowCount: profile.no_show_count,
-    fitnessLevel: profile.fitness_level,
-    cancelledAt: row.cancelled_at,
-    wasLateCancel: row.was_late_cancel,
-    cancelledByLeader: row.cancelled_by_leader,
-    visitedPlaces: profile.visited_places,
-    attendance,
+    noShowCount: row.noShowCount,
+    fitnessLevel: row.fitnessLevel,
+    cancelledAt: row.cancelledAt,
+    wasLateCancel: row.wasLateCancel,
+    cancelledByLeader: row.cancelledByLeader,
+    visitedPlaces: row.visitedPlaces,
+    attendance: row.attendance,
     gear,
-    emergencyContacts: (profile.emergency_contacts ?? []).map((contact) => ({
-      fullName: contact.full_name,
+    emergencyContacts: row.emergencyContacts.map((contact) => ({
+      fullName: contact.fullName,
       phone: contact.phone,
-      isParent: contact.is_parent,
+      isParent: contact.isParent,
     })),
   };
 }

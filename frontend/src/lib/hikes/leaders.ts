@@ -1,6 +1,6 @@
 import { cache } from "react";
 
-import { createClient } from "@/lib/supabase/server";
+import { api, currentOrgSlug, orgPath } from "@/lib/api/server";
 
 export type HikeLeader = {
   id: string;
@@ -21,62 +21,17 @@ export type HikeLeader = {
  */
 export const listHikeLeaders = cache(async function listHikeLeaders(
   hikeId: string,
-  responsibleId: string,
 ): Promise<HikeLeader[]> {
-  const supabase = await createClient();
-
-  const { data: rows, error } = await supabase
-    .from("hike_leaders")
-    .select("user_id")
-    .eq("hike_id", hikeId)
-    .returns<{ user_id: string }[]>();
-
-  if (error) {
-    console.error("Не удалось прочитать состав лидеров", error);
-    return [];
-  }
-  if (rows.length === 0) return [];
-
-  const { data: people, error: peopleError } = await supabase
-    .from("public_leaders")
-    .select("id, full_name, avatar_url")
-    .in(
-      "id",
-      rows.map((row) => row.user_id),
-    )
-    .returns<{ id: string; full_name: string; avatar_url: string | null }[]>();
-
-  if (peopleError) {
-    console.error("Не удалось прочитать имена лидеров", peopleError);
-    return [];
-  }
-
-  return people
-    .map((person) => ({
-      id: person.id,
-      fullName: person.full_name,
-      avatarUrl: person.avatar_url,
-      responsible: person.id === responsibleId,
-    }))
-    // Ответственный первым: с него спрос, ему и писать.
-    .sort((a, b) => Number(b.responsible) - Number(a.responsible));
+  const leaders = await api<HikeLeader[]>(`/events/${hikeId}/leaders`);
+  return leaders.sort((a, b) => Number(b.responsible) - Number(a.responsible));
 });
 
-/** Все, кого вообще можно поставить лидером похода. */
+/** Лидеры и админы текущей организации: из них выбирают состав события. */
 export const listAvailableLeaders = cache(
-  async function listAvailableLeaders(): Promise<
-    { id: string; fullName: string }[]
-  > {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("public_leaders")
-      .select("id, full_name")
-      .returns<{ id: string; full_name: string }[]>();
-
-    if (error) {
-      console.error("Не удалось прочитать список лидеров", error);
-      return [];
-    }
-    return data.map((row) => ({ id: row.id, fullName: row.full_name }));
+  async function listAvailableLeaders(): Promise<{ id: string; fullName: string }[]> {
+    const org = await currentOrgSlug();
+    if (!org) return [];
+    const staff = await api<{ id: string; fullName: string }[]>(orgPath(org, "/members/staff"), { auth: false });
+    return staff.map((person) => ({ id: person.id, fullName: person.fullName }));
   },
 );

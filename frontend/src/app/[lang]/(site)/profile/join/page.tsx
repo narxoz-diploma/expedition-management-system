@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireOrg } from "@/lib/org";
 import Link from "@/components/link";
 import { redirect } from "next/navigation";
 
@@ -15,6 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function JoinPage() {
+  // Страница живёт внутри организации: не выбрана - в каталог.
+  await requireOrg();
   const [profile, locale] = await Promise.all([getCurrentProfile(), getLocale()]);
   if (!profile) redirect(localizeHref("/login?next=/profile/join", locale));
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireOrg } from "@/lib/org";
 import Link from "@/components/link";
 
 import { buttonClass, cardClass } from "@/components/ui";
@@ -19,6 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * единственное место, где формальность уместна — по DESIGN.md.
  */
 export default async function RulesPage() {
+  // Страница живёт внутри организации: не выбрана - в каталог.
+  await requireOrg();
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const t = dict.rules;

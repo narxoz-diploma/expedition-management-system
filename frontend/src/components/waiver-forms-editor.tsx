@@ -3,25 +3,20 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
-import { removeWaiverForm, setWaiverForm } from "@/app/actions/waivers";
+import { removeWaiverForm, uploadWaiverForm } from "@/app/actions/waivers";
 import { buttonClass, calloutClass, cardClass } from "@/components/ui";
-import { createClient } from "@/lib/supabase/client";
 import {
-  WAIVER_FORMS_BUCKET,
   WAIVER_KINDS,
   WAIVER_LABELS,
   waiverFileProblem,
-  waiverPath,
   type WaiverKind,
 } from "@/lib/hikes/waiver";
 import type { WaiverForms } from "@/lib/waiver-forms";
 
 /**
- * Бланки расписки: два файла на весь клуб.
- *
- * Файл идёт из браузера прямо в Storage, минуя server action, — по той же
- * причине, что и снимки: тело server action на Vercel ограничено, а гнать
- * документ дважды незачем. Строку в waiver_forms пишет сервер.
+ * Бланки расписки: два файла на всю организацию. Файл уходит через
+ * server action на бэкэнд: токен в httpOnly-куке, напрямую браузер в API
+ * не ходит.
  */
 export function WaiverFormsEditor({ forms }: { forms: WaiverForms }) {
   const router = useRouter();
@@ -48,13 +43,9 @@ export function WaiverFormsEditor({ forms }: { forms: WaiverForms }) {
     setMessage(null);
     setUploading(kind);
     try {
-      const path = waiverPath(kind, crypto.randomUUID(), file.name);
-      const { error } = await createClient()
-        .storage.from(WAIVER_FORMS_BUCKET)
-        .upload(path, file, { contentType: file.type || undefined });
-      if (error) throw error;
-
-      const result = await setWaiverForm(kind, path);
+      const form = new FormData();
+      form.append("file", file, file.name);
+      const result = await uploadWaiverForm(kind, form);
       if (result.message) {
         setMessage(result.message);
         return;

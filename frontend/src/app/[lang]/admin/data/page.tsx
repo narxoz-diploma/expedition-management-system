@@ -64,7 +64,11 @@ export default async function DataRetentionPage() {
                   {person.hasEmergencyContact && " · есть контакт на случай ЧП"}
                 </p>
                 <div className="mt-3">
-                  <DeleteProfileButton userId={person.id} name={person.fullName} />
+                  <DeleteProfileButton
+                    userId={person.id}
+                    name={person.fullName}
+                    scope={profile.platformRole === "admin" ? "account" : "organization"}
+                  />
                 </div>
               </li>
             ))}

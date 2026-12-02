@@ -46,7 +46,7 @@ export default async function ProfilePage() {
   const leadsFuture = await iLeadFutureHike();
   const teamCard =
     profile.role === "leader" || profile.role === "admin"
-      ? await getMyTeamCard(profile.id)
+      ? await getMyTeamCard()
       : null;
 
   const missing = missingFieldKeys(profile, contacts).map((key) => dict.profileFields[key]);
@@ -68,7 +68,6 @@ export default async function ProfilePage() {
           они бы не стали. */}
       <div className="mt-6">
         <AvatarUpload
-          userId={profile.id}
           avatarUrl={profile.avatarUrl}
           fullName={profile.fullName}
           t={dict.avatar}

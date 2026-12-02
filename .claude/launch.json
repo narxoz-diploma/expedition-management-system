@@ -2,16 +2,10 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "step-up-dev",
-      "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "name": "frontend-dev",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": ["-c", "cd frontend && PATH=$HOME/.nvm/versions/node/v24.22.2/bin:$PATH API_URL=http://localhost:8080 npx next dev -p 3000"],
       "port": 3000
-    },
-    {
-      "name": "step-up-prod",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["next", "start", "-p", "3001"],
-      "port": 3001
     }
   ]
 }

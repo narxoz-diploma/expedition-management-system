@@ -1,4 +1,5 @@
 import Link from "@/components/link";
+import { requireOrg } from "@/lib/org";
 
 import { Chip } from "@/components/chip";
 import { HikeCard } from "@/components/hike-card";
@@ -19,6 +20,8 @@ import { getCurrentProfile, getEmergencyContacts, missingFieldKeys } from "@/lib
  * состоит, значит заставлять его каждый раз прокручивать её до расписания.
  */
 export default async function Home() {
+  // Страница живёт внутри организации: не выбрана - в каталог.
+  await requireOrg();
   // Оба запроса пускаем разом, а не по очереди. Ближайшие походы нужны в
   // любой из двух веток, и ждать ради них профиль незачем: раньше это был
   // лишний круг до базы на каждом открытии главной.

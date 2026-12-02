@@ -19,6 +19,10 @@ import { isPastHike, spotsLeft, totalOnTrail } from "./types.ts";
 const hike: Hike = {
   id: "00000000-0000-0000-0000-000000000001",
   slug: "kok-zhailau-2026-09-14",
+  organizationId: "00000000-0000-0000-0000-0000000000aa",
+  organizationSlug: "step-up",
+  organizationName: "Step Up",
+  type: "hike",
   title: "Кок Жайляу",
   routeName: "Кок Жайляу",
   summary: null,
@@ -42,6 +46,7 @@ const hike: Hike = {
   costAmount: 3000,
   costNote: "вход в парк и такси, наличными на месте",
   coverUrl: null,
+  coverThumbUrl: null,
   status: "published",
   leaderId: "00000000-0000-0000-0000-000000000002",
   cancelledReason: null,

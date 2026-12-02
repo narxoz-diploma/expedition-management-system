@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 
 import { setClubChatStatus } from "@/app/actions/club-chat";
+import { setMemberRole } from "@/app/actions/orgs";
 import { Chip } from "@/components/chip";
 import { buttonClass, cardClass } from "@/components/ui";
 import { copyText } from "@/lib/copy";
@@ -28,7 +29,19 @@ const STATUS_LABELS: Record<DirectoryPerson["membershipStatus"], string> = {
  * не дали добавить, тому ссылку в личку. Отметка здесь одна на человека
  * навсегда: в общий чат клуба вступают один раз.
  */
-export function DirectoryRow({ person }: { person: DirectoryPerson }) {
+const ROLE_LABELS: Record<DirectoryPerson["role"], string> = {
+  participant: "участник",
+  leader: "лидер",
+  admin: "админ",
+};
+
+export function DirectoryRow({
+  person,
+  canManageRoles,
+}: {
+  person: DirectoryPerson;
+  canManageRoles: boolean;
+}) {
   const [value, setValue] = useState<ChatStatus | null>(person.chatStatus);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +82,7 @@ export function DirectoryRow({ person }: { person: DirectoryPerson }) {
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <p className="font-medium text-fg">{person.fullName}</p>
         <Chip>{STATUS_LABELS[person.membershipStatus]}</Chip>
+        {person.role !== "participant" && <Chip tone="accent">{ROLE_LABELS[person.role]}</Chip>}
         {value === "added" && <Chip tone="success">в чате</Chip>}
         {value === "invited" && <Chip tone="warning">ждём</Chip>}
         {/* Самая полезная строка при наборе группы: «не ходил с марта»
@@ -142,8 +156,55 @@ export function DirectoryRow({ person }: { person: DirectoryPerson }) {
           </p>
           <p>Форма: {fitnessShort(person.fitnessLevel) ?? "не указана"}</p>
           <p>Где был: {person.visitedPlaces || "не заполнено"}</p>
+          {canManageRoles && <RoleControl userId={person.id} role={person.role} />}
         </div>
       </details>
     </li>
+  );
+}
+
+/** Роль в организации: лидер водит события, админ ещё и управляет людьми. */
+function RoleControl({ userId, role }: { userId: string; role: DirectoryPerson["role"] }) {
+  const [current, setCurrent] = useState(role);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  function change(next: DirectoryPerson["role"]) {
+    const previous = current;
+    setCurrent(next);
+    setError(null);
+    startTransition(async () => {
+      const result = await setMemberRole(userId, next);
+      if (!result.ok) {
+        setCurrent(previous);
+        setError(result.message ?? "Не сохранилось");
+      }
+    });
+  }
+
+  return (
+    <div className="mt-2">
+      <p className="text-fg">Роль в организации</p>
+      <div role="radiogroup" aria-label="Роль в организации" className="mt-2 flex flex-wrap gap-2">
+        {(["participant", "leader", "admin"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            role="radio"
+            aria-checked={current === option}
+            disabled={pending}
+            onClick={() => change(option)}
+            className={buttonClass({ size: "sm", selected: current === option })}
+          >
+            {ROLE_LABELS[option]}
+          </button>
+        ))}
+      </div>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-danger">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }

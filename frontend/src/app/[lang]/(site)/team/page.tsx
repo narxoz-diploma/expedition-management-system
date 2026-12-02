@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireOrg } from "@/lib/org";
 import Link from "@/components/link";
 
 import { buttonClass, cardClass } from "@/components/ui";
@@ -27,6 +28,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * языке: переводятся только слова самой страницы.
  */
 export default async function TeamPage() {
+  // Страница живёт внутри организации: не выбрана - в каталог.
+  await requireOrg();
   const [team, locale] = await Promise.all([listTeam(), getLocale()]);
   const t = getDictionary(locale).team;
 

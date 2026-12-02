@@ -1,4 +1,3 @@
-import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Manrope, Unbounded } from "next/font/google";
 import { notFound } from "next/navigation";
@@ -110,9 +109,6 @@ export default async function RootLayout({
       <body className="font-sans antialiased">
         <ThemeKeeper />
         {children}
-        {/* Аналитика Vercel: без файлов cookie и без персональных данных,
-            поэтому баннер согласия не нужен. */}
-        <Analytics />
       </body>
     </html>
   );

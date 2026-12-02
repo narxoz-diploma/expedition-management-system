@@ -52,7 +52,7 @@ export default async function HikeAttendancePage({
   const hike = await getHikeById(id);
   if (!hike) notFound();
 
-  const leaders = await listHikeLeaders(hike.id, hike.leaderId);
+  const leaders = await listHikeLeaders(hike.id);
 
   // До чтения состава, как на ростере и на сборке чата: постороннему лидеру
   // политика отдаёт только его собственную запись, и экран показал бы

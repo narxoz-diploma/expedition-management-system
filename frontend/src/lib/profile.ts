@@ -1,11 +1,15 @@
 import { cache } from "react";
 
-import { createClient } from "@/lib/supabase/server";
+import { ACCESS_COOKIE } from "@/lib/api/session";
+import { ApiError, api, currentOrgSlug } from "@/lib/api/server";
+import { fullNameProblem } from "@/lib/full-name";
+import { cookies } from "next/headers";
 
 export type UserRole = "participant" | "leader" | "admin";
-import { fullNameProblem } from "@/lib/full-name";
 
 export type MembershipStatus = "guest" | "pending" | "member" | "alumni";
+
+export type PlatformRole = "user" | "admin";
 
 export type EmergencyContact = {
   id: string;
@@ -15,10 +19,18 @@ export type EmergencyContact = {
   isParent: boolean;
 };
 
+/**
+ * Профиль вошедшего вместе с его местом в текущей организации. Роль и статус
+ * теперь не у человека, а у членства: админ одного клуба бывает гостем в
+ * другом. Для экранов Step Up это прозрачно - они видят роль в той
+ * организации, где человек сейчас находится.
+ */
 export type CurrentProfile = {
   id: string;
+  email: string;
   fullName: string;
   avatarUrl: string | null;
+  platformRole: PlatformRole;
   role: UserRole;
   membershipStatus: MembershipStatus;
 
@@ -29,152 +41,87 @@ export type CurrentProfile = {
   consentAt: string | null;
 
   /**
-   * Где человек уже был — своими словами, про опыт до клуба. Пройденное с
+   * Где человек уже был - своими словами, про опыт до клуба. Пройденное с
    * клубом сайт знает и так; этого он не знает ниоткуда.
    */
   visitedPlaces: string | null;
 
   /**
-   * Самооценка формы, 1–3. Информационное, не допуск: подписи в
+   * Самооценка формы, 1-3. Информационное, не допуск: подписи в
    * `lib/fitness.ts`, там же довод про три ступени.
    */
   fitnessLevel: number | null;
 
-  lateCancelCount: number;
-  noShowCount: number;
+  bio: string | null;
+  instagram: string | null;
 
-  /** Запись на походы закрыта. Причину сюда не тянем: она не для показа. */
+  /** Запись на события организации закрыта. Причину сюда не тянем: она не для показа. */
   banned: boolean;
 };
 
-// TODO: заменить на типы, сгенерированные из Supabase
-//   npx supabase gen types typescript --project-id <ref> > src/lib/database.types.ts
-// Пока описано руками только то, что реально читается, — чтобы не разошлось
-// со схемой незаметно на большом файле.
-type ProfileRow = {
+type MeResponse = {
   id: string;
-  full_name: string;
-  avatar_url: string | null;
-  role: UserRole;
-  membership_status: MembershipStatus;
+  email: string;
+  fullName: string;
+  platformRole: PlatformRole;
+  avatarUrl: string | null;
   phone: string | null;
-  birth_date: string | null;
-  faculty: string | null;
-  study_year: number | null;
-  consent_pd_at: string | null;
-  visited_places: string | null;
-  fitness_level: number | null;
-  late_cancel_count: number;
-  no_show_count: number;
-  banned_at: string | null;
+  birthDate: string | null;
+  studyYear: number | null;
+  visitedPlaces: string | null;
+  fitnessLevel: number | null;
+  consentAt: string | null;
+  bio: string | null;
+  instagram: string | null;
+  emergencyContacts: EmergencyContact[];
+  membership: { role: UserRole; status: MembershipStatus; banned: boolean } | null;
 };
 
-const PROFILE_COLUMNS =
-  "id, full_name, avatar_url, role, membership_status, phone, birth_date, " +
-  "faculty, study_year, consent_pd_at, visited_places, fitness_level, " +
-  "late_cancel_count, no_show_count, banned_at";
-
 /**
- * Профиль текущего пользователя или null, если он не вошёл.
- *
- * Строку профиля создаёт триггер в базе при первом входе, поэтому её
- * отсутствие — это не «ещё не завёл», а сбой: такое надо видеть, а не
- * молча показывать пустую шапку.
- *
- * Обёрнуто в cache(): профиль спрашивают и шапка, и сама страница, а это один
- * и тот же рендер одного и того же запроса. Без обёртки — два похода в базу
- * вместо одного, и дальше по одному на каждый новый компонент.
+ * Один запрос на рендер: профиль спрашивают и шапка, и страница, а это один
+ * и тот же рендер. Без cache() - по походу в API на каждый компонент.
  */
-export const getCurrentProfile = cache(
-  async function getCurrentProfile(): Promise<CurrentProfile | null> {
-    const supabase = await createClient();
+const loadMe = cache(async function loadMe(): Promise<MeResponse | null> {
+  if (!(await cookies()).get(ACCESS_COOKIE)) return null;
+  const org = await currentOrgSlug();
+  try {
+    return await api<MeResponse>(org ? `/me?org=${encodeURIComponent(org)}` : "/me");
+  } catch (error) {
+    // Просроченный токен, который прокси не смог обновить, - это «не вошёл»,
+    // а не поломка: человек увидит кнопку входа, а не экран ошибки.
+    if (error instanceof ApiError && error.status === 401) return null;
+    throw error;
+  }
+});
 
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return null;
+export const getCurrentProfile = cache(async function getCurrentProfile(): Promise<CurrentProfile | null> {
+  const me = await loadMe();
+  if (!me) return null;
+  return {
+    id: me.id,
+    email: me.email,
+    fullName: me.fullName,
+    avatarUrl: me.avatarUrl,
+    platformRole: me.platformRole,
+    role: me.membership?.role ?? "participant",
+    membershipStatus: me.membership?.status ?? "guest",
+    phone: me.phone,
+    birthDate: me.birthDate,
+    faculty: null,
+    studyYear: me.studyYear,
+    consentAt: me.consentAt,
+    visitedPlaces: me.visitedPlaces,
+    fitnessLevel: me.fitnessLevel,
+    bio: me.bio,
+    instagram: me.instagram,
+    banned: me.membership?.banned ?? false,
+  };
+});
 
-    const { data, error } = await supabase
-      .from("profiles")
-      .select(PROFILE_COLUMNS)
-      .eq("id", user.id)
-      .maybeSingle<ProfileRow>();
-
-    if (error) {
-      console.error("Не удалось прочитать профиль", error);
-      return null;
-    }
-    if (!data) return null;
-
-    return {
-      id: data.id,
-      fullName: data.full_name,
-      avatarUrl: data.avatar_url,
-      role: data.role,
-      membershipStatus: data.membership_status,
-      phone: data.phone,
-      birthDate: data.birth_date,
-      faculty: data.faculty,
-      studyYear: data.study_year,
-      consentAt: data.consent_pd_at,
-      visitedPlaces: data.visited_places,
-      fitnessLevel: data.fitness_level,
-      lateCancelCount: data.late_cancel_count,
-      noShowCount: data.no_show_count,
-      banned: data.banned_at !== null,
-    };
-  },
-);
-
-/**
- * Свои экстренные контакты — и только свои.
- *
- * Фильтр по user_id обязателен, хотя политики на таблице есть. RLS — это
- * потолок, а не фильтр: ec_leader_read разрешает лидеру читать контакты
- * своей группы, и запрос без условия отдавал ему всю группу разом. Дальше
- * страница профиля брала первый попавшийся, отсортированный по дате, и
- * показывала лидеру чужой контакт как его собственный, а форма правки
- * пыталась записать его же — и молча не записывала ничего, потому что
- * ec_owner чужую строку менять не даёт.
- */
-export const getEmergencyContacts = cache(
-  async function getEmergencyContacts(): Promise<EmergencyContact[]> {
-    const supabase = await createClient();
-
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-    if (!user) return [];
-
-    const { data, error } = await supabase
-      .from("emergency_contacts")
-      .select("id, full_name, phone, relation, is_parent")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: true })
-      .returns<
-        {
-          id: string;
-          full_name: string;
-          phone: string;
-          relation: string | null;
-          is_parent: boolean;
-        }[]
-      >();
-
-    if (error) {
-      console.error("Не удалось прочитать экстренные контакты", error);
-      return [];
-    }
-
-    return data.map((row) => ({
-      id: row.id,
-      fullName: row.full_name,
-      phone: row.phone,
-      relation: row.relation,
-      isParent: row.is_parent,
-    }));
-  },
-);
+/** Свои экстренные контакты - их отдаёт /me, чужие туда не попадают. */
+export const getEmergencyContacts = cache(async function getEmergencyContacts(): Promise<EmergencyContact[]> {
+  return (await loadMe())?.emergencyContacts ?? [];
+});
 
 /**
  * Чего не хватает профилю для записи в поход.

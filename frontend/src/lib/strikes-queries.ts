@@ -1,71 +1,33 @@
-import { createClient } from "@/lib/supabase/server";
+import { api, currentOrgSlug, orgPath } from "@/lib/api/server";
 
-import type { Strike, StrikeKind } from "./strikes";
+import type { Strike } from "./strikes";
 
-type StrikeRow = {
-  hike_id: string;
-  hike_title: string;
-  hike_slug: string;
-  hike_starts_at: string;
-  kind: StrikeKind;
-  weight: number;
-  remaining: number;
-  threshold: number;
-};
+type StrikeRow = Strike & { userId: string };
 
-function toStrike(row: StrikeRow): Strike {
-  return {
-    hikeId: row.hike_id,
-    hikeTitle: row.hike_title,
-    hikeSlug: row.hike_slug,
-    hikeStartsAt: row.hike_starts_at,
-    kind: row.kind,
-    weight: row.weight,
-    remaining: row.remaining,
-    threshold: row.threshold,
-  };
-}
-
-/**
- * Свои действующие отметки.
- *
- * Сбой чтения превращается в «отметок нет», и это осознанно: запись всё
- * равно решает база по тем же отметкам, а экран без них покажет обычную
- * кнопку, и человек узнает про очередь из ответа. Выдумать отметки, которых
- * нет, было бы хуже.
- */
+/** Свои действующие отметки в текущей организации. */
 export async function getMyStrikes(): Promise<Strike[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("my_strikes");
-  if (error) {
-    console.error("Не удалось прочитать свои отметки", error);
-    return [];
-  }
-  // Приведение руками: типы БД не сгенерированы, и rpc отдаёт неизвестное.
-  return ((data ?? []) as StrikeRow[]).map(toStrike);
+  const org = await currentOrgSlug();
+  if (!org) return [];
+  return api<Strike[]>(orgPath(org, "/me/strikes"));
 }
 
 /**
- * Отметки людей — лидеру, по человеку. null — весь клуб, для справочника:
- * строк немного, только действующие.
+ * Отметки людей для лидера: по списку или, с null, по всей организации.
+ * Возвращает по человеку - так их раскладывают строки состава и справочника.
  */
-export async function getStaffStrikes(
-  userIds: string[] | null,
-): Promise<Map<string, Strike[]>> {
+export async function getStaffStrikes(userIds: string[] | null): Promise<Map<string, Strike[]>> {
   const byUser = new Map<string, Strike[]>();
   if (userIds !== null && userIds.length === 0) return byUser;
+  const org = await currentOrgSlug();
+  if (!org) return byUser;
 
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("staff_strike_rows", { p_user_ids: userIds });
-  if (error) {
-    console.error("Не удалось прочитать отметки", error);
-    return byUser;
-  }
-
-  for (const row of (data ?? []) as (StrikeRow & { user_id: string })[]) {
-    const list = byUser.get(row.user_id) ?? [];
-    list.push(toStrike(row));
-    byUser.set(row.user_id, list);
+  const query = new URLSearchParams();
+  for (const id of userIds ?? []) query.append("userId", id);
+  const rows = await api<StrikeRow[]>(orgPath(org, `/strikes?${query}`));
+  for (const row of rows) {
+    const list = byUser.get(row.userId) ?? [];
+    list.push(row);
+    byUser.set(row.userId, list);
   }
   return byUser;
 }
@@ -75,49 +37,31 @@ export type StrikeSettings = {
   noShowWeight: number;
   threshold: number;
   lifetimeHikes: number;
-  /** Вписана ли дата отсчёта. Пока нет — отметок нет ни у кого. */
   active: boolean;
 };
 
-/**
- * Числа правил — для страницы правил и экрана лидера. null при сбое:
- * вызывающий тогда молчит о числах, а не печатает придуманные.
- */
+/** Числа правил отметок организации: страница правил читает их отсюда. */
 export async function getStrikeSettings(): Promise<StrikeSettings | null> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("strike_settings");
-  if (error) {
-    console.error("Не удалось прочитать настройки отметок", error);
-    return null;
-  }
-  const row = ((data ?? []) as {
-    late_cancel_weight: number;
-    no_show_weight: number;
-    restriction_threshold: number;
-    strike_lifetime_hikes: number;
+  const org = await currentOrgSlug();
+  if (!org) return null;
+  const row = await api<{
+    lateCancelWeight: number;
+    noShowWeight: number;
+    restrictionThreshold: number;
+    strikeLifetimeHikes: number;
     active: boolean;
-  }[])[0];
-  if (!row) return null;
+  }>(orgPath(org, "/strike-settings"), { auth: false });
   return {
-    lateCancelWeight: row.late_cancel_weight,
-    noShowWeight: row.no_show_weight,
-    threshold: row.restriction_threshold,
-    lifetimeHikes: row.strike_lifetime_hikes,
+    lateCancelWeight: row.lateCancelWeight,
+    noShowWeight: row.noShowWeight,
+    threshold: row.restrictionThreshold,
+    lifetimeHikes: row.strikeLifetimeHikes,
     active: row.active,
   };
 }
 
-/** Какие отметки на этом походе лидер уже снял — ключ «userId:kind». */
+/** Снятые отметки события, ключом «человек:вид». */
 export async function getHikeExcuses(hikeId: string): Promise<Set<string>> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("hike_strike_excuses", { p_hike_id: hikeId });
-  if (error) {
-    console.error("Не удалось прочитать уважительные причины", error);
-    return new Set();
-  }
-  return new Set(
-    ((data ?? []) as { user_id: string; kind: StrikeKind }[]).map(
-      (row) => `${row.user_id}:${row.kind}`,
-    ),
-  );
+  const rows = await api<{ userId: string; kind: string }[]>(`/events/${hikeId}/excuses`);
+  return new Set(rows.map((row) => `${row.userId}:${row.kind}`));
 }

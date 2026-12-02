@@ -8,6 +8,7 @@ import { buttonClass } from "@/components/ui";
 
 import { getDictionary } from "@/lib/i18n/dictionary";
 import { getLocale } from "@/lib/i18n/server";
+import { getCurrentOrg } from "@/lib/org";
 import { getCurrentProfile } from "@/lib/profile";
 
 /**
@@ -23,7 +24,7 @@ import { getCurrentProfile } from "@/lib/profile";
  * только с самого верха страницы.
  */
 export async function SiteHeader() {
-  const [profile, locale] = await Promise.all([getCurrentProfile(), getLocale()]);
+  const [profile, locale, org] = await Promise.all([getCurrentProfile(), getLocale(), getCurrentOrg()]);
   const t = getDictionary(locale);
 
   // Шапка выше, чем цель нажатия: при h-tap кнопка ростом в те же 44px
@@ -42,7 +43,10 @@ export async function SiteHeader() {
           {/* Задаём высоту, ширина считается сама: знак вдвое шире, чем выше,
               и квадратный размер оставил бы пустые поля по бокам. */}
           <LogoMark className="h-6 w-auto shrink-0" />
-          Step&nbsp;Up
+          {/* Название текущей организации: платформа одна, а человек
+              находится в конкретном клубе. Длинное название режется, чтобы
+              не выдавить кнопку входа за край на телефоне. */}
+          <span className="max-w-40 truncate sm:max-w-xs">{org?.name ?? "Expeditions"}</span>
         </Link>
 
         {/* Язык — у всех, и у гостя: ему меню не показывается, а выбирать
@@ -55,6 +59,7 @@ export async function SiteHeader() {
             avatarUrl={profile.avatarUrl}
             role={profile.role}
             membershipStatus={profile.membershipStatus}
+            platformAdmin={profile.platformRole === "admin"}
             t={t.menu}
           />
         ) : (

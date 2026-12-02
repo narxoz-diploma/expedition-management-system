@@ -4,7 +4,7 @@
 import { requireStaff } from "@/lib/auth-guards";
 import { dbErrorMessage } from "@/lib/db-errors";
 import { hikeSlugForRevalidate } from "@/lib/hikes/queries";
-import { createClient } from "@/lib/supabase/server";
+import { api } from "@/lib/api/server";
 import { revalidateLocalized } from "@/lib/i18n/server";
 
 export type LeaderActionResult = { ok: boolean; message?: string };
@@ -36,13 +36,11 @@ export async function addHikeLeader(
 ): Promise<LeaderActionResult> {
   await requireStaff();
 
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("add_hike_leader", {
-    p_hike_id: hikeId,
-    p_user_id: userId,
-  });
-
-  if (error) return { ok: false, message: message(error) };
+  try {
+    await api(`/events/${hikeId}/leaders`, { method: "POST", body: { userId } });
+  } catch (error) {
+    return { ok: false, message: message(error) };
+  }
 
   await refresh(hikeId);
   return { ok: true };
@@ -54,13 +52,11 @@ export async function removeHikeLeader(
 ): Promise<LeaderActionResult> {
   await requireStaff();
 
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("remove_hike_leader", {
-    p_hike_id: hikeId,
-    p_user_id: userId,
-  });
-
-  if (error) return { ok: false, message: message(error) };
+  try {
+    await api(`/events/${hikeId}/leaders/${userId}`, { method: "DELETE" });
+  } catch (error) {
+    return { ok: false, message: message(error) };
+  }
 
   await refresh(hikeId);
   return { ok: true };
@@ -80,13 +76,11 @@ export async function transferHikeResponsibility(
 ): Promise<LeaderActionResult> {
   await requireStaff();
 
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("transfer_hike_responsibility", {
-    p_hike_id: hikeId,
-    p_user_id: userId,
-  });
-
-  if (error) return { ok: false, message: message(error) };
+  try {
+    await api(`/events/${hikeId}/transfer`, { method: "POST", body: { userId } });
+  } catch (error) {
+    return { ok: false, message: message(error) };
+  }
 
   await refresh(hikeId);
   // Список походов показывает ответственного — он там тоже устарел.

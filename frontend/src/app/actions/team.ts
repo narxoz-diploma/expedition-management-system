@@ -4,7 +4,7 @@
 import { fill, getDictionary } from "@/lib/i18n/dictionary";
 import { getLocale, revalidateLocalized } from "@/lib/i18n/server";
 import { getCurrentProfile } from "@/lib/profile";
-import { createClient } from "@/lib/supabase/server";
+import { api } from "@/lib/api/server";
 
 export type TeamCardState = { ok?: boolean; message?: string };
 
@@ -53,21 +53,13 @@ export async function saveTeamCard(
     return { message: t.teamBadInstagram };
   }
 
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("profiles")
-    .update({ bio: bio || null, instagram: instagram || null })
-    .eq("id", profile.id)
-    // Политика запрещает запись не ошибкой, а нулём строк — проверяем явно.
-    .select("id");
-
-  if (error || !data || data.length === 0) {
+  try {
+    await api("/me/team-card", { method: "PUT", body: { bio, instagram } });
+  } catch (error) {
     console.error("Не удалось сохранить карточку в команде", error);
     return { message: t.saveFailed };
   }
 
-  // Лендинг и страница команды этот блок не кэшируют (см. club-stats.ts),
-  // сбрасываем только отрисованные страницы.
   revalidateLocalized("/team");
   revalidateLocalized("/");
   revalidateLocalized("/profile");

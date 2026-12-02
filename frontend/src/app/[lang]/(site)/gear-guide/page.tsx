@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { requireOrg } from "@/lib/org";
 import Link from "@/components/link";
 
 import { CategoryScale } from "@/components/category-scale";
@@ -25,6 +26,8 @@ export async function generateMetadata(): Promise<Metadata> {
  * значит однажды разойтись с чеклистом, который видит лидер.
  */
 export default async function GearGuidePage() {
+  // Страница живёт внутри организации: не выбрана - в каталог.
+  await requireOrg();
   const [gear, profile, locale] = await Promise.all([
     listGear(),
     getCurrentProfile(),

@@ -1,6 +1,6 @@
 import { cache } from "react";
 
-import { createClient } from "@/lib/supabase/server";
+import { api } from "@/lib/api/server";
 
 import type { AttendanceResult } from "./attendance-progress.ts";
 
@@ -28,38 +28,5 @@ export type AttendancePerson = {
 export const getAttendanceRoster = cache(async function getAttendanceRoster(
   hikeId: string,
 ): Promise<AttendancePerson[]> {
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("registrations")
-    .select(`user_id, created_at, profiles ( full_name )`)
-    .eq("hike_id", hikeId)
-    .eq("status", "confirmed")
-    .eq("as_leader", false)
-    // Порядок записи, а не алфавит: он устойчив. На экране, который
-    // перерисовывается после каждого нажатия, человек не должен уезжать
-    // из-под пальца — а по алфавиту строки прыгали бы при любой правке имени.
-    .order("created_at", { ascending: true })
-    .returns<{ user_id: string; created_at: string; profiles: { full_name: string } | null }[]>();
-
-  if (error) {
-    console.error("Не удалось получить состав для отметок явки", error);
-    return [];
-  }
-
-  const { data: marks } = await supabase
-    .from("attendance")
-    .select("user_id, result")
-    .eq("hike_id", hikeId)
-    .returns<{ user_id: string; result: AttendanceResult }[]>();
-
-  const marked = new Map((marks ?? []).map((m) => [m.user_id, m.result]));
-
-  return data
-    .filter((row) => row.profiles !== null)
-    .map((row) => ({
-      userId: row.user_id,
-      fullName: row.profiles!.full_name,
-      result: marked.get(row.user_id) ?? null,
-    }));
+  return api<AttendancePerson[]>(`/events/${hikeId}/attendance`);
 });

@@ -27,7 +27,7 @@ export default async function EditHikePage({
   if (!hike) notFound();
 
   const [leaders, candidates, meeting] = await Promise.all([
-    listHikeLeaders(hike.id, hike.leaderId),
+    listHikeLeaders(hike.id),
     listAvailableLeaders(),
     getMeetingPoint(hike.id),
   ]);

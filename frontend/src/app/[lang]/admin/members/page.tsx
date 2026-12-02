@@ -33,7 +33,7 @@ export const metadata: Metadata = {
 export default async function AdminMembersPage() {
   // Гард именно здесь, а не только в layout: страницы рендерятся параллельно
   // с ним, и его редирект странице не помеха.
-  await requireStaffPage("/admin/members");
+  const profile = await requireStaffPage("/admin/members");
 
   const [{ pending }, directory] = await Promise.all([
     listApplicants(),
@@ -57,6 +57,7 @@ export default async function AdminMembersPage() {
       <Directory
         people={directory.people}
         truncatedAt={directory.truncated ? DIRECTORY_LIMIT : null}
+        canManageRoles={profile.role === "admin"}
       />
     </main>
   );

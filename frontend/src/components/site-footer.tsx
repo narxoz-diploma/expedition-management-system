@@ -48,6 +48,9 @@ export async function SiteFooter() {
           <Link href="/team" className="flex min-h-tap items-center text-fg-muted hover:text-fg">
             {t.team}
           </Link>
+          <Link href="/orgs" className="flex min-h-tap items-center text-fg-muted hover:text-fg">
+            {t.orgs}
+          </Link>
           {/*
             Внешняя ссылка, поэтому обычный `a`, а не `Link`: клиентского
             перехода тут нет и предзагружать нечего.
