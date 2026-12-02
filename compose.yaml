@@ -1,0 +1,68 @@
+# Вся система одной командой: docker compose up --build
+# Перед первым запуском: ./scripts/init-env.sh (создаёт .env со случайными секретами).
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: expedition
+      POSTGRES_USER: expedition
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run scripts/init-env.sh}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U expedition -d expedition"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Официальные образы MinIO перестали публиковаться в конце 2025 года, поэтому
+  # здесь сборка Bitnami того же MinIO. MINIO_DEFAULT_BUCKETS создаёт бакет при
+  # первом запуске, бэкэнд дополнительно проверяет его на старте.
+  minio:
+    image: bitnamilegacy/minio:2025.7.23
+    environment:
+      MINIO_ROOT_USER: expedition
+      MINIO_ROOT_PASSWORD: ${MINIO_PASSWORD:?run scripts/init-env.sh}
+      MINIO_DEFAULT_BUCKETS: media
+    volumes:
+      - minio-data:/bitnami/minio/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    environment:
+      HTTP_ADDR: ":8080"
+      DATABASE_URL: postgres://expedition:${POSTGRES_PASSWORD}@postgres:5432/expedition?sslmode=disable
+      JWT_SECRET: ${JWT_SECRET:?run scripts/init-env.sh}
+      ACCESS_TOKEN_TTL: 15m
+      REFRESH_TOKEN_TTL: 168h
+      LOG_LEVEL: info
+      LOG_FORMAT: json
+      CORS_ORIGINS: http://localhost:3000
+      MIGRATE_ON_START: "true"
+      SEED_ON_START: "true"
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: expedition
+      MINIO_SECRET_KEY: ${MINIO_PASSWORD}
+      MINIO_BUCKET: media
+    ports:
+      - "8080:8080"
+
+volumes:
+  postgres-data:
+  minio-data:
