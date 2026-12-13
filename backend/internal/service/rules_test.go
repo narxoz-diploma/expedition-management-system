@@ -309,3 +309,28 @@ func TestOccupationDropsFieldsThatDoNotApply(t *testing.T) {
 	assert.Nil(t, occupation)
 	assert.Nil(t, studyYear, "без рода занятий год обучения не к чему отнести")
 }
+
+func TestDashboardIsForStaffOnly(t *testing.T) {
+	svc := NewStatsService(nil)
+	access := OrgAccess{
+		Org:    &model.Organization{ID: uuid.New(), Timezone: "Asia/Almaty"},
+		Actor:  &Actor{UserID: uuid.New()},
+		Member: &model.OrganizationMember{Role: model.RoleParticipant, Status: model.StatusMember},
+	}
+	_, _, err := svc.Dashboard(context.Background(), access, 12)
+	requireCode(t, err, apperr.CodeForbidden)
+}
+
+func TestFillMonthsKeepsEmptyMonths(t *testing.T) {
+	loc, _ := time.LoadLocation("Asia/Almaty")
+	from := time.Date(2026, 9, 1, 0, 0, 0, 0, loc)
+	to := time.Date(2026, 12, 13, 12, 0, 0, 0, loc)
+
+	months := fillMonths([]model.MonthStat{{Month: "2026-10", Events: 2, Participants: 30}}, from, to)
+
+	require.Len(t, months, 4)
+	assert.Equal(t, "2026-09", months[0].Month)
+	assert.Equal(t, 0, months[0].Events)
+	assert.Equal(t, 2, months[1].Events)
+	assert.Equal(t, "2026-12", months[3].Month)
+}

@@ -28,6 +28,7 @@ type Deps struct {
 	Files        *service.FileService
 	Gear         *service.GearService
 	Admin        *service.AdminService
+	Stats        *service.StatsService
 	Ready        func() error
 }
 
@@ -61,6 +62,7 @@ func NewRouter(d Deps) *gin.Engine {
 	members := NewMembershipHandler(d.Members)
 	events := NewEventHandler(d.Events, d.Registration, d.Attendance, d.Strikes, d.Files, d.Gear)
 	admin := NewAdminHandler(d.Admin, d.Profiles)
+	stats := NewStatsHandler(d.Stats)
 
 	api := r.Group("/api/v1", middleware.Authenticate(d.Tokens))
 	required := middleware.RequireAuth()
@@ -92,6 +94,7 @@ func NewRouter(d Deps) *gin.Engine {
 	org.PATCH("", required, orgs.Update)
 	org.DELETE("", required, orgs.Delete)
 	org.GET("/stats", orgs.Stats)
+	org.GET("/dashboard", required, stats.Dashboard)
 	org.GET("/team", orgs.Team)
 	org.GET("/events", orgs.Events)
 	org.POST("/events", required, orgs.CreateEvent)

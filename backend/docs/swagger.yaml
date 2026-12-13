@@ -60,6 +60,13 @@ definitions:
       reason:
         type: string
     type: object
+  dto.CategoryStatDTO:
+    properties:
+      category:
+        type: integer
+      events:
+        type: integer
+    type: object
   dto.ChangePasswordRequest:
     properties:
       currentPassword:
@@ -95,6 +102,65 @@ definitions:
         type: string
       slug:
         type: string
+    type: object
+  dto.DashboardDTO:
+    properties:
+      byMonth:
+        items:
+          $ref: '#/definitions/dto.MonthStatDTO'
+        type: array
+      categories:
+        items:
+          $ref: '#/definitions/dto.CategoryStatDTO'
+        type: array
+      leaders:
+        items:
+          $ref: '#/definitions/dto.PersonStatDTO'
+        type: array
+      months:
+        example: 12
+        type: integer
+      outcomes:
+        items:
+          $ref: '#/definitions/dto.OutcomeDTO'
+        type: array
+      recent:
+        items:
+          $ref: '#/definitions/dto.EventStatDTO'
+        type: array
+      routes:
+        items:
+          $ref: '#/definitions/dto.RouteStatDTO'
+        type: array
+      topParticipants:
+        items:
+          $ref: '#/definitions/dto.PersonStatDTO'
+        type: array
+      totals:
+        $ref: '#/definitions/dto.DashboardTotalsDTO'
+    type: object
+  dto.DashboardTotalsDTO:
+    properties:
+      distanceKm:
+        type: number
+      elevationM:
+        type: integer
+      eventsCancelled:
+        type: integer
+      eventsHeld:
+        type: integer
+      fillPercent:
+        type: integer
+      lateCancels:
+        type: integer
+      newMembers:
+        type: integer
+      participations:
+        type: integer
+      personKm:
+        type: number
+      uniqueParticipants:
+        type: integer
     type: object
   dto.DirectoryPersonDTO:
     properties:
@@ -310,6 +376,27 @@ definitions:
       type:
         example: hike
         type: string
+    type: object
+  dto.EventStatDTO:
+    properties:
+      capacity:
+        type: integer
+      category:
+        type: integer
+      completed:
+        type: integer
+      confirmed:
+        type: integer
+      noShows:
+        type: integer
+      slug:
+        type: string
+      startsAt:
+        type: string
+      title:
+        type: string
+      turnedBack:
+        type: integer
     type: object
   dto.ExcuseDTO:
     properties:
@@ -539,6 +626,16 @@ definitions:
         example: member
         type: string
     type: object
+  dto.MonthStatDTO:
+    properties:
+      events:
+        type: integer
+      month:
+        example: 2026-09
+        type: string
+      participants:
+        type: integer
+    type: object
   dto.MyEventDTO:
     properties:
       hike:
@@ -611,6 +708,21 @@ definitions:
         type: string
       slug:
         example: tau-trek
+        type: string
+    type: object
+  dto.OutcomeDTO:
+    properties:
+      count:
+        type: integer
+      result:
+        example: completed
+        type: string
+    type: object
+  dto.PersonStatDTO:
+    properties:
+      count:
+        type: integer
+      fullName:
         type: string
     type: object
   dto.PhoneImportRequest:
@@ -822,6 +934,15 @@ definitions:
         items:
           $ref: '#/definitions/dto.GearMarkDTO'
         type: array
+    type: object
+  dto.RouteStatDTO:
+    properties:
+      events:
+        type: integer
+      participants:
+        type: integer
+      route:
+        type: string
     type: object
   dto.StaleDTO:
     properties:
@@ -2403,6 +2524,37 @@ paths:
       security:
       - BearerAuth: []
       summary: Изменить организацию
+      tags:
+      - organizations
+  /orgs/{org}/dashboard:
+    get:
+      description: Только лидеры и админы организации. Период - 3, 6 или 12 месяцев,
+        0 - за всё время.
+      parameters:
+      - description: slug организации
+        in: path
+        name: org
+        required: true
+        type: string
+      - default: 12
+        description: Период в месяцах
+        in: query
+        name: months
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dto.DashboardDTO'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/dto.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Статистика проведённых событий
       tags:
       - organizations
   /orgs/{org}/events:

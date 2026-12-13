@@ -169,11 +169,8 @@ func (s *EventService) Create(ctx context.Context, access OrgAccess, in EventInp
 		return nil, err
 	}
 
-	loc, err := time.LoadLocation(access.Org.Timezone)
-	if err != nil {
-		loc = time.UTC
-	}
-	err = s.tx.WithinTx(ctx, func(ctx context.Context) error {
+	loc := orgLocation(access.Org)
+	err := s.tx.WithinTx(ctx, func(ctx context.Context) error {
 		slug, err := s.uniqueSlug(ctx, textutil.EventSlug(in.Title, in.StartsAt, loc))
 		if err != nil {
 			return err

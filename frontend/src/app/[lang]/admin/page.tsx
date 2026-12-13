@@ -30,7 +30,8 @@ export default async function AdminPage() {
   if (profile.role !== "admin") redirect(await localized("/admin/hikes"));
 
   const [{ pending }, locale] = await Promise.all([listApplicants(), getLocale()]);
-  const t = getDictionary(locale).admin.dashboard;
+  const admin = getDictionary(locale).admin;
+  const t = admin.dashboard;
 
   return (
     <main className="mx-auto w-full max-w-3xl px-6 py-10">
@@ -56,6 +57,7 @@ export default async function AdminPage() {
           title={t.hikesTitle}
           description={t.hikesText}
         />
+        <Card href="/admin/stats" title={admin.stats.title} description={admin.stats.navCard} />
         <Card
           href="/admin/members"
           title={t.membersTitle}

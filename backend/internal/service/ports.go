@@ -144,6 +144,10 @@ type RegistrationRepository interface {
 	StrikeRows(ctx context.Context, orgID uuid.UUID, userIDs []uuid.UUID) ([]model.StrikeRow, error)
 }
 
+type StatsRepository interface {
+	Dashboard(ctx context.Context, orgID uuid.UUID, from, now time.Time) (*model.Dashboard, error)
+}
+
 type GearRepository interface {
 	CopyTemplate(ctx context.Context, orgID uuid.UUID) error
 	Items(ctx context.Context, orgID uuid.UUID) ([]model.GearItem, error)

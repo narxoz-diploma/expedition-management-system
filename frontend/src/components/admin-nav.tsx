@@ -27,12 +27,13 @@ export function AdminNav({ isAdmin, t }: { isAdmin: boolean; t: Dictionary["admi
     ...(isAdmin ? [{ href: "/admin", label: t.dashboard, exact: true }] : []),
     { href: "/admin/hikes", label: t.hikes, exact: false },
     { href: "/admin/members", label: t.members, exact: false },
+    { href: "/admin/stats", label: t.stats, exact: false },
   ];
 
   return (
     <nav
       aria-label={t.label}
-      className="mx-auto flex max-w-3xl items-center gap-5 px-6 text-sm"
+      className="mx-auto flex max-w-3xl items-center gap-5 overflow-x-auto px-6 text-sm whitespace-nowrap"
     >
       {items.map((item) => {
         const active = item.exact

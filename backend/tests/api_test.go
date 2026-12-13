@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -270,4 +271,73 @@ func TestKnownPhonesAcceptPlatformUsers(t *testing.T) {
 		join organizations o on o.id = m.organization_id
 		where o.slug = ? and m.user_id = ?`, org.Slug, tk.User.ID).Scan(&status).Error)
 	assert.Equal(t, "member", status)
+}
+
+// TestOrganizationDashboard - статистика видна только лидерам организации и
+// считает прошедшее событие с отмеченным итогом.
+func TestOrganizationDashboard(t *testing.T) {
+	admin, org, _ := newOrgWithEvent(t, 5, true)
+
+	var past created
+	res := admin.do(http.MethodPost, "/orgs/"+org.Slug+"/events", map[string]any{
+		"title": "Бутаковка", "category": 1, "capacity": 4, "openToNewcomers": true, "distanceKm": 8,
+		"startsAt": time.Now().Add(-3 * time.Hour).UTC().Format(time.RFC3339),
+	})
+	require.Equal(t, http.StatusCreated, res.Status, string(res.Body))
+	res.decode(t, &past)
+	require.Equal(t, http.StatusOK, admin.do(http.MethodPost, "/events/"+past.ID+"/publish", nil).Status)
+
+	hiker, _ := signUp(t, "Участник Походный")
+	completeProfile(t, hiker, userCounterNext())
+	var me struct{ ID string }
+	hiker.do(http.MethodGet, "/me", nil).decode(t, &me)
+	res = admin.do(http.MethodPost, "/events/"+past.ID+"/participants", map[string]any{"userId": me.ID})
+	require.Equal(t, http.StatusCreated, res.Status, string(res.Body))
+	res = admin.do(http.MethodPut, "/events/"+past.ID+"/attendance/"+me.ID, map[string]any{"result": "completed"})
+	require.Equal(t, http.StatusOK, res.Status, string(res.Body))
+
+	t.Run("участнику закрыто", func(t *testing.T) {
+		res := hiker.do(http.MethodGet, "/orgs/"+org.Slug+"/dashboard", nil)
+		assert.Equal(t, http.StatusForbidden, res.Status)
+	})
+
+	var dashboard struct {
+		Months int
+		Totals struct {
+			EventsHeld, Participations, UniqueParticipants int
+			PersonKm                                       float64
+		}
+		Outcomes []struct {
+			Result string
+			Count  int
+		}
+		ByMonth []struct {
+			Month  string
+			Events int
+		}
+		TopParticipants []struct {
+			FullName string
+			Count    int
+		}
+		Recent []struct {
+			Slug      string
+			Completed int
+		}
+	}
+	res = admin.do(http.MethodGet, "/orgs/"+org.Slug+"/dashboard?months=3", nil)
+	require.Equal(t, http.StatusOK, res.Status, string(res.Body))
+	res.decode(t, &dashboard)
+
+	assert.Equal(t, 3, dashboard.Months)
+	assert.Len(t, dashboard.ByMonth, 3, "пустые месяцы тоже приходят")
+	assert.Equal(t, 1, dashboard.Totals.EventsHeld, "будущее событие в статистику не входит")
+	assert.Equal(t, 1, dashboard.Totals.Participations, "лидер участником не считается")
+	assert.Equal(t, 8.0, dashboard.Totals.PersonKm)
+	require.Len(t, dashboard.Outcomes, 1)
+	assert.Equal(t, "completed", dashboard.Outcomes[0].Result)
+	require.Len(t, dashboard.TopParticipants, 1)
+	assert.Equal(t, 1, dashboard.TopParticipants[0].Count)
+	require.Len(t, dashboard.Recent, 1)
+	assert.Equal(t, past.Slug, dashboard.Recent[0].Slug)
+	assert.Equal(t, 1, dashboard.Recent[0].Completed)
 }

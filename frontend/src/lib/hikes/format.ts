@@ -82,6 +82,15 @@ export function formatNumber(value: number, locale: Locale = "ru"): string {
   return locale === "en" ? String(value) : String(value).replace(".", ",");
 }
 
+/** Месяц из ключа «2026-09»: «сент.» коротко, «сентябрь 2026 г.» полностью. */
+export function formatMonth(key: string, style: "short" | "long", locale: Locale = "ru"): string {
+  const [year, month] = key.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, 15));
+  return style === "short"
+    ? dateFormatter(locale, { month: "short" }).format(date)
+    : dateFormatter(locale, { month: "long", year: "numeric" }).format(date);
+}
+
 /** «06:30» */
 export function formatTime(iso: string, locale: Locale = "ru"): string {
   return dateFormatter(locale, { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));

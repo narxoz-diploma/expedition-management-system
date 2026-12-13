@@ -2235,6 +2235,53 @@ const docTemplate = `{
                 }
             }
         },
+        "/orgs/{org}/dashboard": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Только лидеры и админы организации. Период - 3, 6 или 12 месяцев, 0 - за всё время.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "organizations"
+                ],
+                "summary": "Статистика проведённых событий",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "slug организации",
+                        "name": "org",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "default": 12,
+                        "description": "Период в месяцах",
+                        "name": "months",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/dto.DashboardDTO"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/dto.ErrorResponse"
+                        }
+                    }
+                }
+            }
+        },
         "/orgs/{org}/events": {
             "get": {
                 "description": "upcoming - ближайшие опубликованные, past - прошедшие, all - все со статусами, только лидерам.",
@@ -3740,6 +3787,17 @@ const docTemplate = `{
                 }
             }
         },
+        "dto.CategoryStatDTO": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "integer"
+                },
+                "events": {
+                    "type": "integer"
+                }
+            }
+        },
         "dto.ChangePasswordRequest": {
             "type": "object",
             "required": [
@@ -3792,6 +3850,95 @@ const docTemplate = `{
                 },
                 "slug": {
                     "type": "string"
+                }
+            }
+        },
+        "dto.DashboardDTO": {
+            "type": "object",
+            "properties": {
+                "byMonth": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.MonthStatDTO"
+                    }
+                },
+                "categories": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.CategoryStatDTO"
+                    }
+                },
+                "leaders": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.PersonStatDTO"
+                    }
+                },
+                "months": {
+                    "type": "integer",
+                    "example": 12
+                },
+                "outcomes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.OutcomeDTO"
+                    }
+                },
+                "recent": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.EventStatDTO"
+                    }
+                },
+                "routes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.RouteStatDTO"
+                    }
+                },
+                "topParticipants": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/dto.PersonStatDTO"
+                    }
+                },
+                "totals": {
+                    "$ref": "#/definitions/dto.DashboardTotalsDTO"
+                }
+            }
+        },
+        "dto.DashboardTotalsDTO": {
+            "type": "object",
+            "properties": {
+                "distanceKm": {
+                    "type": "number"
+                },
+                "elevationM": {
+                    "type": "integer"
+                },
+                "eventsCancelled": {
+                    "type": "integer"
+                },
+                "eventsHeld": {
+                    "type": "integer"
+                },
+                "fillPercent": {
+                    "type": "integer"
+                },
+                "lateCancels": {
+                    "type": "integer"
+                },
+                "newMembers": {
+                    "type": "integer"
+                },
+                "participations": {
+                    "type": "integer"
+                },
+                "personKm": {
+                    "type": "number"
+                },
+                "uniqueParticipants": {
+                    "type": "integer"
                 }
             }
         },
@@ -4110,6 +4257,38 @@ const docTemplate = `{
                 "type": {
                     "type": "string",
                     "example": "hike"
+                }
+            }
+        },
+        "dto.EventStatDTO": {
+            "type": "object",
+            "properties": {
+                "capacity": {
+                    "type": "integer"
+                },
+                "category": {
+                    "type": "integer"
+                },
+                "completed": {
+                    "type": "integer"
+                },
+                "confirmed": {
+                    "type": "integer"
+                },
+                "noShows": {
+                    "type": "integer"
+                },
+                "slug": {
+                    "type": "string"
+                },
+                "startsAt": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "turnedBack": {
+                    "type": "integer"
                 }
             }
         },
@@ -4457,6 +4636,21 @@ const docTemplate = `{
                 }
             }
         },
+        "dto.MonthStatDTO": {
+            "type": "object",
+            "properties": {
+                "events": {
+                    "type": "integer"
+                },
+                "month": {
+                    "type": "string",
+                    "example": "2026-09"
+                },
+                "participants": {
+                    "type": "integer"
+                }
+            }
+        },
         "dto.MyEventDTO": {
             "type": "object",
             "properties": {
@@ -4562,6 +4756,29 @@ const docTemplate = `{
                 "slug": {
                     "type": "string",
                     "example": "tau-trek"
+                }
+            }
+        },
+        "dto.OutcomeDTO": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "result": {
+                    "type": "string",
+                    "example": "completed"
+                }
+            }
+        },
+        "dto.PersonStatDTO": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer"
+                },
+                "fullName": {
+                    "type": "string"
                 }
             }
         },
@@ -4868,6 +5085,20 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/dto.GearMarkDTO"
                     }
+                }
+            }
+        },
+        "dto.RouteStatDTO": {
+            "type": "object",
+            "properties": {
+                "events": {
+                    "type": "integer"
+                },
+                "participants": {
+                    "type": "integer"
+                },
+                "route": {
+                    "type": "string"
                 }
             }
         },

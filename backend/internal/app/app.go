@@ -59,6 +59,7 @@ func NewRouter(o Options) *gin.Engine {
 		Files:        service.NewFileService(events, orgs, users, guard, o.Files, o.Log),
 		Gear:         service.NewGearService(gear, guard, o.Log),
 		Admin:        service.NewAdminService(users, o.Log),
+		Stats:        service.NewStatsService(repository.NewStatsRepository(db)),
 		Ready: func() error {
 			sqlDB, err := db.DB()
 			if err != nil {

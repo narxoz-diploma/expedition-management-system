@@ -53,3 +53,6 @@ backend/coverage.out
 # Playwright
 test-results/
 playwright-report/
+
+# Выгрузка живого Step Up: настоящие имена и даты рождения
+scripts/stepup-export.csv

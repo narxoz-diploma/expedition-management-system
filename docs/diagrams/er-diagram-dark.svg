@@ -1,0 +1,530 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@500;700&amp;family=Space+Grotesk:wght@700&amp;display=swap");
+    .title { font: 700 17px "JetBrains Mono", ui-monospace, monospace; fill: #FFFFFF; }
+    .col { font: 500 14.5px "JetBrains Mono", ui-monospace, monospace; }
+    .type { font: 400 13px Inter, system-ui, sans-serif; }
+    .tag { font: 700 9.5px Inter, system-ui, sans-serif; letter-spacing: 0.3px; }
+    .lane { font: 700 15px Inter, system-ui, sans-serif; letter-spacing: 2.5px; }
+    .foot { font: 400 14px Inter, system-ui, sans-serif; }
+  </style>
+  <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+    <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#000" flood-opacity="0.35"/>
+  </filter>
+</defs>
+<rect width="1920" height="1080" fill="#15202B"/>
+<rect x="36" y="40" width="732" height="944" rx="20" fill="#1C2A38"/>
+<text x="58" y="76" class="lane" fill="#E0702A">ORGANIZATIONS</text>
+<rect x="780" y="40" width="360" height="944" rx="20" fill="#1C2A38"/>
+<text x="802" y="76" class="lane" fill="#4F93C9">USERS</text>
+<rect x="1152" y="40" width="732" height="944" rx="20" fill="#1C2A38"/>
+<text x="1174" y="76" class="lane" fill="#4FAA74">EVENTS</text>
+<path d="M376.0,173.5 L387.0,173.5 Q396.0,173.5 396.0,173.5 L396.0,173.5 Q396.0,173.5 405.0,173.5 L428.0,173.5" fill="none" stroke="#E0702A" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="388.0" y1="173.5" x2="376.0" y2="180.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="388.0" y1="173.5" x2="376.0" y2="173.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="388.0" y1="173.5" x2="376.0" y2="166.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="393.0" y1="179.5" x2="393.0" y2="167.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="421.0" y1="167.5" x2="421.0" y2="179.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="416.0" y1="167.5" x2="416.0" y2="179.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<path d="M376.0,394.5 L393.0,394.5 Q402.0,394.5 402.0,385.5 L402.0,182.5 Q402.0,173.5 411.0,173.5 L428.0,173.5" fill="none" stroke="#E0702A" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="388.0" y1="394.5" x2="376.0" y2="401.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="388.0" y1="394.5" x2="376.0" y2="394.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="388.0" y1="394.5" x2="376.0" y2="387.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="393.0" y1="400.5" x2="393.0" y2="388.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="421.0" y1="167.5" x2="421.0" y2="179.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="416.0" y1="167.5" x2="416.0" y2="179.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<path d="M376.0,565.5 L393.0,565.5 Q402.0,565.5 402.0,556.5 L402.0,182.5 Q402.0,173.5 411.0,173.5 L428.0,173.5" fill="none" stroke="#E0702A" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="388.0" y1="565.5" x2="376.0" y2="572.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="388.0" y1="565.5" x2="376.0" y2="565.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="388.0" y1="565.5" x2="376.0" y2="558.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="393.0" y1="571.5" x2="393.0" y2="559.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="421.0" y1="167.5" x2="421.0" y2="179.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="416.0" y1="167.5" x2="416.0" y2="179.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<path d="M376.0,711.5 L393.0,711.5 Q402.0,711.5 402.0,702.5 L402.0,182.5 Q402.0,173.5 411.0,173.5 L428.0,173.5" fill="none" stroke="#E0702A" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="388.0" y1="711.5" x2="376.0" y2="718.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="388.0" y1="711.5" x2="376.0" y2="711.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="388.0" y1="711.5" x2="376.0" y2="704.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="393.0" y1="717.5" x2="393.0" y2="705.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="421.0" y1="167.5" x2="421.0" y2="179.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="416.0" y1="167.5" x2="416.0" y2="179.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<path d="M376.0,882.5 L393.0,882.5 Q402.0,882.5 402.0,873.5 L402.0,182.5 Q402.0,173.5 411.0,173.5 L428.0,173.5" fill="none" stroke="#E0702A" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="388.0" y1="882.5" x2="376.0" y2="889.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="388.0" y1="882.5" x2="376.0" y2="882.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="388.0" y1="882.5" x2="376.0" y2="875.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="393.0" y1="888.5" x2="393.0" y2="876.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="421.0" y1="167.5" x2="421.0" y2="179.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="416.0" y1="167.5" x2="416.0" y2="179.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<path d="M428.0,433.5 L420.0,433.5 Q412.0,433.5 412.0,424.5 L412.0,182.5 Q412.0,173.5 420.0,173.5 L428.0,173.5" fill="none" stroke="#E0702A" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="416.0" y1="433.5" x2="428.0" y2="426.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="416.0" y1="433.5" x2="428.0" y2="433.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="416.0" y1="433.5" x2="428.0" y2="440.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="411.0" y1="427.5" x2="411.0" y2="439.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="421.0" y1="167.5" x2="421.0" y2="179.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="416.0" y1="167.5" x2="416.0" y2="179.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<path d="M748.0,458.5 L756.0,458.5 Q764.0,458.5 764.0,449.5 L764.0,182.5 Q764.0,173.5 773.0,173.5 L800.0,173.5" fill="none" stroke="#4F93C9" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="760.0" y1="458.5" x2="748.0" y2="465.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="760.0" y1="458.5" x2="748.0" y2="458.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="760.0" y1="458.5" x2="748.0" y2="451.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="765.0" y1="464.5" x2="765.0" y2="452.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="793.0" y1="167.5" x2="793.0" y2="179.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="788.0" y1="167.5" x2="788.0" y2="179.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<path d="M748.0,882.5 L756.0,882.5 Q764.0,882.5 764.0,873.5 L764.0,182.5 Q764.0,173.5 773.0,173.5 L800.0,173.5" fill="none" stroke="#4F93C9" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="760.0" y1="882.5" x2="748.0" y2="889.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="760.0" y1="882.5" x2="748.0" y2="882.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="760.0" y1="882.5" x2="748.0" y2="875.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="765.0" y1="888.5" x2="765.0" y2="876.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="793.0" y1="167.5" x2="793.0" y2="179.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="788.0" y1="167.5" x2="788.0" y2="179.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<path d="M800.0,518.5 L792.0,518.5 Q784.0,518.5 784.0,509.5 L784.0,182.5 Q784.0,173.5 792.0,173.5 L800.0,173.5" fill="none" stroke="#4F93C9" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="788.0" y1="518.5" x2="800.0" y2="511.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="788.0" y1="518.5" x2="800.0" y2="518.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="788.0" y1="518.5" x2="800.0" y2="525.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="783.0" y1="512.5" x2="783.0" y2="524.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="793.0" y1="167.5" x2="793.0" y2="179.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="788.0" y1="167.5" x2="788.0" y2="179.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<path d="M800.0,738.5 L792.0,738.5 Q784.0,738.5 784.0,729.5 L784.0,182.5 Q784.0,173.5 792.0,173.5 L800.0,173.5" fill="none" stroke="#4F93C9" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="788.0" y1="738.5" x2="800.0" y2="731.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="788.0" y1="738.5" x2="800.0" y2="738.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="788.0" y1="738.5" x2="800.0" y2="745.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="783.0" y1="732.5" x2="783.0" y2="744.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="793.0" y1="167.5" x2="793.0" y2="179.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="788.0" y1="167.5" x2="788.0" y2="179.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<path d="M428.0,857.5 L422.0,857.5 Q416.0,857.5 416.0,857.5 L416.0,857.5 Q416.0,857.5 407.0,857.5 L376.0,857.5" fill="none" stroke="#E0702A" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="416.0" y1="857.5" x2="428.0" y2="850.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="416.0" y1="857.5" x2="428.0" y2="857.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="416.0" y1="857.5" x2="428.0" y2="864.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="411.0" y1="851.5" x2="411.0" y2="863.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="383.0" y1="863.5" x2="383.0" y2="851.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="388.0" y1="863.5" x2="388.0" y2="851.5" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<path d="M1172.0,198.5 L1155.0,198.5 Q1146.0,198.5 1146.0,189.5 L1146.0,182.5 Q1146.0,173.5 1137.0,173.5 L1120.0,173.5" fill="none" stroke="#4F93C9" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="1160.0" y1="198.5" x2="1172.0" y2="191.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1160.0" y1="198.5" x2="1172.0" y2="198.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1160.0" y1="198.5" x2="1172.0" y2="205.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1155.0" y1="192.5" x2="1155.0" y2="204.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1127.0" y1="179.5" x2="1127.0" y2="167.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1132.0" y1="179.5" x2="1132.0" y2="167.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<path d="M1172.0,365.5 L1155.0,365.5 Q1146.0,365.5 1146.0,356.5 L1146.0,182.5 Q1146.0,173.5 1137.0,173.5 L1120.0,173.5" fill="none" stroke="#4F93C9" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="1160.0" y1="365.5" x2="1172.0" y2="358.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1160.0" y1="365.5" x2="1172.0" y2="365.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1160.0" y1="365.5" x2="1172.0" y2="372.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1155.0" y1="359.5" x2="1155.0" y2="371.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1127.0" y1="179.5" x2="1127.0" y2="167.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1132.0" y1="179.5" x2="1132.0" y2="167.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<path d="M1172.0,632.5 L1155.0,632.5 Q1146.0,632.5 1146.0,623.5 L1146.0,182.5 Q1146.0,173.5 1137.0,173.5 L1120.0,173.5" fill="none" stroke="#4F93C9" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="1160.0" y1="632.5" x2="1172.0" y2="625.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1160.0" y1="632.5" x2="1172.0" y2="632.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1160.0" y1="632.5" x2="1172.0" y2="639.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1155.0" y1="626.5" x2="1155.0" y2="638.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1127.0" y1="179.5" x2="1127.0" y2="167.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1132.0" y1="179.5" x2="1132.0" y2="167.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<path d="M1172.0,789.5 L1155.0,789.5 Q1146.0,789.5 1146.0,780.5 L1146.0,182.5 Q1146.0,173.5 1137.0,173.5 L1120.0,173.5" fill="none" stroke="#4F93C9" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="1160.0" y1="789.5" x2="1172.0" y2="782.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1160.0" y1="789.5" x2="1172.0" y2="789.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1160.0" y1="789.5" x2="1172.0" y2="796.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1155.0" y1="783.5" x2="1155.0" y2="795.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1127.0" y1="179.5" x2="1127.0" y2="167.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<line x1="1132.0" y1="179.5" x2="1132.0" y2="167.5" stroke="#4F93C9" stroke-width="2" stroke-linecap="round"/>
+<path d="M1492.0,173.5 L1509.0,173.5 Q1518.0,173.5 1518.0,173.5 L1518.0,173.5 Q1518.0,173.5 1527.0,173.5 L1544.0,173.5" fill="none" stroke="#4FAA74" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="1504.0" y1="173.5" x2="1492.0" y2="180.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1504.0" y1="173.5" x2="1492.0" y2="173.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1504.0" y1="173.5" x2="1492.0" y2="166.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1509.0" y1="179.5" x2="1509.0" y2="167.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1537.0" y1="167.5" x2="1537.0" y2="179.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1532.0" y1="167.5" x2="1532.0" y2="179.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<path d="M1492.0,340.5 L1509.0,340.5 Q1518.0,340.5 1518.0,331.5 L1518.0,182.5 Q1518.0,173.5 1527.0,173.5 L1544.0,173.5" fill="none" stroke="#4FAA74" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="1504.0" y1="340.5" x2="1492.0" y2="347.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1504.0" y1="340.5" x2="1492.0" y2="340.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1504.0" y1="340.5" x2="1492.0" y2="333.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1509.0" y1="346.5" x2="1509.0" y2="334.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1537.0" y1="167.5" x2="1537.0" y2="179.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1532.0" y1="167.5" x2="1532.0" y2="179.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<path d="M1492.0,607.5 L1509.0,607.5 Q1518.0,607.5 1518.0,598.5 L1518.0,182.5 Q1518.0,173.5 1527.0,173.5 L1544.0,173.5" fill="none" stroke="#4FAA74" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="1504.0" y1="607.5" x2="1492.0" y2="614.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1504.0" y1="607.5" x2="1492.0" y2="607.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1504.0" y1="607.5" x2="1492.0" y2="600.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1509.0" y1="613.5" x2="1509.0" y2="601.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1537.0" y1="167.5" x2="1537.0" y2="179.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1532.0" y1="167.5" x2="1532.0" y2="179.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<path d="M1492.0,764.5 L1509.0,764.5 Q1518.0,764.5 1518.0,755.5 L1518.0,182.5 Q1518.0,173.5 1527.0,173.5 L1544.0,173.5" fill="none" stroke="#4FAA74" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="1504.0" y1="764.5" x2="1492.0" y2="771.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1504.0" y1="764.5" x2="1492.0" y2="764.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1504.0" y1="764.5" x2="1492.0" y2="757.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1509.0" y1="770.5" x2="1509.0" y2="758.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1537.0" y1="167.5" x2="1537.0" y2="179.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1532.0" y1="167.5" x2="1532.0" y2="179.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<path d="M1864.0,607.5 L1871.0,607.5 Q1878.0,607.5 1878.0,598.5 L1878.0,182.5 Q1878.0,173.5 1871.0,173.5 L1864.0,173.5" fill="none" stroke="#4FAA74" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="1876.0" y1="607.5" x2="1864.0" y2="614.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1876.0" y1="607.5" x2="1864.0" y2="607.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1876.0" y1="607.5" x2="1864.0" y2="600.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1881.0" y1="613.5" x2="1881.0" y2="601.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1871.0" y1="179.5" x2="1871.0" y2="167.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<line x1="1876.0" y1="179.5" x2="1876.0" y2="167.5" stroke="#4FAA74" stroke-width="2" stroke-linecap="round"/>
+<path d="M1580.0,120.0 L1580.0,111.0 Q1580.0,102.0 1571.0,102.0 L637.0,102.0 Q628.0,102.0 628.0,111.0 L628.0,120.0" fill="none" stroke="#E0702A" stroke-width="2" stroke-linejoin="round" opacity="0.95"/>
+<line x1="1580.0" y1="108.0" x2="1587.0" y2="120.0" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="1580.0" y1="108.0" x2="1580.0" y2="120.0" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="1580.0" y1="108.0" x2="1573.0" y2="120.0" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="1586.0" y1="103.0" x2="1574.0" y2="103.0" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="634.0" y1="113.0" x2="622.0" y2="113.0" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<line x1="634.0" y1="108.0" x2="622.0" y2="108.0" stroke="#E0702A" stroke-width="2" stroke-linecap="round"/>
+<g filter="url(#shadow)"><rect x="56" y="120" width="320" height="174" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M56,132 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#E0702A"/>
+<text x="72" y="146" class="title">organization_settings</text>
+<rect x="70" y="165.5" width="24" height="16" rx="4" fill="#E0702A"/><text x="82" y="177.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<rect x="98.75" y="166.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#E0702A" stroke-width="1.5"/><text x="110" y="177.1" class="tag" fill="#E0702A" text-anchor="middle">FK</text>
+<text x="128" y="178.0" class="col" fill="#F6F3EC" font-weight="700">organization_id</text>
+<text x="360" y="177.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="70" x2="362" y1="186.0" y2="186.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="128" y="203.0" class="col" fill="#F6F3EC">late_cancel_weight</text>
+<text x="360" y="202.7" class="type" fill="#8FA0B0" text-anchor="end">int</text>
+<line x1="70" x2="362" y1="211.0" y2="211.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="128" y="228.0" class="col" fill="#F6F3EC">no_show_weight</text>
+<text x="360" y="227.7" class="type" fill="#8FA0B0" text-anchor="end">int</text>
+<line x1="70" x2="362" y1="236.0" y2="236.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="128" y="253.0" class="col" fill="#F6F3EC">restriction_threshold</text>
+<text x="360" y="252.7" class="type" fill="#8FA0B0" text-anchor="end">int</text>
+<line x1="70" x2="362" y1="261.0" y2="261.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="128" y="278.0" class="col" fill="#F6F3EC">strike_lifetime_hikes</text>
+<text x="360" y="277.7" class="type" fill="#8FA0B0" text-anchor="end">int</text>
+<g filter="url(#shadow)"><rect x="56" y="316" width="320" height="174" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M56,328 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#E0702A"/>
+<text x="72" y="342" class="title">invite_codes</text>
+<rect x="70" y="361.5" width="24" height="16" rx="4" fill="#E0702A"/><text x="82" y="373.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<text x="128" y="374.0" class="col" fill="#F6F3EC" font-weight="700">id</text>
+<text x="360" y="373.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="70" x2="362" y1="382.0" y2="382.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="70.75" y="387.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#E0702A" stroke-width="1.5"/><text x="82" y="398.1" class="tag" fill="#E0702A" text-anchor="middle">FK</text>
+<text x="128" y="399.0" class="col" fill="#F6F3EC">organization_id</text>
+<text x="360" y="398.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="70" x2="362" y1="407.0" y2="407.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="128" y="424.0" class="col" fill="#F6F3EC">code</text>
+<text x="360" y="423.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="70" x2="362" y1="432.0" y2="432.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="128" y="449.0" class="col" fill="#F6F3EC">expires_at</text>
+<text x="360" y="448.7" class="type" fill="#8FA0B0" text-anchor="end">timestamptz</text>
+<line x1="70" x2="362" y1="457.0" y2="457.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="128" y="474.0" class="col" fill="#F6F3EC">uses, max_uses</text>
+<text x="360" y="473.7" class="type" fill="#8FA0B0" text-anchor="end">int</text>
+<g filter="url(#shadow)"><rect x="56" y="512" width="320" height="124" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M56,524 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#E0702A"/>
+<text x="72" y="538" class="title">known_member_phones</text>
+<rect x="70" y="557.5" width="24" height="16" rx="4" fill="#E0702A"/><text x="82" y="569.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<rect x="98.75" y="558.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#E0702A" stroke-width="1.5"/><text x="110" y="569.1" class="tag" fill="#E0702A" text-anchor="middle">FK</text>
+<text x="128" y="570.0" class="col" fill="#F6F3EC" font-weight="700">organization_id</text>
+<text x="360" y="569.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="70" x2="362" y1="578.0" y2="578.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="70" y="582.5" width="24" height="16" rx="4" fill="#E0702A"/><text x="82" y="594.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<text x="128" y="595.0" class="col" fill="#F6F3EC" font-weight="700">phone</text>
+<text x="360" y="594.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="70" x2="362" y1="603.0" y2="603.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="70.75" y="608.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#E0702A" stroke-width="1.5"/><text x="82" y="619.1" class="tag" fill="#E0702A" text-anchor="middle">FK</text>
+<text x="128" y="620.0" class="col" fill="#F6F3EC">matched_user_id</text>
+<text x="360" y="619.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<g filter="url(#shadow)"><rect x="56" y="658" width="320" height="124" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M56,670 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#E0702A"/>
+<text x="72" y="684" class="title">waiver_forms</text>
+<rect x="70" y="703.5" width="24" height="16" rx="4" fill="#E0702A"/><text x="82" y="715.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<rect x="98.75" y="704.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#E0702A" stroke-width="1.5"/><text x="110" y="715.1" class="tag" fill="#E0702A" text-anchor="middle">FK</text>
+<text x="128" y="716.0" class="col" fill="#F6F3EC" font-weight="700">organization_id</text>
+<text x="360" y="715.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="70" x2="362" y1="724.0" y2="724.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="70" y="728.5" width="24" height="16" rx="4" fill="#E0702A"/><text x="82" y="740.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<text x="128" y="741.0" class="col" fill="#F6F3EC" font-weight="700">kind</text>
+<text x="360" y="740.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="70" x2="362" y1="749.0" y2="749.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="128" y="766.0" class="col" fill="#F6F3EC">file_key</text>
+<text x="360" y="765.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<g filter="url(#shadow)"><rect x="56" y="804" width="320" height="149" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M56,816 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#E0702A"/>
+<text x="72" y="830" class="title">gear_items</text>
+<rect x="70" y="849.5" width="24" height="16" rx="4" fill="#E0702A"/><text x="82" y="861.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<text x="128" y="862.0" class="col" fill="#F6F3EC" font-weight="700">id</text>
+<text x="360" y="861.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="70" x2="362" y1="870.0" y2="870.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="70.75" y="875.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#E0702A" stroke-width="1.5"/><text x="82" y="886.1" class="tag" fill="#E0702A" text-anchor="middle">FK</text>
+<text x="128" y="887.0" class="col" fill="#F6F3EC">organization_id</text>
+<text x="360" y="886.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="70" x2="362" y1="895.0" y2="895.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="128" y="912.0" class="col" fill="#F6F3EC">name</text>
+<text x="360" y="911.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="70" x2="362" y1="920.0" y2="920.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="128" y="937.0" class="col" fill="#F6F3EC">min_hike_category</text>
+<text x="360" y="936.7" class="type" fill="#8FA0B0" text-anchor="end">smallint</text>
+<g filter="url(#shadow)"><rect x="428" y="120" width="320" height="199" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M428,132 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#E0702A"/>
+<text x="444" y="146" class="title">organizations</text>
+<rect x="442" y="165.5" width="24" height="16" rx="4" fill="#E0702A"/><text x="454" y="177.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<text x="500" y="178.0" class="col" fill="#F6F3EC" font-weight="700">id</text>
+<text x="732" y="177.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="442" x2="734" y1="186.0" y2="186.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="442.75" y="191.25" width="22.5" height="14.5" rx="4" fill="none" stroke="#8FA0B0" stroke-width="1.2"/><text x="454" y="202.1" class="tag" fill="#8FA0B0" text-anchor="middle">UK</text>
+<text x="500" y="203.0" class="col" fill="#F6F3EC">slug</text>
+<text x="732" y="202.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="442" x2="734" y1="211.0" y2="211.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="500" y="228.0" class="col" fill="#F6F3EC">name</text>
+<text x="732" y="227.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="442" x2="734" y1="236.0" y2="236.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="500" y="253.0" class="col" fill="#F6F3EC">city</text>
+<text x="732" y="252.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="442" x2="734" y1="261.0" y2="261.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="500" y="278.0" class="col" fill="#F6F3EC">address</text>
+<text x="732" y="277.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="442" x2="734" y1="286.0" y2="286.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="500" y="303.0" class="col" fill="#F6F3EC">timezone</text>
+<text x="732" y="302.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<g filter="url(#shadow)"><rect x="428" y="380" width="320" height="199" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M428,392 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#E0702A"/>
+<text x="444" y="406" class="title">organization_members</text>
+<rect x="442" y="425.5" width="24" height="16" rx="4" fill="#E0702A"/><text x="454" y="437.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<rect x="470.75" y="426.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#E0702A" stroke-width="1.5"/><text x="482" y="437.1" class="tag" fill="#E0702A" text-anchor="middle">FK</text>
+<text x="500" y="438.0" class="col" fill="#F6F3EC" font-weight="700">organization_id</text>
+<text x="732" y="437.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="442" x2="734" y1="446.0" y2="446.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="442" y="450.5" width="24" height="16" rx="4" fill="#E0702A"/><text x="454" y="462.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<rect x="470.75" y="451.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#E0702A" stroke-width="1.5"/><text x="482" y="462.1" class="tag" fill="#E0702A" text-anchor="middle">FK</text>
+<text x="500" y="463.0" class="col" fill="#F6F3EC" font-weight="700">user_id</text>
+<text x="732" y="462.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="442" x2="734" y1="471.0" y2="471.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="500" y="488.0" class="col" fill="#F6F3EC">role</text>
+<text x="732" y="487.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="442" x2="734" y1="496.0" y2="496.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="500" y="513.0" class="col" fill="#F6F3EC">status</text>
+<text x="732" y="512.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="442" x2="734" y1="521.0" y2="521.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="500" y="538.0" class="col" fill="#F6F3EC">banned_at</text>
+<text x="732" y="537.7" class="type" fill="#8FA0B0" text-anchor="end">timestamptz</text>
+<line x1="442" x2="734" y1="546.0" y2="546.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="500" y="563.0" class="col" fill="#F6F3EC">chat_status</text>
+<text x="732" y="562.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<g filter="url(#shadow)"><rect x="428" y="804" width="320" height="124" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M428,816 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#4F93C9"/>
+<text x="444" y="830" class="title">user_gear</text>
+<rect x="442" y="849.5" width="24" height="16" rx="4" fill="#4F93C9"/><text x="454" y="861.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<rect x="470.75" y="850.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4F93C9" stroke-width="1.5"/><text x="482" y="861.1" class="tag" fill="#4F93C9" text-anchor="middle">FK</text>
+<text x="500" y="862.0" class="col" fill="#F6F3EC" font-weight="700">gear_id</text>
+<text x="732" y="861.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="442" x2="734" y1="870.0" y2="870.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="442" y="874.5" width="24" height="16" rx="4" fill="#4F93C9"/><text x="454" y="886.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<rect x="470.75" y="875.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4F93C9" stroke-width="1.5"/><text x="482" y="886.1" class="tag" fill="#4F93C9" text-anchor="middle">FK</text>
+<text x="500" y="887.0" class="col" fill="#F6F3EC" font-weight="700">user_id</text>
+<text x="732" y="886.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="442" x2="734" y1="895.0" y2="895.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="500" y="912.0" class="col" fill="#F6F3EC">ownership</text>
+<text x="732" y="911.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<g filter="url(#shadow)"><rect x="800" y="120" width="320" height="274" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M800,132 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#4F93C9"/>
+<text x="816" y="146" class="title">users</text>
+<rect x="814" y="165.5" width="24" height="16" rx="4" fill="#4F93C9"/><text x="826" y="177.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<text x="872" y="178.0" class="col" fill="#F6F3EC" font-weight="700">id</text>
+<text x="1104" y="177.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="814" x2="1106" y1="186.0" y2="186.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="814.75" y="191.25" width="22.5" height="14.5" rx="4" fill="none" stroke="#8FA0B0" stroke-width="1.2"/><text x="826" y="202.1" class="tag" fill="#8FA0B0" text-anchor="middle">UK</text>
+<text x="872" y="203.0" class="col" fill="#F6F3EC">email</text>
+<text x="1104" y="202.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="814" x2="1106" y1="211.0" y2="211.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="872" y="228.0" class="col" fill="#F6F3EC">password_hash</text>
+<text x="1104" y="227.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="814" x2="1106" y1="236.0" y2="236.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="872" y="253.0" class="col" fill="#F6F3EC">full_name</text>
+<text x="1104" y="252.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="814" x2="1106" y1="261.0" y2="261.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="814.75" y="266.25" width="22.5" height="14.5" rx="4" fill="none" stroke="#8FA0B0" stroke-width="1.2"/><text x="826" y="277.1" class="tag" fill="#8FA0B0" text-anchor="middle">UK</text>
+<text x="872" y="278.0" class="col" fill="#F6F3EC">phone</text>
+<text x="1104" y="277.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="814" x2="1106" y1="286.0" y2="286.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="872" y="303.0" class="col" fill="#F6F3EC">platform_role</text>
+<text x="1104" y="302.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="814" x2="1106" y1="311.0" y2="311.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="872" y="328.0" class="col" fill="#F6F3EC">birth_date</text>
+<text x="1104" y="327.7" class="type" fill="#8FA0B0" text-anchor="end">date</text>
+<line x1="814" x2="1106" y1="336.0" y2="336.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="872" y="353.0" class="col" fill="#F6F3EC">occupation</text>
+<text x="1104" y="352.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="814" x2="1106" y1="361.0" y2="361.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="872" y="378.0" class="col" fill="#F6F3EC">study_year</text>
+<text x="1104" y="377.7" class="type" fill="#8FA0B0" text-anchor="end">smallint</text>
+<g filter="url(#shadow)"><rect x="800" y="440" width="320" height="174" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M800,452 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#4F93C9"/>
+<text x="816" y="466" class="title">emergency_contacts</text>
+<rect x="814" y="485.5" width="24" height="16" rx="4" fill="#4F93C9"/><text x="826" y="497.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<text x="872" y="498.0" class="col" fill="#F6F3EC" font-weight="700">id</text>
+<text x="1104" y="497.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="814" x2="1106" y1="506.0" y2="506.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="814.75" y="511.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4F93C9" stroke-width="1.5"/><text x="826" y="522.1" class="tag" fill="#4F93C9" text-anchor="middle">FK</text>
+<text x="872" y="523.0" class="col" fill="#F6F3EC">user_id</text>
+<text x="1104" y="522.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="814" x2="1106" y1="531.0" y2="531.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="872" y="548.0" class="col" fill="#F6F3EC">full_name</text>
+<text x="1104" y="547.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="814" x2="1106" y1="556.0" y2="556.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="872" y="573.0" class="col" fill="#F6F3EC">phone</text>
+<text x="1104" y="572.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="814" x2="1106" y1="581.0" y2="581.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="872" y="598.0" class="col" fill="#F6F3EC">is_parent</text>
+<text x="1104" y="597.7" class="type" fill="#8FA0B0" text-anchor="end">bool</text>
+<g filter="url(#shadow)"><rect x="800" y="660" width="320" height="174" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M800,672 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#4F93C9"/>
+<text x="816" y="686" class="title">refresh_tokens</text>
+<rect x="814" y="705.5" width="24" height="16" rx="4" fill="#4F93C9"/><text x="826" y="717.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<text x="872" y="718.0" class="col" fill="#F6F3EC" font-weight="700">id</text>
+<text x="1104" y="717.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="814" x2="1106" y1="726.0" y2="726.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="814.75" y="731.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4F93C9" stroke-width="1.5"/><text x="826" y="742.1" class="tag" fill="#4F93C9" text-anchor="middle">FK</text>
+<text x="872" y="743.0" class="col" fill="#F6F3EC">user_id</text>
+<text x="1104" y="742.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="814" x2="1106" y1="751.0" y2="751.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="872" y="768.0" class="col" fill="#F6F3EC">token_hash</text>
+<text x="1104" y="767.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="814" x2="1106" y1="776.0" y2="776.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="872" y="793.0" class="col" fill="#F6F3EC">expires_at</text>
+<text x="1104" y="792.7" class="type" fill="#8FA0B0" text-anchor="end">timestamptz</text>
+<line x1="814" x2="1106" y1="801.0" y2="801.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="872" y="818.0" class="col" fill="#F6F3EC">revoked_at</text>
+<text x="1104" y="817.7" class="type" fill="#8FA0B0" text-anchor="end">timestamptz</text>
+<g filter="url(#shadow)"><rect x="1172" y="120" width="320" height="99" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M1172,132 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#4FAA74"/>
+<text x="1188" y="146" class="title">event_leaders</text>
+<rect x="1186" y="165.5" width="24" height="16" rx="4" fill="#4FAA74"/><text x="1198" y="177.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<rect x="1214.75" y="166.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4FAA74" stroke-width="1.5"/><text x="1226" y="177.1" class="tag" fill="#4FAA74" text-anchor="middle">FK</text>
+<text x="1244" y="178.0" class="col" fill="#F6F3EC" font-weight="700">event_id</text>
+<text x="1476" y="177.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="1186" x2="1478" y1="186.0" y2="186.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="1186" y="190.5" width="24" height="16" rx="4" fill="#4FAA74"/><text x="1198" y="202.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<rect x="1214.75" y="191.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4FAA74" stroke-width="1.5"/><text x="1226" y="202.1" class="tag" fill="#4FAA74" text-anchor="middle">FK</text>
+<text x="1244" y="203.0" class="col" fill="#F6F3EC" font-weight="700">user_id</text>
+<text x="1476" y="202.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<g filter="url(#shadow)"><rect x="1172" y="262" width="320" height="224" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M1172,274 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#4FAA74"/>
+<text x="1188" y="288" class="title">registrations</text>
+<rect x="1186" y="307.5" width="24" height="16" rx="4" fill="#4FAA74"/><text x="1198" y="319.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<text x="1244" y="320.0" class="col" fill="#F6F3EC" font-weight="700">id</text>
+<text x="1476" y="319.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="1186" x2="1478" y1="328.0" y2="328.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="1186.75" y="333.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4FAA74" stroke-width="1.5"/><text x="1198" y="344.1" class="tag" fill="#4FAA74" text-anchor="middle">FK</text>
+<text x="1244" y="345.0" class="col" fill="#F6F3EC">event_id</text>
+<text x="1476" y="344.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="1186" x2="1478" y1="353.0" y2="353.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="1186.75" y="358.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4FAA74" stroke-width="1.5"/><text x="1198" y="369.1" class="tag" fill="#4FAA74" text-anchor="middle">FK</text>
+<text x="1244" y="370.0" class="col" fill="#F6F3EC">user_id</text>
+<text x="1476" y="369.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="1186" x2="1478" y1="378.0" y2="378.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1244" y="395.0" class="col" fill="#F6F3EC">status</text>
+<text x="1476" y="394.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="1186" x2="1478" y1="403.0" y2="403.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1244" y="420.0" class="col" fill="#F6F3EC">waitlist_pos</text>
+<text x="1476" y="419.7" class="type" fill="#8FA0B0" text-anchor="end">int</text>
+<line x1="1186" x2="1478" y1="428.0" y2="428.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1244" y="445.0" class="col" fill="#F6F3EC">was_late_cancel</text>
+<text x="1476" y="444.7" class="type" fill="#8FA0B0" text-anchor="end">bool</text>
+<line x1="1186" x2="1478" y1="453.0" y2="453.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1244" y="470.0" class="col" fill="#F6F3EC">cancelled_at</text>
+<text x="1476" y="469.7" class="type" fill="#8FA0B0" text-anchor="end">timestamptz</text>
+<g filter="url(#shadow)"><rect x="1172" y="529" width="320" height="149" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M1172,541 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#4FAA74"/>
+<text x="1188" y="555" class="title">attendance</text>
+<rect x="1186" y="574.5" width="24" height="16" rx="4" fill="#4FAA74"/><text x="1198" y="586.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<text x="1244" y="587.0" class="col" fill="#F6F3EC" font-weight="700">id</text>
+<text x="1476" y="586.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="1186" x2="1478" y1="595.0" y2="595.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="1186.75" y="600.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4FAA74" stroke-width="1.5"/><text x="1198" y="611.1" class="tag" fill="#4FAA74" text-anchor="middle">FK</text>
+<text x="1244" y="612.0" class="col" fill="#F6F3EC">event_id</text>
+<text x="1476" y="611.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="1186" x2="1478" y1="620.0" y2="620.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="1186.75" y="625.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4FAA74" stroke-width="1.5"/><text x="1198" y="636.1" class="tag" fill="#4FAA74" text-anchor="middle">FK</text>
+<text x="1244" y="637.0" class="col" fill="#F6F3EC">user_id</text>
+<text x="1476" y="636.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="1186" x2="1478" y1="645.0" y2="645.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1244" y="662.0" class="col" fill="#F6F3EC">result</text>
+<text x="1476" y="661.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<g filter="url(#shadow)"><rect x="1172" y="711" width="320" height="124" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M1172,723 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#4FAA74"/>
+<text x="1188" y="737" class="title">strike_excuses</text>
+<rect x="1186" y="756.5" width="24" height="16" rx="4" fill="#4FAA74"/><text x="1198" y="768.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<rect x="1214.75" y="757.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4FAA74" stroke-width="1.5"/><text x="1226" y="768.1" class="tag" fill="#4FAA74" text-anchor="middle">FK</text>
+<text x="1244" y="769.0" class="col" fill="#F6F3EC" font-weight="700">event_id</text>
+<text x="1476" y="768.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="1186" x2="1478" y1="777.0" y2="777.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="1186" y="781.5" width="24" height="16" rx="4" fill="#4FAA74"/><text x="1198" y="793.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<rect x="1214.75" y="782.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4FAA74" stroke-width="1.5"/><text x="1226" y="793.1" class="tag" fill="#4FAA74" text-anchor="middle">FK</text>
+<text x="1244" y="794.0" class="col" fill="#F6F3EC" font-weight="700">user_id</text>
+<text x="1476" y="793.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="1186" x2="1478" y1="802.0" y2="802.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="1186" y="806.5" width="24" height="16" rx="4" fill="#4FAA74"/><text x="1198" y="818.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<text x="1244" y="819.0" class="col" fill="#F6F3EC" font-weight="700">kind</text>
+<text x="1476" y="818.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<g filter="url(#shadow)"><rect x="1544" y="120" width="320" height="324" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M1544,132 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#4FAA74"/>
+<text x="1560" y="146" class="title">events</text>
+<rect x="1558" y="165.5" width="24" height="16" rx="4" fill="#4FAA74"/><text x="1570" y="177.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<text x="1616" y="178.0" class="col" fill="#F6F3EC" font-weight="700">id</text>
+<text x="1848" y="177.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="1558" x2="1850" y1="186.0" y2="186.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="1558.75" y="191.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4FAA74" stroke-width="1.5"/><text x="1570" y="202.1" class="tag" fill="#4FAA74" text-anchor="middle">FK</text>
+<text x="1616" y="203.0" class="col" fill="#F6F3EC">organization_id</text>
+<text x="1848" y="202.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="1558" x2="1850" y1="211.0" y2="211.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="1558.75" y="216.25" width="22.5" height="14.5" rx="4" fill="none" stroke="#8FA0B0" stroke-width="1.2"/><text x="1570" y="227.1" class="tag" fill="#8FA0B0" text-anchor="middle">UK</text>
+<text x="1616" y="228.0" class="col" fill="#F6F3EC">slug</text>
+<text x="1848" y="227.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="1558" x2="1850" y1="236.0" y2="236.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1616" y="253.0" class="col" fill="#F6F3EC">type</text>
+<text x="1848" y="252.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="1558" x2="1850" y1="261.0" y2="261.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1616" y="278.0" class="col" fill="#F6F3EC">title</text>
+<text x="1848" y="277.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="1558" x2="1850" y1="286.0" y2="286.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1616" y="303.0" class="col" fill="#F6F3EC">category</text>
+<text x="1848" y="302.7" class="type" fill="#8FA0B0" text-anchor="end">smallint</text>
+<line x1="1558" x2="1850" y1="311.0" y2="311.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1616" y="328.0" class="col" fill="#F6F3EC">starts_at</text>
+<text x="1848" y="327.7" class="type" fill="#8FA0B0" text-anchor="end">timestamptz</text>
+<line x1="1558" x2="1850" y1="336.0" y2="336.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1616" y="353.0" class="col" fill="#F6F3EC">capacity</text>
+<text x="1848" y="352.7" class="type" fill="#8FA0B0" text-anchor="end">int</text>
+<line x1="1558" x2="1850" y1="361.0" y2="361.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1616" y="378.0" class="col" fill="#F6F3EC">open_to_newcomers</text>
+<text x="1848" y="377.7" class="type" fill="#8FA0B0" text-anchor="end">bool</text>
+<line x1="1558" x2="1850" y1="386.0" y2="386.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1616" y="403.0" class="col" fill="#F6F3EC">status</text>
+<text x="1848" y="402.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="1558" x2="1850" y1="411.0" y2="411.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="1558.75" y="416.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4FAA74" stroke-width="1.5"/><text x="1570" y="427.1" class="tag" fill="#4FAA74" text-anchor="middle">FK</text>
+<text x="1616" y="428.0" class="col" fill="#F6F3EC">leader_id</text>
+<text x="1848" y="427.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<g filter="url(#shadow)"><rect x="1544" y="529" width="320" height="174" rx="12" fill="#22313F" stroke="#2F4152"/></g>
+<path d="M1544,541 a12,12 0 0 1 12,-12 h296 a12,12 0 0 1 12,12 v28 h-320 z" fill="#4FAA74"/>
+<text x="1560" y="555" class="title">event_photos</text>
+<rect x="1558" y="574.5" width="24" height="16" rx="4" fill="#4FAA74"/><text x="1570" y="586.1" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<text x="1616" y="587.0" class="col" fill="#F6F3EC" font-weight="700">id</text>
+<text x="1848" y="586.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="1558" x2="1850" y1="595.0" y2="595.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<rect x="1558.75" y="600.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#4FAA74" stroke-width="1.5"/><text x="1570" y="611.1" class="tag" fill="#4FAA74" text-anchor="middle">FK</text>
+<text x="1616" y="612.0" class="col" fill="#F6F3EC">event_id</text>
+<text x="1848" y="611.7" class="type" fill="#8FA0B0" text-anchor="end">uuid</text>
+<line x1="1558" x2="1850" y1="620.0" y2="620.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1616" y="637.0" class="col" fill="#F6F3EC">file_key</text>
+<text x="1848" y="636.7" class="type" fill="#8FA0B0" text-anchor="end">text</text>
+<line x1="1558" x2="1850" y1="645.0" y2="645.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1616" y="662.0" class="col" fill="#F6F3EC">sort_order</text>
+<text x="1848" y="661.7" class="type" fill="#8FA0B0" text-anchor="end">int</text>
+<line x1="1558" x2="1850" y1="670.0" y2="670.0" stroke="#2F4152" stroke-width="0.8" opacity="0.7"/>
+<text x="1616" y="687.0" class="col" fill="#F6F3EC">featured</text>
+<text x="1848" y="686.7" class="type" fill="#8FA0B0" text-anchor="end">bool</text>
+<g transform="translate(56,1030)">
+<rect x="0" y="-8" width="24" height="16" rx="4" fill="#9AA9B7"/><text x="12" y="3.6" class="tag" fill="#FFFFFF" text-anchor="middle">PK</text>
+<text x="32" y="5" class="foot" fill="#9AA9B7">primary key</text>
+<rect x="130.75" y="-7.25" width="22.5" height="14.5" rx="4" fill="#22313F" stroke="#9AA9B7" stroke-width="1.5"/><text x="142" y="3.6" class="tag" fill="#9AA9B7" text-anchor="middle">FK</text>
+<text x="162" y="5" class="foot" fill="#9AA9B7">foreign key</text>
+<rect x="262.75" y="-7.25" width="22.5" height="14.5" rx="4" fill="none" stroke="#8FA0B0" stroke-width="1.2"/><text x="274" y="3.6" class="tag" fill="#8FA0B0" text-anchor="middle">UK</text>
+<text x="294" y="5" class="foot" fill="#9AA9B7">unique</text>
+<line x1="390" y1="0" x2="460" y2="0" stroke="#9AA9B7" stroke-width="2"/>
+<line x1="402" y1="0" x2="390" y2="7" stroke="#9AA9B7" stroke-width="2" stroke-linecap="round"/>
+<line x1="402" y1="0" x2="390" y2="0" stroke="#9AA9B7" stroke-width="2" stroke-linecap="round"/>
+<line x1="402" y1="0" x2="390" y2="-7" stroke="#9AA9B7" stroke-width="2" stroke-linecap="round"/>
+<line x1="407" y1="6" x2="407" y2="-6" stroke="#9AA9B7" stroke-width="2" stroke-linecap="round"/>
+<line x1="453" y1="-6" x2="453" y2="6" stroke="#9AA9B7" stroke-width="2" stroke-linecap="round"/>
+<line x1="448" y1="-6" x2="448" y2="6" stroke="#9AA9B7" stroke-width="2" stroke-linecap="round"/>
+<text x="476" y="5" class="foot" fill="#9AA9B7">many to one</text>
+<text x="1808" y="5" class="foot" fill="#9AA9B7" text-anchor="end">PostgreSQL · 17 tables · audit links to users (created_by, added_by, marked_by, uploaded_by, events.leader_id, matched_user_id) not drawn</text>
+</g>
+</svg>
