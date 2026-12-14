@@ -55,7 +55,7 @@ The aim is a working sign-up system that removes manual bookkeeping. Objectives:
 | F5 | Search, filtering, pagination | Organization catalog with search and pages, `/api/v1/events` with filters, sorting and pages, member directory with filters |
 | F6 | Client and server validation | Zod and input attributes on the frontend, validation in Go services with per-field errors |
 | F7 | Interface states | Loading (`loading.tsx`, `aria-busy`), success, empty, validation and API errors, a shared error page |
-| F8 | Administration | Organization management section and the platform users section `/admin/users` |
+| F8 | Administration | Organization management section, the statistics dashboard `/admin/stats` and the platform users section `/admin/users` |
 
 ### Non-functional
 
@@ -87,6 +87,10 @@ The aim is a working sign-up system that removes manual bookkeeping. Objectives:
    join the waitlist until the strikes expire or a leader excuses them.
 5. **Admin.** Accepts people by request, invite code or a list of phone
    numbers, appoints leaders, bans rule breakers.
+6. **Statistics.** An organization admin or leader opens the dashboard and sees
+   the past hikes for 3, 6, 12 months or all time: participants by month, how
+   sign-ups ended, hikes by difficulty, popular routes, the most active
+   members and leaders.
 
 ## Technologies
 
@@ -139,7 +143,7 @@ flowchart LR
 | `internal/app` | Application wiring: repositories, services, router; the tests use the same wiring |
 | `internal/handler` | Gin handlers and routes, Swagger annotations |
 | `internal/middleware` | Request id, access log, panic recovery, unified errors, token check, CORS |
-| `internal/service` | Business rules: auth, profile, organizations, membership, events, registration, attendance, strikes, files, gear, platform admin |
+| `internal/service` | Business rules: auth, profile, organizations, membership, events, registration, attendance, strikes, statistics, files, gear, platform admin |
 | `internal/repository` | GORM queries, transactions carried in the context |
 | `internal/model` | Entities and read models |
 | `internal/dto` | API request and response bodies |
@@ -258,7 +262,7 @@ language. `message` is a readable fallback.
 |---|---|
 | Auth | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `PUT /auth/password` |
 | Profile | `GET /me`, `PUT /me/profile`, `PUT /me/avatar`, `GET /me/events`, `DELETE /me` |
-| Organizations | `GET /orgs?q&limit&offset`, `POST /orgs`, `GET/PATCH/DELETE /orgs/{org}`, `/orgs/{org}/stats`, `/team` |
+| Organizations | `GET /orgs?q&limit&offset`, `POST /orgs`, `GET/PATCH/DELETE /orgs/{org}`, `/orgs/{org}/stats`, `/orgs/{org}/dashboard?months`, `/team` |
 | Membership | `/orgs/{org}/membership/request`, `/membership/code`, `/members/directory`, `/members/{id}/role`, `/ban` |
 | Events | `GET /events?q&org&category&type&scope&limit&offset`, `POST /orgs/{org}/events`, `GET/PUT/DELETE /events/{id}`, `/publish`, `/cancel` |
 | Registration | `POST/DELETE /events/{id}/registration`, `/roster`, `/participants`, `/waitlist/{user}/take` |
@@ -338,21 +342,36 @@ Demo data: two organizations (the student club Step Up and the tour club Tau
 Trek), past and upcoming events, registrations, a waitlist, attendance and
 strikes. People and phone numbers are fictional.
 
+Optionally, the real history of the Step Up club can be loaded on top of the
+seed. `scripts/stepup-export.sql` is run in the club's Supabase SQL editor and
+exports one JSON without phones, emails and emergency contacts;
+`scripts/import_stepup.py` turns it into SQL for this database. Names, phones
+and emergency contacts get fictional values, and five events are added around
+the defense date so that every stage of an event is visible. The export file
+itself is not stored in the repository.
+
+```bash
+python3 scripts/import_stepup.py scripts/stepup-export.csv > /tmp/stepup.sql
+docker compose exec -T postgres psql -U expedition -d expedition < /tmp/stepup.sql
+```
+
 ## Tests
 
 | Type | What it checks | Command |
 |---|---|---|
-| Backend unit | Services on repository mocks: sign-up, waitlist, late cancellation, strikes, attendance, membership, auth; tokens and middleware | `cd backend && go test ./...` |
-| Integration and API | A real Postgres in Docker: registration, login, refresh, roles and permissions, event CRUD, sign-up, 20 concurrent sign-ups for 5 spots, phone list admission | `cd backend && make test-integration` |
+| Backend unit | Services on repository mocks: sign-up, waitlist, late cancellation, strikes, attendance, membership, auth, statistics; tokens and middleware | `cd backend && go test ./...` |
+| Integration and API | A real Postgres in Docker: registration, login, refresh, roles and permissions, event CRUD, sign-up, 20 concurrent sign-ups for 5 spots, phone list admission, the organization dashboard | `cd backend && make test-integration` |
 | Frontend unit | Pure frontend logic: sign-up states, attendance, strikes, phone numbers, formatting | `cd frontend && npm test` |
-| E2E | A newcomer signs up, picks an organization, fills in the profile, joins and leaves an event; a failed login; organization search | `cd frontend && npx playwright test` with the system running |
+| E2E | A newcomer signs up, picks an organization, fills in the profile, joins and leaves an event open to newcomers; a failed login; organization search | `cd frontend && npx playwright test` with the system running |
 
 Integration tests start Postgres themselves through testcontainers, so Docker
 must be running. The concurrency test was checked to be able to fail: without
-the event row lock, ten people got five spots.
+the event row lock, ten people got five spots. The E2E test picks the event
+from the list instead of a fixed address, so it passes both on the seed and
+on the imported Step Up data.
 
-Latest run: backend unit tests and 299 frontend unit tests pass, integration
-tests pass, E2E 3 of 3.
+Latest run, December 14, 2026: 78 backend unit checks, the integration and
+API tests, 305 frontend unit tests and E2E 3 of 3 pass.
 
 ## Address
 

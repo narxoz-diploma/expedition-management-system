@@ -1,4 +1,21 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/**
+ * Поход берётся из списка, а не по слагу: в базе может быть и демо-сид, и
+ * импорт настоящих походов, где демо-похода нет. Закрытая запись и полный
+ * состав кнопки «Записаться» не показывают, их пропускаем.
+ */
+async function openHikeWithFreeSpot(page: Page) {
+  const links = await page
+    .locator('a[href*="/hikes/"]')
+    .filter({ hasText: "Можно новичкам" })
+    .evaluateAll((els) => els.map((el) => el.getAttribute("href") ?? ""));
+  for (const href of links) {
+    await page.goto(href);
+    if (await page.getByRole("button", { name: "Записаться" }).isVisible()) return;
+  }
+  throw new Error("Нет похода для новичков со свободными местами");
+}
 
 /**
  * Главный путь новичка: зарегистрироваться, выбрать организацию, заполнить
@@ -24,10 +41,7 @@ test("новый участник регистрируется и записыв
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-  await page.goto("/hikes/kok-zhaylyau-demo");
-  await expect(page.getByRole("heading", { name: /Кок-Жайляу/ })).toBeVisible();
-
-  await page.goto("/profile/edit?next=/hikes/kok-zhaylyau-demo");
+  await page.goto("/profile/edit?next=/hikes");
   await page.locator('[name="fullName"]').fill("Тест Участников");
   await page.locator('[name="phone"]').fill(`+7 701 ${phoneTail}`);
   await page.locator('[name="birthDate"]').fill("2000-05-15");
@@ -37,7 +51,8 @@ test("новый участник регистрируется и записыв
   await page.locator('label:has(input[name="consent"])').click();
   await page.locator('form button[type="submit"]').last().click();
 
-  await expect(page).toHaveURL(/\/hikes\/kok-zhaylyau-demo$/);
+  await page.waitForURL((url) => url.pathname === "/hikes");
+  await openHikeWithFreeSpot(page);
   await page.getByRole("button", { name: "Записаться" }).click();
   await expect(page.getByText("Место за тобой")).toBeVisible();
 
